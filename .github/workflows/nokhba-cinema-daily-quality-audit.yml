@@ -1,0 +1,55 @@
+name: NOKHBA CINEMA Daily Quality Audit
+
+on:
+  push:
+    branches:
+      - main
+      - "chore/**"
+      - "fix/**"
+      - "feature/**"
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "40 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinema-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Syntax and essential project integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check i18n.js
+          node --check pwa.js
+
+      - name: Verify essential PWA files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f manifest.json
+          test -f sw.js
+          test -f app.js
+          test -f i18n.js
+          test -f pwa.js
+
+      - name: Verify Arabic RTL document setup
+        run: |
+          grep -Eiq '<html[^>]*lang=["\x27]ar["\x27][^>]*dir=["\x27]rtl["\x27]|<html[^>]*dir=["\x27]rtl["\x27][^>]*lang=["\x27]ar["\x27]' index.html
