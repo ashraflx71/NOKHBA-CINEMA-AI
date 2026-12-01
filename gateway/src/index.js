@@ -76,7 +76,7 @@ function validateMessages(body) {
   let total = 0;
   const messages = [];
   for (const item of body.messages) {
-    if (!item || !["system", "user", "assistant"].includes(item.role) ||
+    if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim()) {
       return { error: "Each message needs a valid role and non-empty text.", status: 400 };
     }
