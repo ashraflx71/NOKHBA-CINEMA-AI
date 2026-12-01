@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import gateway, { IpRateLimiter } from "../src/index.js";
+
+const ORIGIN = "https://ashraflx71.github.io";
+const validBody = JSON.stringify({ messages: [{ role: "user", content: "اكتب فكرة فيلم قصيرة" }] });
+
+function makeEnv(overrides = {}) {
+  return {
+    ALLOWED_ORIGIN: ORIGIN,
+    AI_CORE_URL: "https://nokhba-ai-core.example.workers.dev/api/ai",
+    CINEMA_APP_KEY: "x".repeat(48),
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({
+        fetch: async () => Response.json({ success: true }),
+      }),
+    },
+    ...overrides,
+  };
+}
+
+function makeRequest({ origin = ORIGIN, body = validBody, headers = {}, method = "POST", path = "/api/ai" } = {}) {
+  return new Request("https://gateway.example" + path, {
+    method,
+    headers: {
+      ...(origin ? { Origin: origin } : {}),
+      "content-type": "application/json",
+      "cf-connecting-ip": "203.0.113.10",
+      ...headers,
+    },
+    ...(method === "GET" || method === "HEAD" ? {} : { body }),
+  });
+}
+
+test("rejects an unapproved browser origin", async () => {
+  const response = await gateway.fetch(makeRequest({ origin: "https://evil.example" }), makeEnv());
+  assert.equal(response.status, 403);
+});
+
+test("rejects requests without an Origin header", async () => {
+  const response = await gateway.fetch(makeRequest({ origin: null }), makeEnv());
+  assert.equal(response.status, 403);
+});
+
+test("answers preflight only for the approved origin", async () => {
+  const response = await gateway.fetch(makeRequest({ method: "OPTIONS" }), makeEnv());
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), ORIGIN);
+});
+
+test("fails closed when the per-IP limiter is unavailable", async () => {
+  const response = await gateway.fetch(makeRequest(), makeEnv({ IP_RATE_LIMITER: undefined }));
+  assert.equal(response.status, 429);
+});
+
+test("rejects invalid message payloads before contacting AI CORE", async () => {
+  const response = await gateway.fetch(
+    makeRequest({ body: JSON.stringify({ messages: [{ role: "admin", content: "hello" }] }) }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 400);
+});
+
+test("forwards valid messages with the server-side Cinema credential", async () => {
+  const originalFetch = globalThis.fetch;
+  let received;
+  globalThis.fetch = async (url, init) => {
+    received = { url, init };
+    return Response.json({ response: "مرحباً من نخبة سينما" });
+  };
+  try {
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    const payload = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(payload.response, "مرحباً من نخبة سينما");
+    assert.equal(received.url, "https://nokhba-ai-core.example.workers.dev/api/ai");
+    assert.equal(received.init.headers.authorization, "Bearer " + "x".repeat(48));
+    assert.equal(received.init.headers.Origin, undefined);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("does not forward when the IP quota is exhausted", async () => {
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({ fetch: async () => Response.json({ success: false }) }),
+    },
+  });
+  const response = await gateway.fetch(makeRequest(), env);
+  assert.equal(response.status, 429);
+});
+
+test("Durable Object enforces a fixed-window request limit", async () => {
+  const values = new Map();
+  const storage = {
+    get: async (key) => values.get(key),
+    put: async (key, value) => values.set(key, value),
+    transaction: async (callback) => callback({
+      get: async (key) => values.get(key),
+      put: async (key, value) => values.set(key, value),
+    }),
+  };
+  const limiter = new IpRateLimiter({ storage });
+  const check = () => limiter.fetch(new Request("https://limiter.internal/check", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ limit: 2, windowMs: 60_000 }),
+  }));
+  assert.equal((await (await check()).json()).success, true);
+  assert.equal((await (await check()).json()).success, true);
+  assert.equal((await (await check()).json()).success, false);
+});
