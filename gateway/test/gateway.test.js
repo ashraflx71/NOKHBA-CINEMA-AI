@@ -113,3 +113,42 @@ test("Durable Object enforces a fixed-window request limit", async () => {
   assert.equal((await (await check()).json()).success, true);
   assert.equal((await (await check()).json()).success, false);
 });
+
+test("rejects JSON-like but invalid content types", async () => {
+  const response = await gateway.fetch(
+    makeRequest({ headers: { "content-type": "application/jsonp" } }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 415);
+});
+
+test("rejects malformed JSON without consuming the IP quota", async () => {
+  let limiterCalls = 0;
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({
+        fetch: async () => {
+          limiterCalls += 1;
+          return Response.json({ success: true });
+        },
+      }),
+    },
+  });
+  const response = await gateway.fetch(makeRequest({ body: "{" }), env);
+  assert.equal(response.status, 400);
+  assert.equal(limiterCalls, 0);
+});
+
+test("rejects an AI CORE URL with an unexpected path or query", async () => {
+  const badPath = await gateway.fetch(
+    makeRequest(),
+    makeEnv({ AI_CORE_URL: "https://example.com/proxy/api/ai" }),
+  );
+  const query = await gateway.fetch(
+    makeRequest(),
+    makeEnv({ AI_CORE_URL: "https://example.com/api/ai?target=other" }),
+  );
+  assert.equal(badPath.status, 503);
+  assert.equal(query.status, 503);
+});
