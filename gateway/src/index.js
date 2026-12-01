@@ -114,8 +114,8 @@ async function checkIpLimit(request, env) {
 function validCoreUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.pathname.endsWith("/api/ai") &&
-      !url.username && !url.password && !url.hash;
+    return url.protocol === "https:" && url.pathname === "/api/ai" &&
+      !url.username && !url.password && !url.search && !url.hash;
   } catch {
     return false;
   }
@@ -130,7 +130,9 @@ async function handleAI(request, env, origin) {
       ...securityHeaders(origin), allow: "POST, OPTIONS",
     });
   }
-  if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
+  const contentType = (request.headers.get("content-type") || "")
+    .split(";", 1)[0].trim().toLowerCase();
+  if (contentType !== "application/json") {
     return json({ error: "Content-Type must be application/json." }, 415, securityHeaders(origin));
   }
   if (typeof env.CINEMA_APP_KEY !== "string" || env.CINEMA_APP_KEY.length < 32 ||
@@ -138,6 +140,12 @@ async function handleAI(request, env, origin) {
     return json({ error: "AI gateway is not configured." }, 503, securityHeaders(origin));
   }
 
+  const parsed = await readJson(request);
+  if (parsed.error) return json({ error: parsed.error }, parsed.status, securityHeaders(origin));
+  const validated = validateMessages(parsed.body);
+  if (validated.error) return json({ error: validated.error }, validated.status, securityHeaders(origin));
+
+  // Invalid payloads must not consume a caller's request quota.
   let limited;
   try {
     limited = await checkIpLimit(request, env);
@@ -149,11 +157,6 @@ async function handleAI(request, env, origin) {
       ...securityHeaders(origin), "retry-after": "60",
     });
   }
-
-  const parsed = await readJson(request);
-  if (parsed.error) return json({ error: parsed.error }, parsed.status, securityHeaders(origin));
-  const validated = validateMessages(parsed.body);
-  if (validated.error) return json({ error: validated.error }, validated.status, securityHeaders(origin));
 
   try {
     const upstream = await fetch(env.AI_CORE_URL, {
