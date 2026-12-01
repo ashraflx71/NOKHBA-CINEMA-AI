@@ -8,7 +8,7 @@ const validBody = JSON.stringify({ messages: [{ role: "user", content: "اكتب
 function makeEnv(overrides = {}) {
   return {
     ALLOWED_ORIGIN: ORIGIN,
-    AI_CORE_URL: "https://nokhba-ai-core.example.workers.dev/api/ai",
+    AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai",
     CINEMA_APP_KEY: "x".repeat(48),
     IP_RATE_LIMITER: {
       idFromName: (name) => name,
@@ -79,7 +79,7 @@ test("forwards valid messages with the server-side Cinema credential", async () 
     const payload = await response.json();
     assert.equal(response.status, 200);
     assert.equal(payload.response, "مرحباً من نخبة سينما");
-    assert.equal(received.url, "https://nokhba-ai-core.example.workers.dev/api/ai");
+    assert.equal(received.url, "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai");
     assert.equal(received.init.headers.authorization, "Bearer " + "x".repeat(48));
     assert.equal(received.init.headers.Origin, undefined);
   } finally {
@@ -145,15 +145,25 @@ test("rejects malformed JSON without consuming the IP quota", async () => {
   assert.equal(limiterCalls, 0);
 });
 
-test("rejects an AI CORE URL with an unexpected path or query", async () => {
+test("rejects AI CORE URLs outside the pinned HTTPS service", async () => {
+  const badHost = await gateway.fetch(
+    makeRequest(),
+    makeEnv({ AI_CORE_URL: "https://example.com/api/ai" }),
+  );
   const badPath = await gateway.fetch(
     makeRequest(),
-    makeEnv({ AI_CORE_URL: "https://example.com/proxy/api/ai" }),
+    makeEnv({ AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/proxy/api/ai" }),
   );
   const query = await gateway.fetch(
     makeRequest(),
-    makeEnv({ AI_CORE_URL: "https://example.com/api/ai?target=other" }),
+    makeEnv({ AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai?target=other" }),
   );
+  const insecure = await gateway.fetch(
+    makeRequest(),
+    makeEnv({ AI_CORE_URL: "http://nokhba-ai-core.ashraflx71.workers.dev/api/ai" }),
+  );
+  assert.equal(badHost.status, 503);
   assert.equal(badPath.status, 503);
   assert.equal(query.status, 503);
+  assert.equal(insecure.status, 503);
 });
