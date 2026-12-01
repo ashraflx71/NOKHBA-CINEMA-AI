@@ -4,16 +4,20 @@
 
 ## Product decision
 
-Build a transparent membership and loyalty system for NOKHBA CINEMA. Start with a free account and optional paid plans. Do not advertise prices, discount percentages, AI-generation quotas, or lifetime access until operating costs, provider limits, and payment operations are verified.
+Build a transparent membership and loyalty system for NOKHBA CINEMA. The permanent free membership is a core product promise: anyone may keep a free account for life, with no expiry, no automatic conversion to a paid plan, and no charge for remaining a free member.
+
+The lifetime promise applies to the free account and the basic features/content explicitly designated as free. It does not promise unlimited use of costly AI generation, third-party services, or paid creative features. Any fair-use limits must be visible, understandable, and applied without removing access to the basic free experience.
+
+Paid plans are optional upgrades. Do not advertise prices, discount percentages, AI-generation quotas, or paid lifetime access until operating costs, provider limits, payment operations, and legal terms are verified.
 
 ### Proposed membership levels
 
-1. **Free** — browse public content and use features explicitly marked free.
-2. **Silver** — monthly paid membership with configurable member discounts and offers.
-3. **Gold** — annual paid membership with a better value proposition, subject to approved pricing.
-4. **NOKHBA VIP / المشترك الدائم** — a loyalty status earned after six consecutive successfully paid renewal periods. The loyalty badge can remain on the account, while paid discounts and paid features require an active eligible subscription. A missed/failed payment pauses paid entitlements; a grace policy must be published before launch.
+1. **Free — عضوية مجانية مدى الحياة:** permanent free account; browse public content and use features explicitly marked free. It never expires and is never automatically charged or upgraded.
+2. **Silver:** optional monthly paid membership with configurable member discounts and offers.
+3. **Gold:** optional annual paid membership with a better value proposition, subject to approved pricing.
+4. **NOKHBA VIP / المشترك الدائم:** a loyalty status earned after six consecutive successfully paid renewal periods. The loyalty badge can remain on the account, while paid discounts and paid features require an active eligible subscription. A missed/failed payment pauses paid entitlements; a grace policy must be published before launch.
 
-Do not sell a “lifetime” payment product in the first release. It creates an indefinite service obligation before long-term costs and service continuity are known. Revisit only after financial and legal review.
+Do not sell a paid “lifetime” product in the first release. It creates an indefinite service obligation before long-term costs and service continuity are known. This restriction does not affect the permanent free membership promise.
 
 ## Discount rules
 
@@ -28,6 +32,7 @@ Do not sell a “lifetime” payment product in the first release. It creates an
 
 Use explicit states: `pending_payment`, `pending_review`, `active`, `past_due`, `cancelled`, `expired`, and `refunded`.
 
+- The free membership does not require payment and does not enter a paid subscription lifecycle.
 - A user request or uploaded receipt is not proof of payment.
 - Manual payment remains pending until an authorized admin verifies it against the actual payment record.
 - If a payment provider is added later, accept confirmation only from a verified server-side webhook or provider API; validate signatures and idempotency.
@@ -38,8 +43,8 @@ Use explicit states: `pending_payment`, `pending_review`, `active`, `past_due`, 
 ## Security and data model (proposal only)
 
 Potential entities:
-- `membership_plans`: plan key, public name, billing interval, price/currency, active flag, feature/discount configuration.
-- `user_subscriptions`: user id, plan id, lifecycle state, period start/end, renewal count, cancellation timestamps.
+- `membership_plans`: plan key, public name, billing interval, price/currency, active flag, feature/discount configuration; include a non-billable free plan.
+- `user_subscriptions`: user id, plan id, lifecycle state, period start/end, renewal count, cancellation timestamps. Represent the free membership without an expiry or payment obligation.
 - `payment_attempts`: subscription/user reference, amount/currency, method, status, provider reference, reviewer and timestamps; never store full card data.
 - `discount_rules`: eligibility, amount/rate, validity window, limits, stacking policy.
 - `coupon_redemptions`: coupon/rule, user, order/service reference, applied amount, timestamp.
@@ -64,15 +69,16 @@ Security requirements:
 ## Release sequence
 
 1. Confirm the Cinema authentication and database target; inspect existing RLS and migrations.
-2. Build a non-production membership UI and read-only plan catalogue.
+2. Build a non-production membership UI and read-only plan catalogue, clearly showing the permanent free tier.
 3. Implement backend subscription checks and admin payment review.
-4. Add tests for ownership, privilege escalation, expired plans, duplicate webhooks, coupon limits, and currency/amount calculations.
+4. Add tests for free membership permanence, ownership, privilege escalation, expired paid plans, duplicate webhooks, coupon limits, and currency/amount calculations.
 5. Test on Android and with sandbox/test payments only.
 6. Publish only after owner approval, verified payment operations, privacy/terms/refund copy, and successful security checks.
 
 ## Launch gates
 
-- Prices, discount rates, and quotas approved after cost analysis.
+- Free membership permanence and its included basic features clearly documented.
+- Prices, discount rates, and paid quotas approved after cost analysis.
 - Payment method and merchant account verified.
 - Terms, privacy notice, cancellation/refund rules published.
 - RLS and backend authorization reviewed.
