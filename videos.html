@@ -86,6 +86,30 @@
 .video-source:hover {
   background: #352719;
 }
+.mosque-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap: 18px;
+}
+.mosque-card {
+  background: linear-gradient(145deg,#191411,#100e0d);
+  border: 1px solid #59452d;
+  border-radius: 13px;
+  padding: 20px;
+}
+.mosque-card h3 { color: #f0d49b; margin: 0 0 10px; }
+.mosque-card p { color: #c5bbb0; line-height: 1.85; margin: 0 0 12px; }
+.mosque-card .episode-status {
+  color: #e0bd78;
+  font-size: .88rem;
+  border-top: 1px solid #493722;
+  padding-top: 10px;
+}
+.mosque-topics {
+  color: #c5bbb0;
+  line-height: 2;
+  padding-right: 22px;
+}
 .video-note {
   color: #bdb3a7;
   background: #171210;
@@ -226,6 +250,71 @@
       </article>
 
     </div>
+  </section>
+
+  <section class="video-section" aria-labelledby="mosques-title">
+    <h2 id="mosques-title">جوامع من نور – رحلة مصوّرة حول مساجد العالم</h2>
+    <p style="color:#c8c0b7;line-height:1.9">
+      جولات وثائقية تعليمية نتعرّف فيها على المساجد الجامعة وروائع العمارة الإسلامية،
+      وتاريخ بنائها وموقعها ومكوّناتها ودورها الثقافي. هذا القسم مفتوح للجميع مجانًا.
+    </p>
+    <div class="mosque-grid">
+      <article class="mosque-card">
+        <h3>المسجد الحرام – مكة المكرمة</h3>
+        <p>التعرّف على الكعبة المشرفة، وتاريخ المسجد الحرام، وأبرز معالمه ومراحل توسعته.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>المسجد النبوي – المدينة المنورة</h3>
+        <p>قصة بناء المسجد النبوي، ومعالمه التاريخية، والروضة الشريفة، والتوسعات عبر العصور.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>المسجد الأقصى – القدس</h3>
+        <p>التعريف بمكانة المسجد الأقصى ومكوّنات حرمه ومعالمه المعمارية وتاريخه.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>جامع الشيخ زايد الكبير – أبوظبي</h3>
+        <p>جولة في تصميم الجامع وقبابه ومآذنه وفنونه الزخرفية والمواد المستخدمة في بنائه.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>جامع الحسن الثاني – الدار البيضاء</h3>
+        <p>التعرّف على موقع الجامع وخصائص عمارته ومئذنته ومكوّناته الهندسية.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>جامع السلطان أحمد – إسطنبول</h3>
+        <p>قصة الجامع العثماني وقبابه ومآذنه وبلاطه الأزرق وعلاقته بالمشهد العمراني لإسطنبول.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>جامع عقبة بن نافع – القيروان</h3>
+        <p>رحلة إلى تاريخ الجامع ومكانته في تطور العمارة الإسلامية في شمال أفريقيا.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+      <article class="mosque-card">
+        <h3>جامع قرطبة – إسبانيا</h3>
+        <p>التعرّف على مراحل بنائه وخصائص أقواسه وأعمدته وتحوّلاته التاريخية، مع عرض تاريخي دقيق.</p>
+        <div class="episode-status">الحلقة المرئية قيد الإعداد والتحقق من المصدر</div>
+      </article>
+    </div>
+    <h3 style="color:#e0bd78;margin-top:28px">ماذا ستتضمن كل جولة؟</h3>
+    <ul class="mosque-topics">
+      <li>الموقع الجغرافي والدولة والمدينة وطريقة الوصول والمعلومات الأساسية للزائر.</li>
+      <li>تاريخ التأسيس ومراحل البناء والتوسعة والترميم، مع توثيق التواريخ.</li>
+      <li>العمارة الإسلامية: القباب والمآذن والأقواس والأعمدة والزخارف والخطوط.</li>
+      <li>المواد وطرق البناء والفنون والحرف المستخدمة، وما يميّز كل جامع.</li>
+      <li>الأهمية الدينية والتاريخية والثقافية، مع التمييز بين المعلومة الموثقة والرواية المختلف فيها.</li>
+      <li>آداب زيارة المساجد، ومعلومات عملية تُراجع من الجهات الرسمية قبل نشرها.</li>
+    </ul>
+    <p class="video-note">
+      <strong>منهج نخبة سينما:</strong>
+      لن نضع فيديو أو صورة على أنها من إنتاجنا، ولن نضمّن مادة مرئية قبل التحقق من مصدرها
+      وحقوق استخدامها. ستُراجع المعلومات التاريخية والمعمارية، وتُعرض المصادر بوضوح.
+      البطاقات أعلاه خطة للحلقات وليست مقاطع متاحة للمشاهدة بعد.
+    </p>
   </section>
 
   <div class="video-note">
