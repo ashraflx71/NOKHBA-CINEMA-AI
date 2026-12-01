@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./about.html",
   "./gallery.html",
   "./islamic-heritage.html",
+  "./islamic-videos.html",
   "./movies.html",
   "./videos.html",
   "./create-video.html",
