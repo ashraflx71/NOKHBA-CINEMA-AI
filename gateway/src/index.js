@@ -114,7 +114,10 @@ async function checkIpLimit(request, env) {
 function validCoreUrl(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.pathname === "/api/ai" &&
+    return url.protocol === "https:" &&
+      url.hostname === "nokhba-ai-core.ashraflx71.workers.dev" &&
+      (url.port === "" || url.port === "443") &&
+      url.pathname === "/api/ai" &&
       !url.username && !url.password && !url.search && !url.hash;
   } catch {
     return false;
@@ -166,6 +169,7 @@ async function handleAI(request, env, origin) {
         "content-type": "application/json",
       },
       body: JSON.stringify({ messages: validated.messages }),
+      signal: AbortSignal.timeout(20_000),
     });
 
     let payload;
