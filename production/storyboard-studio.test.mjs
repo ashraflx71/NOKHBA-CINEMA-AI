@@ -12,7 +12,7 @@ test("storyboard editor exposes the main project and scene controls", () => {
   }
   assert.match(page, /\.\/production\/production-jobs\.mjs/);
   assert.match(page, /\.\/production\/storyboard-engine\.mjs/);
-  assert.match(page, /href="storyboard\.html"/);
+  assert.match(studio, /href="storyboard\.html"/);
 });
 
 test("embedded storyboard module has valid JavaScript syntax", () => {
