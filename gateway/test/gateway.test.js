@@ -49,9 +49,32 @@ test("answers preflight only for the approved origin", async () => {
   assert.equal(response.headers.get("access-control-allow-origin"), ORIGIN);
 });
 
-test("fails closed when the per-IP limiter is unavailable", async () => {
+test("returns service unavailable when the per-IP limiter is missing", async () => {
   const response = await gateway.fetch(makeRequest(), makeEnv({ IP_RATE_LIMITER: undefined }));
-  assert.equal(response.status, 429);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get("retry-after"), null);
+});
+
+test("returns service unavailable when the per-IP limiter fails", async () => {
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({ fetch: async () => new Response("unavailable", { status: 503 }) }),
+    },
+  });
+  const response = await gateway.fetch(makeRequest(), env);
+  assert.equal(response.status, 503);
+});
+
+test("returns service unavailable when the per-IP limiter returns malformed JSON", async () => {
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: () => ({ fetch: async () => new Response("not-json", { status: 200 }) }),
+    },
+  });
+  const response = await gateway.fetch(makeRequest(), env);
+  assert.equal(response.status, 503);
 });
 
 test("rejects invalid message payloads before contacting AI CORE", async () => {
@@ -87,7 +110,7 @@ test("forwards valid messages with the server-side Cinema credential", async () 
   }
 });
 
-test("does not forward when the IP quota is exhausted", async () => {
+test("returns 429 only when the IP quota is genuinely exhausted", async () => {
   const env = makeEnv({
     IP_RATE_LIMITER: {
       idFromName: (name) => name,
@@ -96,6 +119,7 @@ test("does not forward when the IP quota is exhausted", async () => {
   });
   const response = await gateway.fetch(makeRequest(), env);
   assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "60");
 });
 
 test("Durable Object enforces a fixed-window request limit", async () => {
