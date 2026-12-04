@@ -24,9 +24,10 @@ test("accepts a complete HTTPS source record", () => {
   assert.deepEqual(validateSourceLedger([source()]), []);
 });
 
-test("rejects insecure or incomplete source records", () => {
-  const invalid = { ...source(), url: "http://example.org/source", supports: [""] };
-  assert.ok(validateSourceLedger([invalid]).length >= 2);
+test("rejects insecure, incomplete, and impossible-date source records", () => {
+  const invalid = { ...source(), url: "http://example.org/source", supports: [""], accessedAt: "2026-02-31" };
+  assert.ok(validateSourceLedger([invalid]).length >= 3);
+  assert.ok(validateSourceLedger([{ ...source(), supports: [] }]).some(error => error.includes("عبارات دعم")));
 });
 
 test("accepts an original asset with a recorded rights review", () => {
