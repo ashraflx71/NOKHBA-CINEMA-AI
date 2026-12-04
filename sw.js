@@ -71,16 +71,30 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
+    caches.match(request).then(async cached => {
+      if (cached) return cached;
+
+      // Only known current asset versions may fall back to the unversioned app-shell cache.
+      const versionedAssets = {
+        "/style.css": new Set(["20261122-home", "20261127-support"]),
+        "/i18n.js": new Set(["20261127-3"])
+      };
+      const allowedVersions = versionedAssets[url.pathname];
+      const requestedVersion = url.searchParams.get("v");
+      const canUseAppShellFallback = allowedVersions && requestedVersion && allowedVersions.has(requestedVersion);
+      const appShellAsset = canUseAppShellFallback
+        ? await caches.match(new URL(url.pathname, url.origin).href)
+        : null;
+
       const networkUpdate = fetch(request).then(response => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();
           void caches.open(STATIC_CACHE).then(cache => cache.put(request, copy)).catch(() => {});
         }
         return response;
-      }).catch(() => cached);
+      }).catch(() => appShellAsset || null);
 
-      return cached || networkUpdate;
+      return appShellAsset || networkUpdate;
     })
   );
 });
