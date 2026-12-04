@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="محرر مخطط المشاهد الزمني في استوديو نخبة سينما.">
+<title>مخطط المشاهد | NOKHBA CINEMA</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#1d1b17;--gold:#d6b36a;--gold2:#f2d69a;--text:#f5f1e8;--muted:#aaa49a;--border:#393125;--ok:#8bd0a7;--warn:#f0c77b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}a{color:inherit;text-decoration:none}
+header{background:#111;border-bottom:1px solid var(--border);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:21px;font-weight:bold;color:var(--gold)}.logo small{display:block;font-size:10px;letter-spacing:3px;color:#aaa}nav{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}nav a:hover,.back:hover{color:var(--gold)}
+.hero{text-align:center;padding:36px 14px 25px;background:linear-gradient(145deg,#211b10,#090909 70%)}.hero h1{color:var(--gold2);font-size:clamp(22px,4vw,31px);margin:0 0 6px}.hero p{margin:0;color:var(--muted);font-size:13px}
+main{width:min(1050px,94%);margin:auto;padding:20px 0 55px}.notice{border:1px solid #66512f;background:#1c180f;color:#e8d5b0;border-radius:11px;padding:13px 15px;font-size:13px;margin-bottom:18px}.notice strong{color:var(--gold2)}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:clamp(14px,3vw,22px);margin:15px 0}.section-title{font-size:18px;color:var(--gold);margin:22px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}.field.full{grid-column:1/-1}label{display:block;color:var(--gold2);font-size:13px;margin:8px 0 5px}input,select,textarea{width:100%;background:#0c0c0c;color:#fff;border:1px solid #484034;border-radius:8px;padding:11px;font:inherit;font-size:14px}textarea{min-height:85px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #b28a43;outline-offset:1px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:8px;padding:11px 16px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer}.primary{background:linear-gradient(120deg,#b28a43,#f0d28f);color:#17120a}.secondary{background:#29251e;border:1px solid var(--gold);color:var(--gold2)}button:disabled{opacity:.5;cursor:not-allowed}
+.scene{border:1px solid var(--border);background:#111;border-radius:11px;padding:14px;margin:12px 0}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--gold2);font-weight:bold}.scene-time{font-size:12px;color:var(--muted);font-weight:normal}.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scene-grid .wide{grid-column:1/-1}
+.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d0d0d;border:1px solid var(--border);border-radius:9px;padding:14px;min-height:80px;font-size:13px;color:#e9e1d2}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:26px}.status[data-state=ok]{color:var(--ok)}.status[data-state=error]{color:#ffb2a8}.status[data-state=warn]{color:var(--warn)}
+footer{text-align:center;border-top:1px solid var(--border);padding:22px 10px;color:#999;font-size:12px}footer strong{color:var(--gold)}
+@media(max-width:650px){.grid,.scene-grid{grid-template-columns:1fr}.field.full,.scene-grid .wide{grid-column:auto}header{justify-content:center;text-align:center}nav{justify-content:center}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">NOKHBA<small>CINEMA</small></a><nav aria-label="التنقل"><a href="index.html">الرئيسية</a><a href="studio.html">الاستوديو</a><a href="create-video.html">صناعة فيديو قصير</a></nav></header>
+<section class="hero"><h1>محرر مخطط المشاهد السينمائي</h1><p>STORYBOARD PRODUCTION WORKSPACE</p></section>
+<main>
+<div class="notice"><strong>وضع التخطيط الآمن:</strong> هذه الأداة تنشئ مخططًا زمنيًا قابلًا للتحرير والحفظ فقط. لا تولّد صورًا أو صوتًا أو فيديو، ولا تتصل بمزود خارجي أو تنشر أي محتوى أو تستهلك رصيدًا.</div>
+<h2 class="section-title">01 — بيانات المشروع</h2>
+<section class="panel">
+<div class="grid">
+<div class="field"><label for="title">عنوان المشروع</label><input id="title" maxlength="160" placeholder="مثال: رحلة إلى أعماق المحيط"></div>
+<div class="field"><label for="kind">نوع العمل</label><select id="kind"><option value="short-film">فيلم قصير</option><option value="documentary">وثائقي</option><option value="cartoon">رسوم متحركة</option><option value="animation">أنيميشن</option><option value="islamic-education">تعليم إسلامي</option></select></div>
+<div class="field full"><label for="brief">الفكرة والملخص</label><textarea id="brief" maxlength="6000" placeholder="اكتب الفكرة الأساسية وما تريد أن يراه المشاهد..."></textarea></div>
+<div class="field"><label for="audience">الجمهور المستهدف</label><input id="audience" maxlength="300" value="جمهور عام"></div>
+<div class="field"><label for="duration">المدة الكلية</label><select id="duration"><option value="30">30 ثانية</option><option value="60" selected>60 ثانية</option><option value="90">90 ثانية</option><option value="120">دقيقتان</option><option value="180">3 دقائق</option><option value="300">5 دقائق</option></select></div>
+<div class="field"><label for="ratio">أبعاد الفيديو</label><select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:3</option></select></div>
+<div class="field"><label for="count">عدد المشاهد</label><select id="count"><option value="2">مشهدان</option><option value="3" selected>3 مشاهد</option><option value="4">4 مشاهد</option><option value="5">5 مشاهد</option><option value="6">6 مشاهد</option><option value="8">8 مشاهد</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="prepare" type="button">إعداد مسودة المشاهد</button><button class="secondary" id="clear" type="button">مسح النموذج</button></div>
+<p class="status" id="formStatus" role="status" aria-live="polite"></p>
+</section>
+<h2 class="section-title">02 — تحرير المشاهد</h2>
+<section class="panel"><p class="status">يتم توزيع المدة تلقائيًا بالتساوي تقريبًا. يمكنك تعديل عنوان كل مشهد ووصفه وتعليقه، ثم إعادة بناء المخطط.</p><div id="scenes"><p class="status">أدخل بيانات المشروع ثم اضغط «إعداد مسودة المشاهد».</p></div><div class="actions"><button class="primary" id="build" type="button" disabled>إنشاء المخطط الزمني</button></div></section>
+<h2 class="section-title">03 — نتيجة المخطط</h2>
+<section class="panel"><div id="result" class="output">لم يتم إنشاء مخطط بعد.</div><div class="actions"><button class="secondary" id="download" type="button" disabled>تحميل المخطط TXT</button><button class="secondary" id="copy" type="button" disabled>نسخ المخطط</button><button class="secondary" id="save" type="button" disabled>حفظ المسودة على هذا الجهاز</button></div><p class="status" id="resultStatus" role="status" aria-live="polite"></p></section>
+<h2 class="section-title">04 — ضوابط المراجعة</h2>
+<section class="panel"><ul style="padding-right:22px;color:#c8c0b4;font-size:13px"><li>الادعاءات العلمية والتاريخية والدينية تحتاج إلى مصادر أصلية موثوقة ومراجعة بشرية قبل الإنتاج.</li><li>لا تعتبر مطابقة نص الادعاء مع سجل المصدر إثباتًا لصحة المعلومة أو موثوقية المصدر.</li><li>يجب التأكد من ترخيص كل صورة ومقطع وصوت وموسيقى قبل استخدامها.</li><li>المخطط الناتج مسودة داخلية، ولا يمنح إذنًا بالتوليد أو النشر.</li></ul><a class="back" href="studio.html">← العودة إلى الاستوديو الرئيسي</a></section>
+</main>
+<footer><strong>NOKHBA CINEMA</strong><p>الإبداع والمعرفة والتميز</p><p>© 2026</p></footer>
+<script type="module">
+import { createProductionJob } from "./production/production-jobs.mjs";
+import { createStoryboard, storyboardToMarkdown } from "./production/storyboard-engine.mjs";
+const $ = id => document.getElementById(id);
+let lastMarkdown = "";
+function status(id,message,state=""){const el=$(id);el.textContent=message;el.dataset.state=state;}
+function cleanId(value){return value.normalize("NFKD").replace(/[^a-zA-Z0-9\u0600-\u06FF]+/g,"-").replace(/^-|-$/g,"").slice(0,45)||"project";}
+function makeSceneEditor(index,duration,title,visual,narration){
+ const card=document.createElement("article");card.className="scene";card.dataset.index=String(index);
+ const head=document.createElement("div");head.className="scene-head";
+ const label=document.createElement("span");label.textContent="المشهد "+(index+1);
+ const time=document.createElement("span");time.className="scene-time";time.textContent="المدة المبدئية: "+duration+" ثانية";head.append(label,time);
+ const grid=document.createElement("div");grid.className="scene-grid";
+ const fields=[["title","عنوان المشهد",title,false],["duration","المدة بالثواني",String(duration),false],["visual","الوصف البصري",visual,true],["narration","التعليق الصوتي (اختياري)",narration,true]];
+ for(const [key,labelText,value,wide] of fields){const wrap=document.createElement("div");if(wide)wrap.className="wide";const labelEl=document.createElement("label");const input=key==="visual"||key==="narration"?document.createElement("textarea"):document.createElement("input");const id="scene-"+index+"-"+key;labelEl.htmlFor=id;labelEl.textContent=labelText;input.id=id;input.dataset.field=key;input.value=value;if(key==="duration"){input.type="number";input.min="1";input.max="900";}if(key==="title")input.maxLength=160;if(key==="visual")input.maxLength=1200;if(key==="narration")input.maxLength=3000;wrap.append(labelEl,input);grid.append(wrap);}
+ card.append(head,grid);return card;
+}
+function prepare(){
+ const title=$("title").value.trim(),brief=$("brief").value.trim(),duration=Number($("duration").value),count=Number($("count").value);
+ if(!title||!brief){status("formStatus","اكتب عنوان المشروع والفكرة أولاً.","error");return;}
+ const base=Math.floor(duration/count),extra=duration%count,container=$("scenes");container.replaceChildren();
+ const titles=["المقدمة والافتتاح","تطور الفكرة","التفاصيل الرئيسية","لقطة التحول","الذروة السينمائية","الخاتمة"];
+ for(let i=0;i<count;i++){const seconds=base+(i<extra?1:0);const visual=i===0?"لقطة افتتاحية تمهد للموضوع وتقدم أجواءه بصريًا: "+brief:i===count-1?"لقطة ختامية تلخص الإحساس العام للفكرة دون إضافة معلومات غير موثقة.":"لقطات متتابعة تعرض جانبًا من الفكرة مع انتقال بصري هادئ: "+brief;container.append(makeSceneEditor(i,seconds,titles[i]||("مشهد "+(i+1)),visual,""));}
+ $("build").disabled=false;status("formStatus","تم إعداد "+count+" مشاهد. راجع أو عدّل التفاصيل قبل إنشاء المخطط.","ok");$("result").textContent="المخطط لم يُبنَ بعد. أكمل تحرير المشاهد ثم اضغط إنشاء المخطط الزمني.";
+ $("download").disabled=$("copy").disabled=$("save").disabled=true;lastMarkdown="";
+}
+function build(){
+ const title=$("title").value.trim(),brief=$("brief").value.trim();if(!title||!brief){status("resultStatus","بيانات المشروع غير مكتملة.","error");return;}
+ const cards=[...$("scenes").querySelectorAll(".scene")];if(!cards.length){status("resultStatus","أعد إعداد المشاهد أولاً.","error");return;}
+ const scenes=cards.map((card,index)=>{const read=key=>card.querySelector('[data-field="'+key+'"]').value.trim();return {sceneId:"scene-"+String(index+1).padStart(2,"0"),title:read("title"),durationSeconds:Number(read("duration")),visualDescription:read("visual"),narration:read("narration")};});
+ try{
+ const seconds=Number($("duration").value);
+ const job=createProductionJob({jobId:"nokhba-"+cleanId(title)+"-"+Date.now(),projectId:"nokhba-cinema-studio",appId:"nokhba-cinema-ai",contentType:$("kind").value,locale:"ar",brief,audience:$("audience").value.trim()||"جمهور عام",targetDurationSeconds:seconds,aspectRatio:$("ratio").value,sourceLedger:[],assetLedger:[],providerPlan:[]});
+ const storyboard=createStoryboard(job,scenes);lastMarkdown=storyboardToMarkdown(storyboard);$("result").textContent=lastMarkdown;
+ $("download").disabled=$("copy").disabled=$("save").disabled=false;status("resultStatus","تم إنشاء المخطط بنجاح كمسودة. المدة الإجمالية مطابقة: "+seconds+" ثانية.","ok");
+ }catch(error){status("resultStatus",error instanceof Error?error.message:"تعذر إنشاء المخطط. راجع الحقول.","error");}
+}
+$("prepare").addEventListener("click",prepare);$("build").addEventListener("click",build);
+$("clear").addEventListener("click",()=>{["title","brief"].forEach(id=>$(id).value="");$("scenes").replaceChildren();$("build").disabled=true;$("result").textContent="لم يتم إنشاء مخطط بعد.";lastMarkdown="";$("download").disabled=$("copy").disabled=$("save").disabled=true;status("formStatus","تم مسح النموذج.");status("resultStatus","");});
+$("download").addEventListener("click",()=>{if(!lastMarkdown)return;const blob=new Blob(["\uFEFF"+lastMarkdown],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="NOKHBA-CINEMA-STORYBOARD.md";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("resultStatus","تم تجهيز ملف المخطط للتنزيل.","ok");});
+$("copy").addEventListener("click",async()=>{if(!lastMarkdown)return;try{await navigator.clipboard.writeText(lastMarkdown);status("resultStatus","تم نسخ المخطط.","ok");}catch{status("resultStatus","تعذر النسخ التلقائي. استخدم زر التحميل بدلاً منه.","warn");}});
+$("save").addEventListener("click",()=>{if(!lastMarkdown)return;try{const key="nokhba_cinema_storyboards";const list=JSON.parse(localStorage.getItem(key)||"[]");list.unshift({title:$("title").value.trim(),savedAt:new Date().toISOString(),markdown:lastMarkdown});localStorage.setItem(key,JSON.stringify(list.slice(0,20)));status("resultStatus","حُفظت المسودة على هذا الجهاز فقط.","ok");}catch{status("resultStatus","تعذر الحفظ؛ قد تكون مساحة التخزين ممتلئة.","error");}});
+</script>
+</body>
+</html>
