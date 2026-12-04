@@ -1,249 +1,72 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090707">
-<meta name="description" content="مختارات فيديو سينمائية ووثائقية عن الطبيعة والعلوم والكون من NOKHBA CINEMA">
-<title>الفيديوهات | NOKHBA CINEMA</title>
+<meta name="description" content="مكتبة فيديوهات نخبة سينما: الطبيعة والعلوم والفضاء والتراث، من مصادرها الأصلية.">
+<title>مكتبة الفيديوهات | NOKHBA CINEMA</title>
 <link rel="stylesheet" href="style.css">
-
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
 <style>
-.videos-page {
-  width: min(1180px, 92%);
-  margin: auto;
-  padding-bottom: 65px;
-}
-.video-intro {
-  text-align: center;
-  padding: 55px 15px 35px;
-}
-.video-intro h1 {
-  color: #e0bd78;
-  font-size: clamp(2rem,5vw,3.5rem);
-  margin: 12px 0;
-}
-.video-intro p {
-  color: #c8c0b7;
-  line-height: 1.9;
-}
-.video-section {
-  margin: 35px 0;
-}
-.video-section h2 {
-  color: #e0bd78;
-  border-right: 3px solid #b58a49;
-  padding-right: 13px;
-  margin-bottom: 20px;
-}
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr));
-  gap: 22px;
-}
-.video-card {
-  background: #151110;
-  border: 1px solid #493722;
-  border-radius: 13px;
-  overflow: hidden;
-}
-.video-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-.video-frame iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-.video-info {
-  padding: 17px;
-}
-.video-info h3 {
-  color: #f0d49b;
-  margin: 0 0 9px;
-  font-size: 1.1rem;
-}
-.video-info p {
-  color: #c5bbb0;
-  line-height: 1.8;
-  font-size: .92rem;
-}
-.video-source {
-  display: inline-block;
-  color: #e0bd78;
-  text-decoration: none;
-  border: 1px solid #80633b;
-  border-radius: 7px;
-  padding: 8px 13px;
-  margin-top: 5px;
-}
-.video-source:hover {
-  background: #352719;
-}
-.video-note {
-  color: #bdb3a7;
-  background: #171210;
-  border-right: 3px solid #b58a49;
-  padding: 15px;
-  line-height: 1.9;
-  margin-top: 35px;
-}
+.videos-page{width:min(1180px,92%);margin:auto;padding-bottom:70px}.video-hero{text-align:center;padding:54px 15px 32px}.video-hero h1{color:#e0bd78;font-size:clamp(2rem,5vw,3.3rem);margin:12px 0}.video-hero p{color:#c8c0b7;line-height:2;max-width:740px;margin:auto}.video-tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 32px}.video-tools input{flex:1;min-width:220px;background:#151110;border:1px solid #725633;color:#fff;padding:12px 14px;border-radius:8px;font:inherit}.video-tools a{color:#e0bd78;padding:12px 0}.video-section{margin:34px 0}.video-section h2{color:#e0bd78;border-right:3px solid #b58a49;padding-right:13px;margin-bottom:18px}.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}.video-card{background:#151110;border:1px solid #493722;border-radius:13px;overflow:hidden}.video-frame{position:relative;aspect-ratio:16/9;background:#050505}.video-frame img,.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}.video-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border:1px solid #f0d49b;border-radius:50%;background:#100d0bcc;color:#f6dfb2;font-size:24px;cursor:pointer}.video-info{padding:17px}.video-info h3{color:#f0d49b;margin:0 0 9px;font-size:1.08rem}.video-info p{color:#c5bbb0;line-height:1.85;font-size:.92rem}.video-source{display:inline-block;color:#e0bd78;text-decoration:none;border:1px solid #80633b;border-radius:7px;padding:8px 13px;margin-top:5px}.video-note{color:#bdb3a7;background:#171210;border-right:3px solid #b58a49;padding:16px;line-height:1.95;margin-top:34px}.video-empty{display:none;text-align:center;color:#cdbb9d;padding:20px}@media(max-width:520px){.video-tools input{min-width:100%}}
 </style>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="نخبة سينما">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="نخبة سينما">
 </head>
-
 <body>
-
 <header class="topbar">
-  <a class="brand" href="index.html">
-    <img class="brand-symbol" src="film-strip-logo.svg"
-         alt="شعار نخبة" width="48" height="48">
-    <span class="brand-wordmark">
-      <strong>NOKHBA</strong>
-      <small>CINEMA</small>
-    </span>
-  </a>
-
-  <nav class="nav" aria-label="القائمة الرئيسية">
-    <a href="index.html">الرئيسية</a>
-    <a href="gallery.html">معرض النجوم</a>
-    <a href="about.html">عن نخبة سينما</a>
-  </nav>
-
-  <span class="edition">THE CINEMA EDITION <i>2026</i></span>
+<a class="brand" href="index.html"><img class="brand-symbol" src="film-strip-logo.svg" alt="" width="48" height="48"><span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="movies.html">الأفلام</a><a href="videos.html" aria-current="page">الفيديوهات</a><a href="gallery.html">المعرض الإسلامي</a><a href="about.html">عن نخبة سينما</a></nav>
+<span class="edition">VIDEO COLLECTION <i>2026</i></span>
 </header>
-
 <main class="videos-page">
-
-  <section class="video-intro">
-    <span class="section-kicker">VIDEO COLLECTION</span>
-    <h1>عالم الفيديوهات</h1>
-    <p>
-      نافذتك لاكتشاف جمال الطبيعة وأسرار الكون وروائع العلم
-      من خلال مختارات مرئية مميزة.
-    </p>
-    <a class="text-link" href="index.html">
-      العودة إلى الصفحة الرئيسية ←
-    </a>
-  </section>
-
-  <section class="video-section">
-    <h2>مختارات من الطبيعة</h2>
-
-    <div class="video-grid">
-
-      <article class="video-card">
-        <div class="video-frame">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/No45YnGEwPI"
-            title="Awe-Inspiring Nature Scenes in 4K UHD - BBC Earth"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="video-info">
-          <h3>مشاهد طبيعية مبهرة بدقة 4K</h3>
-          <p>
-            رحلة مرئية بين مشاهد الحياة البرية وروائع الطبيعة
-            من قناة BBC Earth الرسمية.
-          </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=No45YnGEwPI"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
-        </div>
-      </article>
-
-      <article class="video-card">
-        <div class="video-frame">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/asaBsrIJ25c"
-            title="Remarkable Wildlife - BBC Earth"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="video-info">
-          <h3>عجائب الحياة البرية</h3>
-          <p>
-            مجموعة مشاهد وثائقية عن عالم الحيوانات
-            من BBC Earth.
-          </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=asaBsrIJ25c"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <section class="video-section">
-    <h2>الأرض والفضاء والعلوم</h2>
-
-    <div class="video-grid">
-
-      <article class="video-card">
-        <div class="video-frame">
-          <iframe
-            src="https://www.youtube-nocookie.com/embed/iTHUUjTA-LI"
-            title="Seeing Earth as Only NASA Can"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
-        </div>
-        <div class="video-info">
-          <h3>كوكب الأرض كما تراه NASA</h3>
-          <p>
-            مشاهد مميزة لكوكبنا من الفضاء، باستخدام
-            تقنيات ومهمات وكالة الفضاء الأمريكية.
-          </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=iTHUUjTA-LI"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <div class="video-note">
-    <strong>رسالة نخبة سينما:</strong>
-    نحترم حقوق الملكية الفكرية. الفيديوهات المعروضة مستضافة
-    على منصاتها الأصلية، ويمكن مشاهدة المصدر مباشرة.
-    لا يعني عرضها أننا نملك حقوق إنتاجها أو إعادة نشرها.
-  </div>
-
+<section class="video-hero"><span class="section-kicker">NOKHBA CINEMA · WATCH & DISCOVER</span><h1>مكتبة الفيديوهات</h1><p>مختارات مرئية من الطبيعة والعلوم والفضاء، مع تشغيل اختياري داخل الصفحة وروابط مباشرة إلى القنوات الأصلية.</p></section>
+<div class="video-tools"><input id="videoSearch" type="search" placeholder="ابحث عن فيديو أو موضوع..." aria-label="ابحث عن فيديو أو موضوع"><a href="movies.html">تصفح الأفلام الوثائقية الطويلة ←</a></div>
+<section class="video-section"><h2>الطبيعة والحياة البرية</h2><div class="video-grid">
+<article class="video-card" data-search="الطبيعة مشاهد 4k الحياة البرية bbc earth"><div class="video-frame" data-video-id="No45YnGEwPI" data-video-title="مشاهد طبيعية مبهرة بدقة 4K"><img src="https://i.ytimg.com/vi/No45YnGEwPI/hqdefault.jpg" alt="معاينة فيديو الطبيعة" loading="lazy"><button class="video-play" type="button" aria-label="تشغيل فيديو الطبيعة">▶</button></div><div class="video-info"><h3>مشاهد طبيعية مبهرة بدقة 4K</h3><p>رحلة مرئية بين مشاهد الحياة البرية وروائع الطبيعة من BBC Earth.</p><a class="video-source" href="https://www.youtube.com/watch?v=No45YnGEwPI" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube ↗</a></div></article>
+<article class="video-card" data-search="الحيوانات الحياة البرية bbc earth"><div class="video-frame" data-video-id="asaBsrIJ25c" data-video-title="عجائب الحياة البرية"><img src="https://i.ytimg.com/vi/asaBsrIJ25c/hqdefault.jpg" alt="معاينة فيديو الحياة البرية" loading="lazy"><button class="video-play" type="button" aria-label="تشغيل فيديو الحياة البرية">▶</button></div><div class="video-info"><h3>عجائب الحياة البرية</h3><p>مجموعة مشاهد وثائقية عن عالم الحيوانات من BBC Earth.</p><a class="video-source" href="https://www.youtube.com/watch?v=asaBsrIJ25c" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube ↗</a></div></article>
+</div></section>
+<section class="video-section"><h2>الأرض والفضاء والعلوم</h2><div class="video-grid">
+<article class="video-card" data-search="الأرض الفضاء ناسا nasa"><div class="video-frame" data-video-id="iTHUUjTA-LI" data-video-title="كوكب الأرض كما تراه NASA"><img src="https://i.ytimg.com/vi/iTHUUjTA-LI/hqdefault.jpg" alt="معاينة كوكب الأرض من الفضاء" loading="lazy"><button class="video-play" type="button" aria-label="تشغيل فيديو الأرض من الفضاء">▶</button></div><div class="video-info"><h3>كوكب الأرض كما تراه NASA</h3><p>مشاهد لكوكبنا من الفضاء من خلال مواد منشورة على قناة NASA.</p><a class="video-source" href="https://www.youtube.com/watch?v=iTHUUjTA-LI" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube ↗</a></div></article>
+</div></section>
+<section class="video-section"><h2>التاريخ والتراث الإسلامي</h2><div class="video-grid">
+<article class="video-card" data-search="البشير الإبراهيمي التاريخ الإسلامي الجزائر التعليم"><div class="video-frame" data-video-id="ZdgYeTUA4yY" data-video-title="البشير الإبراهيمي.. إمام العلم والثورة"><img src="https://i.ytimg.com/vi/ZdgYeTUA4yY/hqdefault.jpg" alt="معاينة وثائقي البشير الإبراهيمي" loading="lazy"><button class="video-play" type="button" aria-label="تشغيل وثائقي البشير الإبراهيمي">▶</button></div><div class="video-info"><h3>البشير الإبراهيمي.. إمام العلم والثورة</h3><p>وثائقي عن العلم والتعليم والإصلاح في الجزائر، من قناة الجزيرة الوثائقية الرسمية.</p><a class="video-source" href="https://www.youtube.com/watch?v=ZdgYeTUA4yY" target="_blank" rel="noopener noreferrer">المشاهدة على YouTube ↗</a></div></article>
+<article class="video-card" data-search="الحمراء الأندلس العمارة الإسلامية قصر غرناطة"><div class="video-info"><h3>اكتشف المزيد عن العمارة الإسلامية</h3><p>تصفح مختارات القناة الوثائقية الرسمية عن المدن والآثار والتراث والتاريخ.</p><a class="video-source" href="https://www.youtube.com/@aljazeeradocumentary" target="_blank" rel="noopener noreferrer">زيارة قناة الجزيرة الوثائقية ↗</a></div></article>
+</div></section>
+<p class="video-empty" id="videoEmpty">لا توجد نتائج مطابقة. جرّب كلمة أخرى.</p>
+<div class="video-note"><strong>المشاهدة والحقوق:</strong> لا يبدأ تحميل مشغّل الفيديو إلا عند الضغط على زر التشغيل، لتقليل استهلاك البيانات على الهاتف. كل فيديو يُعرض من منصة الناشر الأصلية؛ لا ننزّل المحتوى ولا نعيد رفعه، ولا ندّعي ملكية إنتاجه. قد تتغير الإتاحة أو الجودة وفق إعدادات الناشر والاتصال بالإنترنت.</div>
 </main>
-
-<footer>
-  <span>© 2026 NOKHBA CINEMA</span>
-  <span>الثقة · الفن · احترام حقوق الصورة</span>
-  <a href="index.html">الرئيسية</a>
-</footer>
-
-<script src="i18n.js?v=20261127-3"></script>
-<script src="./pwa.js?v=1.0.0" defer></script>
+<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="index.html">الرئيسية</a></footer>
+<script>
+(() => {
+ document.querySelectorAll('.video-frame').forEach(player => {
+  const button=player.querySelector('button');
+  if(!button)return;
+  button.addEventListener('click',()=>{
+   if(player.querySelector('iframe'))return;
+   const id=player.dataset.videoId;
+   if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+   const frame=document.createElement('iframe');
+   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1';
+   frame.title=player.dataset.videoTitle||'NOKHBA CINEMA video';
+   frame.loading='eager';
+   frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+   frame.referrerPolicy='strict-origin-when-cross-origin';
+   frame.allowFullscreen=true;
+   player.replaceChildren(frame);
+  });
+ });
+ const search=document.getElementById('videoSearch');
+ const cards=[...document.querySelectorAll('.video-card')];
+ const empty=document.getElementById('videoEmpty');
+ search.addEventListener('input',()=>{
+  const term=search.value.trim().toLocaleLowerCase('ar');
+  let count=0;
+  cards.forEach(card=>{const match=(card.dataset.search||'').toLocaleLowerCase('ar').includes(term);card.hidden=!match;if(match)count++;});
+  empty.style.display=count?'none':'block';
+ });
+})();
+</script>
+<script src="i18n.js?v=20261204-video-library"></script><script src="./pwa.js?v=1.0.0" defer></script>
 </body>
 </html>
