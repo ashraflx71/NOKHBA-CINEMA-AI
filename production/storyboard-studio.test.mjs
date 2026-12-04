@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const page = readFileSync(new URL("../storyboard.html", import.meta.url), "utf8");
+const studio = readFileSync(new URL("../studio.html", import.meta.url), "utf8");
 
 test("storyboard editor exposes the main project and scene controls", () => {
   for (const id of ["title", "brief", "duration", "count", "scenes", "prepare", "build", "result", "download", "copy", "save"]) {
