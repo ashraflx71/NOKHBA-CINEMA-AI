@@ -1,3 +1,4 @@
+import { validateProvenanceLedger } from "./provenance-ledger.mjs";
 const APP_IDS = new Set(["nokhba-cinema-ai", "islamiyat"]);
 const CONTENT_TYPES = new Set(["cartoon", "animation", "islamic-education", "documentary", "short-film", "feature-film"]);
 const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
@@ -63,6 +64,7 @@ export function validateProductionJob(job) {
   else job.assetLedger.forEach((asset, i) => {
     if (!isRecord(asset) || !isNonEmpty(asset.assetId) || !["image","video","audio","font","text"].includes(asset.kind) || !["original","public-domain","licensed","user-provided"].includes(asset.origin) || !["verified","pending","restricted","rejected"].includes(asset.rightsStatus)) errors.push("Invalid assetLedger entry " + i + ".");
   });
+  errors.push(...validateProvenanceLedger({ sourceLedger: job.sourceLedger, assetLedger: job.assetLedger }));
   if (!Array.isArray(job.providerPlan) || job.providerPlan.length > 20) errors.push("Invalid providerPlan.");
   else job.providerPlan.forEach((provider, i) => {
     if (!isRecord(provider) || !CAPABILITIES.has(provider.capability) || !isNonEmpty(provider.provider) || !isNonEmpty(provider.model) || typeof provider.freeTierVerified !== "boolean" || typeof provider.enabled !== "boolean") errors.push("Invalid providerPlan entry " + i + ".");
