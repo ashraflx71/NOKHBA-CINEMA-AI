@@ -8,7 +8,7 @@ const validBody = JSON.stringify({ messages: [{ role: "user", content: "اكتب
 function makeEnv(overrides = {}) {
   return {
     ALLOWED_ORIGIN: ORIGIN,
-    AI_CORE_URL: "https://nokhba-ai-core.example.workers.dev/api/ai",
+    AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai",
     CINEMA_APP_KEY: "x".repeat(48),
     IP_RATE_LIMITER: {
       idFromName: (name) => name,
@@ -79,7 +79,7 @@ test("forwards valid messages with the server-side Cinema credential", async () 
     const payload = await response.json();
     assert.equal(response.status, 200);
     assert.equal(payload.response, "مرحباً من نخبة سينما");
-    assert.equal(received.url, "https://nokhba-ai-core.example.workers.dev/api/ai");
+    assert.equal(received.url, "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai");
     assert.equal(received.init.headers.authorization, "Bearer " + "x".repeat(48));
     assert.equal(received.init.headers.Origin, undefined);
   } finally {
