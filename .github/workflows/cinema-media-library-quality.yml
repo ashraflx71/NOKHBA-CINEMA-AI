@@ -7,6 +7,7 @@ on:
     paths:
       - "movies.html"
       - "videos.html"
+      - "sw.js"
       - ".github/workflows/cinema-media-library-quality.yml"
   pull_request:
     branches: [main]
@@ -55,5 +56,9 @@ jobs:
             assert.ok(ids.length > 0, file + ': video entries');
             for (const id of ids) assert.match(id, /^[A-Za-z0-9_-]{11}$/, file + ': valid YouTube video ID');
           }
-          console.log('Media pages, RTL metadata, source links, video IDs, and inline JavaScript passed.');
+          const sw = readFileSync('sw.js', 'utf8');
+          assert.match(sw, /const CACHE_VERSION = "v1\.0\.4";/, 'service worker cache version');
+          assert.match(sw, /"\.\/movies\.html"/, 'movies page in PWA app shell');
+          assert.match(sw, /"\.\/videos\.html"/, 'videos page in PWA app shell');
+          console.log('Media pages, RTL metadata, source links, video IDs, JavaScript, and PWA cache passed.');
           NODE
