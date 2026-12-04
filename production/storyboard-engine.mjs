@@ -1,0 +1,152 @@
+import { validateProductionJob } from "./production-jobs.mjs";
+
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
+const MAX_SCENES = 120;
+
+/**
+ * Validate a time-coded storyboard against its production job.
+ * Factual claims must exactly match a support statement in a cited source.
+ * Asset references must resolve to the job's provenance ledger.
+ */
+export function validateStoryboard(job, scenes) {
+  const errors = [];
+  const jobErrors = validateProductionJob(job);
+  if (jobErrors.length) errors.push(...jobErrors.map(error => "Job: " + error));
+  if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > MAX_SCENES) {
+    errors.push("Storyboard must contain between 1 and " + MAX_SCENES + " scenes.");
+    return errors;
+  }
+
+  const seen = new Set();
+  const assets = new Set(Array.isArray(job?.assetLedger) ? job.assetLedger.map(asset => asset?.assetId) : []);
+  let totalDuration = 0;
+
+  scenes.forEach((scene, index) => {
+    const prefix = "Scene " + (index + 1) + ": ";
+    if (!isRecord(scene)) {
+      errors.push(prefix + "must be an object.");
+      return;
+    }
+    if (!isText(scene.sceneId, 80) || seen.has(scene.sceneId)) errors.push(prefix + "sceneId must be unique and non-empty.");
+    else seen.add(scene.sceneId);
+    if (!isText(scene.title, 160)) errors.push(prefix + "title is required.");
+    if (!isText(scene.visualDescription, 1200)) errors.push(prefix + "visualDescription is required.");
+    if (!Number.isInteger(scene.durationSeconds) || scene.durationSeconds < 1 || scene.durationSeconds > 900) {
+      errors.push(prefix + "durationSeconds must be an integer from 1 to 900.");
+    } else totalDuration += scene.durationSeconds;
+    if (scene.narration !== undefined && (typeof scene.narration !== "string" || scene.narration.length > 3000)) {
+      errors.push(prefix + "narration must be text up to 3000 characters.");
+    }
+    if (scene.dialogue !== undefined && (typeof scene.dialogue !== "string" || scene.dialogue.length > 3000)) {
+      errors.push(prefix + "dialogue must be text up to 3000 characters.");
+    }
+    if (scene.onScreenText !== undefined && (typeof scene.onScreenText !== "string" || scene.onScreenText.length > 500)) {
+      errors.push(prefix + "onScreenText must be text up to 500 characters.");
+    }
+
+    const sourceRefs = scene.sourceRefs ?? [];
+    const factualClaims = scene.factualClaims ?? [];
+    if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= (job?.sourceLedger?.length ?? 0))) {
+      errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
+    }
+    if (!Array.isArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
+      errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
+    } else {
+      for (const claim of factualClaims) {
+        const supported = sourceRefs.some(ref => job.sourceLedger[ref].supports.includes(claim));
+        if (!supported) errors.push(prefix + "factual claim has no exact supporting source statement: " + claim);
+      }
+    }
+    const assetIds = scene.assetIds ?? [];
+    if (!Array.isArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
+      errors.push(prefix + "assetIds must reference assets in the job assetLedger.");
+    }
+  });
+
+  if (Number.isInteger(job?.targetDurationSeconds) && totalDuration !== job.targetDurationSeconds) {
+    errors.push("Scene durations total " + totalDuration + " seconds; job target is " + job.targetDurationSeconds + " seconds.");
+  }
+  return errors;
+}
+
+function timecode(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const wholeSeconds = seconds % 60;
+  return [hours, minutes, wholeSeconds].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+/**
+ * Build a deterministic, editable storyboard draft. This does not generate
+ * media, call providers, certify facts, or approve rights/publication.
+ */
+export function createStoryboard(job, scenes, now = new Date()) {
+  const errors = validateStoryboard(job, scenes);
+  if (errors.length) throw new TypeError(errors.join(" "));
+  let cursor = 0;
+  const timedScenes = scenes.map(scene => {
+    const startSeconds = cursor;
+    cursor += scene.durationSeconds;
+    return {
+      ...scene,
+      sourceRefs: [...(scene.sourceRefs ?? [])],
+      factualClaims: [...(scene.factualClaims ?? [])],
+      assetIds: [...(scene.assetIds ?? [])],
+      startSeconds,
+      endSeconds: cursor,
+      startTimecode: timecode(startSeconds),
+      endTimecode: timecode(cursor)
+    };
+  });
+  return {
+    storyboardId: job.jobId + "-storyboard-v1",
+    jobId: job.jobId,
+    version: 1,
+    status: "draft",
+    createdAt: now.toISOString(),
+    targetDurationSeconds: job.targetDurationSeconds,
+    aspectRatio: job.aspectRatio,
+    locale: job.locale,
+    scenes: timedScenes,
+    reviewRequired: {
+      factual: job.contentType === "documentary" || job.contentType === "islamic-education",
+      rights: true,
+      safety: true,
+      humanApprovalBeforeGenerationOrRelease: true
+    }
+  };
+}
+
+export function storyboardToMarkdown(storyboard) {
+  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
+    throw new TypeError("A valid storyboard object is required.");
+  }
+  const lines = [
+    "# مخطط المشاهد — " + storyboard.jobId,
+    "",
+    "- الحالة: مسودة قابلة للمراجعة",
+    "- المدة المستهدفة: " + storyboard.targetDurationSeconds + " ثانية",
+    "- الأبعاد: " + storyboard.aspectRatio,
+    "- اللغة: " + storyboard.locale,
+    "- تنبيه: هذا مخطط إنتاج، وليس ملف فيديو مولّدًا.",
+    ""
+  ];
+  for (const scene of storyboard.scenes) {
+    lines.push(
+      "## " + scene.sceneId + " — " + scene.title,
+      "",
+      "- التوقيت: " + scene.startTimecode + " → " + scene.endTimecode,
+      "- المدة: " + scene.durationSeconds + " ثانية",
+      "- الوصف البصري: " + scene.visualDescription,
+      "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
+      "- الحوار: " + (scene.dialogue || "لا يوجد"),
+      "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
+      "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
+      "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
+      ""
+    );
+  }
+  lines.push("## مراجعات لازمة قبل الإنتاج", "", "- التحقق من المصادر والادعاءات الواقعية.", "- مراجعة حقوق كل صورة وصوت ومقطع.", "- مراجعة السلامة والملاءمة.", "- موافقة بشرية قبل التوليد أو النشر.", "");
+  return lines.join("\n");
+}
