@@ -75,15 +75,16 @@ self.addEventListener("fetch", event => {
       if (cached) return cached;
 
       // Only known current asset versions may fall back to the unversioned app-shell cache.
+      const assetName = url.pathname.split("/").pop();
       const versionedAssets = {
-        "/style.css": new Set(["20261122-home", "20261127-support"]),
-        "/i18n.js": new Set(["20261127-3"])
+        "style.css": new Set(["20261122-home", "20261127-support"]),
+        "i18n.js": new Set(["20261127-3"])
       };
-      const allowedVersions = versionedAssets[url.pathname];
+      const allowedVersions = versionedAssets[assetName];
       const requestedVersion = url.searchParams.get("v");
       const canUseAppShellFallback = allowedVersions && requestedVersion && allowedVersions.has(requestedVersion);
       const appShellAsset = canUseAppShellFallback
-        ? await caches.match(new URL(url.pathname, url.origin).href)
+        ? await caches.match(new URL("./" + assetName, self.location.href).href)
         : null;
 
       const networkUpdate = fetch(request).then(response => {
