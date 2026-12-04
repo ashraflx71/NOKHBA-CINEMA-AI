@@ -7,3 +7,4 @@ docs/
 .wrangler/
 wrangler.jsonc
 .assetsignore
+production/
