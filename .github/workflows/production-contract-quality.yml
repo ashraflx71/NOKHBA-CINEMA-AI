@@ -5,8 +5,9 @@ on:
     branches:
       - "feature/automated-media-production-foundation"
       - "feature/storyboard-production-engine"
+      - "feature/storyboard-studio-ui"
   pull_request:
-    branches: [main]
+    branches: [main, feature/storyboard-production-engine]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
