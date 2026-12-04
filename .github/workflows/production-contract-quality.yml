@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/automated-media-production-foundation"
+      - "feature/storyboard-production-engine"
   pull_request:
     branches: [main]
     paths:
