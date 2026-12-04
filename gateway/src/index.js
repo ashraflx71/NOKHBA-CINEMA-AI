@@ -95,20 +95,32 @@ async function checkIpLimit(request, env) {
   if (!ip || !env.IP_RATE_LIMITER ||
       typeof env.IP_RATE_LIMITER.idFromName !== "function" ||
       typeof env.IP_RATE_LIMITER.get !== "function") {
-    return false;
+    throw new Error("Rate limiter is not configured.");
   }
 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
   const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
+  if (!stub || typeof stub.fetch !== "function") {
+    throw new Error("Rate limiter binding is unavailable.");
+  }
   const response = await stub.fetch("https://cinema-rate-limiter.internal/check", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ limit: 5, windowMs: 60_000 }),
   });
-  if (!response.ok) return false;
-  const decision = await response.json();
-  return decision?.success === true;
+  if (!response.ok) throw new Error("Rate limiter request failed.");
+
+  let decision;
+  try {
+    decision = await response.json();
+  } catch {
+    throw new Error("Rate limiter returned invalid JSON.");
+  }
+  if (typeof decision?.success !== "boolean") {
+    throw new Error("Rate limiter returned an invalid decision.");
+  }
+  return decision.success ? "allowed" : "limited";
 }
 
 function validCoreUrl(value) {
@@ -149,16 +161,19 @@ async function handleAI(request, env, origin) {
   if (validated.error) return json({ error: validated.error }, validated.status, securityHeaders(origin));
 
   // Invalid payloads must not consume a caller's request quota.
-  let limited;
+  let limitDecision;
   try {
-    limited = await checkIpLimit(request, env);
+    limitDecision = await checkIpLimit(request, env);
   } catch {
-    limited = false;
+    limitDecision = "unavailable";
   }
-  if (!limited) {
-    return json({ error: "Request limit reached or rate limiting is unavailable." }, 429, {
+  if (limitDecision === "limited") {
+    return json({ error: "Request limit reached. Please try again shortly." }, 429, {
       ...securityHeaders(origin), "retry-after": "60",
     });
+  }
+  if (limitDecision !== "allowed") {
+    return json({ error: "Rate limiting service is temporarily unavailable." }, 503, securityHeaders(origin));
   }
 
   try {
