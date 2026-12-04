@@ -48,7 +48,7 @@ jobs:
             assert.match(html, /href="videos\.html"|href="movies\.html"/, file + ': cross-navigation');
             assert.match(html, /youtube-nocookie\.com\/embed\//, file + ': privacy-enhanced player');
             assert.match(html, /rel="noopener noreferrer"/, file + ': safe external links');
-            assert.match(html, /style\\.css\\?v=20261204-/, file + ': versioned stylesheet');
+            assert.match(html, /style[.]css[?]v=20261204-/, file + ': versioned stylesheet');
 
             const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
             assert.ok(scripts.length > 0, file + ': inline interaction script');
