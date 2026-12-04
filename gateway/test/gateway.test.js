@@ -191,3 +191,47 @@ test("rejects AI CORE URLs outside the pinned HTTPS service", async () => {
   assert.equal(query.status, 503);
   assert.equal(insecure.status, 503);
 });
+
+test("maps AI CORE authentication, quota, and availability errors safely", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    for (const [upstreamStatus, expectedStatus] of [[401, 401], [403, 403], [429, 429], [503, 503], [500, 502]]) {
+      globalThis.fetch = async () => Response.json({ error: "internal upstream detail" }, { status: upstreamStatus });
+      const response = await gateway.fetch(makeRequest(), makeEnv());
+      assert.equal(response.status, expectedStatus, `upstream ${upstreamStatus}`);
+      const payload = await response.json();
+      assert.equal(payload.error.includes("internal upstream detail"), false);
+      if (expectedStatus === 429) assert.equal(response.headers.get("retry-after"), "60");
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("returns 502 when AI CORE responds with malformed JSON or empty text", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response("not-json", { status: 200 });
+    const malformed = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(malformed.status, 502);
+
+    globalThis.fetch = async () => Response.json({ response: "   " });
+    const empty = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(empty.status, 502);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("returns a safe gateway error when AI CORE times out or cannot be reached", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => { throw new Error("simulated upstream timeout"); };
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(response.status, 502);
+    const payload = await response.json();
+    assert.equal(payload.error, "AI service is temporarily unavailable.");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
