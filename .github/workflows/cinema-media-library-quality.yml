@@ -1,0 +1,59 @@
+name: Cinema Media Library Quality
+
+on:
+  push:
+    branches:
+      - feature/islamic-gallery-transition
+    paths:
+      - "movies.html"
+      - "videos.html"
+      - ".github/workflows/cinema-media-library-quality.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "movies.html"
+      - "videos.html"
+      - ".github/workflows/cinema-media-library-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinema-media-library-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  media-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate media pages and inline JavaScript
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import vm from 'node:vm';
+
+          for (const file of ['movies.html', 'videos.html']) {
+            const html = readFileSync(file, 'utf8');
+            assert.match(html, /<!doctype html>/i, file + ': doctype');
+            assert.match(html, /<html lang="ar" dir="rtl">/i, file + ': Arabic RTL');
+            assert.match(html, /<title>[^<]+<\\/title>/i, file + ': title');
+            assert.match(html, /href="videos\\.html"|href="movies\\.html"/, file + ': cross-navigation');
+            assert.match(html, /youtube-nocookie\\.com\\/embed\\//, file + ': privacy-enhanced player');
+            assert.match(html, /rel="noopener noreferrer"/, file + ': safe external links');
+
+            const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+            assert.ok(scripts.length > 0, file + ': inline interaction script');
+            for (const [, source] of scripts) new vm.Script(source, { filename: file });
+
+            const ids = [...html.matchAll(/data-video-id="([^"]+)"/g)].map(match => match[1]);
+            assert.ok(ids.length > 0, file + ': video entries');
+            for (const id of ids) assert.match(id, /^[A-Za-z0-9_-]{11}$/, file + ': valid YouTube video ID');
+          }
+          console.log('Media pages, RTL metadata, source links, video IDs, and inline JavaScript passed.');
+          NODE
