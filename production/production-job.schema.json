@@ -171,6 +171,42 @@
               "null"
             ],
             "format": "uri"
+          },
+          "rightsBasis": {
+            "enum": [
+              "original-created",
+              "public-domain-evidence",
+              "license-grant",
+              "user-ownership"
+            ]
+          },
+          "creator": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "evidenceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "evidenceNote": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
           }
         }
       }
