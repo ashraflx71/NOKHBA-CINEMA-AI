@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cinema-media-library-${{ github.workflow }}-${{ github.ref }}
+  group: cinema-media-library-quality
   cancel-in-progress: true
 
 jobs:
@@ -42,12 +42,12 @@ jobs:
             const html = readFileSync(file, 'utf8');
             assert.match(html, /<!doctype html>/i, file + ': doctype');
             assert.match(html, /<html lang="ar" dir="rtl">/i, file + ': Arabic RTL');
-            assert.match(html, /<title>[^<]+<\\/title>/i, file + ': title');
-            assert.match(html, /href="videos\\.html"|href="movies\\.html"/, file + ': cross-navigation');
-            assert.match(html, /youtube-nocookie\\.com\\/embed\\//, file + ': privacy-enhanced player');
+            assert.match(html, /<title>[^<]+<\/title>/i, file + ': title');
+            assert.match(html, /href="videos\.html"|href="movies\.html"/, file + ': cross-navigation');
+            assert.match(html, /youtube-nocookie\.com\/embed\//, file + ': privacy-enhanced player');
             assert.match(html, /rel="noopener noreferrer"/, file + ': safe external links');
 
-            const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
+            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
             assert.ok(scripts.length > 0, file + ': inline interaction script');
             for (const [, source] of scripts) new vm.Script(source, { filename: file });
 
