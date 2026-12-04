@@ -8,7 +8,7 @@ on:
       - "feature/storyboard-studio-ui"
       - "feature/provenance-ledger-studio"
   pull_request:
-    branches: [main, feature/storyboard-production-engine, feature/storyboard-studio-ui]
+    branches: [main, feature/storyboard-production-engine, feature/storyboard-studio-ui, feature/provenance-ledger-studio]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
