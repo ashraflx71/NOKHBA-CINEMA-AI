@@ -176,6 +176,13 @@
     "زخارف هندسية على باب مدرسة بو عنانية في مدينة فاس المغربية.":"Geometric ornamentation on the door of Bou Inania Madrasa in Fez, Morocco.",
     "نقش هندسي إسلامي":"Islamic Geometric Pattern",
     "نمط زخرفي هندسي مستلهم من الفن الإسلامي.":"A geometric ornamental pattern inspired by Islamic art.",
+    "حكاية":"Story",
+    "الأفلام":"Films",
+    "ساهم في ":"Support ",
+    "استمرار الخير":"Sustaining Goodness",
+    "دعمك اختياري، ووضوح وجهته حق لك قبل أن تساهم.":"Support is optional, and you deserve to know where it goes before contributing.",
+    "طرق الدعم المقترحة":"Suggested support methods",
+    "وسائل المساهمة المقترحة":"Suggested contribution methods",
 
   };
   const attrMap = {
@@ -189,6 +196,8 @@
     },
     "aria-label": {
       "القائمة الرئيسية":"Main navigation",
+      "طرق الدعم المقترحة":"Suggested support methods",
+      "وسائل المساهمة المقترحة":"Suggested contribution methods",
       "تصفية المعرض":"Filter gallery",
       "أمثلة جاهزة":"Ready-made examples",
       "عارض الصور":"Image viewer",
