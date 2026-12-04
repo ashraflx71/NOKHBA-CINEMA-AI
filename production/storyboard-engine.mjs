@@ -48,6 +48,7 @@ export function validateStoryboard(job, scenes) {
     }
 
     const sourceRefs = scene.sourceRefs ?? [];
+    const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
     if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
@@ -56,7 +57,7 @@ export function validateStoryboard(job, scenes) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
-        const supported = sourceRefs.some(ref => Array.isArray(sourceLedger[ref]?.supports) && sourceLedger[ref].supports.includes(claim));
+        const supported = validSourceRefs.some(ref => Number.isInteger(ref) && ref >= 0 && ref < sourceLedger.length && Array.isArray(sourceLedger[ref]?.supports) && sourceLedger[ref].supports.includes(claim));
         if (!supported) errors.push(prefix + "factual claim has no exact supporting source statement: " + claim);
       }
     }
