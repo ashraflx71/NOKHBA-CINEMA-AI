@@ -7,7 +7,7 @@ const MAX_BRIEF_CHARS = 6000;
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
-const isIsoDate = value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+const isIsoDate = value => typeof value === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
 const isIsoDateTime = value => typeof value === "string" && !Number.isNaN(Date.parse(value)) && /T/.test(value);
 const isHttpUrl = value => { try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; } };
 
