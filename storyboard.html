@@ -69,8 +69,8 @@ function prepare(){
  if(!title||!brief){status("formStatus","اكتب عنوان المشروع والفكرة أولاً.","error");return;}
  const base=Math.floor(duration/count),extra=duration%count,container=$("scenes");container.replaceChildren();
  const titles=["المقدمة والافتتاح","تطور الفكرة","التفاصيل الرئيسية","لقطة التحول","الذروة السينمائية","الخاتمة"];
-+ const sceneBrief=brief.slice(0,700);
- for(let i=0;i<count;i++){const seconds=base+(i<extra?1:0);const visual=i===0?"لقطة افتتاحية تمهد للموضوع وتقدم أجواءه بصريًا: "+brief:i===count-1?"لقطة ختامية تلخص الإحساس العام للفكرة دون إضافة معلومات غير موثقة.":"لقطات متتابعة تعرض جانبًا من الفكرة مع انتقال بصري هادئ: "sceneBrief;container.append(makeSceneEditor(i,seconds,titles[i]||("مشهد "+(i+1)),visual,""));}
+ const sceneBrief=brief.slice(0,700);
+ for(let i=0;i<count;i++){const seconds=base+(i<extra?1:0);const visual=i===0?"لقطة افتتاحية تمهد للموضوع وتقدم أجواءه بصريًا: "+sceneBrief:i===count-1?"لقطة ختامية تلخص الإحساس العام للفكرة دون إضافة معلومات غير موثقة.":"لقطات متتابعة تعرض جانبًا من الفكرة مع انتقال بصري هادئ: "+sceneBrief;container.append(makeSceneEditor(i,seconds,titles[i]||("مشهد "+(i+1)),visual,""));}
  $("build").disabled=false;status("formStatus","تم إعداد "+count+" مشاهد. راجع أو عدّل التفاصيل قبل إنشاء المخطط.","ok");$("result").textContent="المخطط لم يُبنَ بعد. أكمل تحرير المشاهد ثم اضغط إنشاء المخطط الزمني.";
  $("download").disabled=$("copy").disabled=$("save").disabled=true;lastMarkdown="";
 }
