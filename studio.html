@@ -355,11 +355,11 @@ footer strong {
     <section class="panel">
 
       <label for="videoTitle">عنوان الفيديو</label>
-      <input id="videoTitle" type="text"
+      <input id="videoTitle" type="text" maxlength="100"
         placeholder="مثال: أسرار الكون وعظمة الخلق">
 
       <label for="videoTopic">فكرة الفيديو</label>
-      <textarea id="videoTopic"
+      <textarea id="videoTopic" maxlength="1600"
         placeholder="اكتب الفكرة التي تريد تحويلها إلى فيديو قصير..."></textarea>
 
       <label for="videoType">نوع المحتوى</label>
@@ -658,9 +658,9 @@ async function createAIScript() {
     }
 
     $("scriptOutput").textContent =
-      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\\n" +
-      "العنوان: " + data.title + "\\n" +
-      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\\n\\n" +
+      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\n" +
+      "العنوان: " + data.title + "\n" +
+      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\n\n" +
       payload.response.trim();
     status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
     status.dataset.state = "success";
