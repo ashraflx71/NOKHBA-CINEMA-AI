@@ -23,7 +23,7 @@ export function validateSourceLedger(sources) {
     if (!https(source.url)) errors.push(p + "الرابط يجب أن يكون HTTPS.");
     if (!text(source.publisher, 200)) errors.push(p + "اسم الناشر مطلوب.");
     if (!isoDate(source.accessedAt)) errors.push(p + "تاريخ الاطلاع غير صالح بصيغة YYYY-MM-DD.");
-    if (!Array.isArray(source.supports) || source.supports.length > 30 || source.supports.some(item => !text(item, 500))) {
+    if (!Array.isArray(source.supports) || source.supports.length < 1 || source.supports.length > 30 || source.supports.some(item => !text(item, 500))) {
       errors.push(p + "أضف حتى 30 عبارة دعم واضحة، كل واحدة حتى 500 حرف.");
     }
   });
