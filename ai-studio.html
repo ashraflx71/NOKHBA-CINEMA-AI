@@ -81,14 +81,14 @@
       <label><input id="filmCaptions" type="checkbox" checked> ترجمة مكتوبة</label>
     </div>
     <div class="studio-notice" role="status">
-      <strong>حالة المحرك:</strong> الواجهة الجديدة قيد التجهيز. لم يتم ربط خدمة إعداد السيناريو أو توليد الفيديو بالخادم بعد. لن يتم تشغيل أي خدمة مدفوعة أو استهلاك رصيد دون توضيح وموافقة مسبقة.
+      <strong>حالة المحرك:</strong> تم تجهيز واجهة الاستوديو وربط مسار السيناريو داخل فرع التطوير. لم يُنشر Worker على Cloudflare ولم تُضبط بيانات الاتصال الآمنة بعد؛ لذلك قد لا يعمل زر إعداد السيناريو في معاينة Netlify الحالية. لن يتم تشغيل أي خدمة مدفوعة أو استهلاك رصيد دون توضيح وموافقة مسبقة.
     </div>
     <button class="studio-btn" id="prepareBtn" type="button">إعداد السيناريو وتقسيم المشاهد</button>
     <div class="studio-output" id="output" aria-live="polite">
       <h2>مسودة السيناريو</h2>
       <pre id="scriptText"></pre>
     </div>
-    <p class="studio-status" id="status" aria-live="polite">يمكنك تجهيز بيانات مشروعك الآن. سيُفعّل الإرسال إلى محرك الذكاء الاصطناعي بعد اكتمال ربط الخادم.</p>
+    <p class="studio-status" id="status" aria-live="polite">يمكنك تجربة تصميم الاستوديو الآن. تشغيل إعداد السيناريو يتطلب نشر Worker بعد المراجعة وضبط الاتصال الآمن بمحرك NOKHBA AI CORE.</p>
     <p class="studio-footnote">تنبيه: هذه واجهة إعداد للمشروع وليست مولّداً نهائياً للفيديو حتى الآن. إنتاج فيلم كامل يتطلب توليد عدة لقطات قصيرة ثم تجميعها وإضافة الصوت والترجمة والتحقق من الملف النهائي.</p>
   </section>
 </main>
@@ -130,7 +130,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (response.status === 404) {
-          status.textContent = 'محرك السيناريو لم يُربط بالخادم بعد. تم تجهيز الواجهة، والخطوة التالية هي بناء نقطة الاتصال الآمنة.';
+          status.textContent = 'هذه معاينة للموقع الثابت؛ مسار Worker غير متاح على Netlify. سيعمل إعداد السيناريو بعد نشر Worker على Cloudflare وضبط الاتصال الآمن.';
         } else if (response.status === 503) {
           status.textContent = 'خدمة الذكاء الاصطناعي غير مهيأة حالياً. لم يتم بدء أي إنتاج.';
         } else {
