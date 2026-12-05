@@ -145,6 +145,7 @@ function validateModelDraft(text, targetSeconds) {
     throw new Error("invalid_draft");
   }
   if (!parsed || typeof parsed.script !== "string" ||
+      !parsed.script.trim() || parsed.script.length > 20000 ||
       !Array.isArray(parsed.scenes) || parsed.scenes.length < 1 ||
       parsed.scenes.length > 100) {
     throw new Error("invalid_draft");
@@ -155,8 +156,8 @@ function validateModelDraft(text, targetSeconds) {
     const scene = parsed.scenes[i];
     const duration = Number(scene?.duration_seconds);
     if (!Number.isInteger(duration) || duration < 4 || duration > 12 ||
-        typeof scene?.narration !== "string" ||
-        typeof scene?.visual_prompt !== "string" ||
+        typeof scene?.narration !== "string" || !scene.narration.trim() ||
+        typeof scene?.visual_prompt !== "string" || !scene.visual_prompt.trim() ||
         scene.narration.length > 3000 || scene.visual_prompt.length > 3000) {
       throw new Error("invalid_draft");
     }
@@ -169,7 +170,7 @@ function validateModelDraft(text, targetSeconds) {
     });
   }
   if (Math.abs(total - targetSeconds) > 12) throw new Error("invalid_draft");
-  return { script: parsed.script.slice(0, 20000), scenes };
+  return { script: parsed.script.trim(), scenes };
 }
 
 export async function handleVideoScript(request, env, fetchImpl = fetch) {
@@ -198,6 +199,7 @@ export async function handleVideoScript(request, env, fetchImpl = fetch) {
         authorization: `Bearer ${env.CINEMA_APP_KEY}`,
         "content-type": "application/json",
       },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         messages: [
           { role: "system", content: "Return only valid JSON matching the requested schema." },
