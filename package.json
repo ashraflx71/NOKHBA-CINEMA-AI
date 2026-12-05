@@ -1,0 +1,11 @@
+{
+  "name": "nokhba-cinema-ai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
