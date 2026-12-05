@@ -10,6 +10,14 @@ Replace the current image-upload-only short-video workflow with a title-and-idea
 - `NOKHBA-AI-CORE` currently exposes authenticated `GET /health` and `POST /api/ai` text inference only. It has no video-generation route.
 - The AI Core requires a server-side application credential, validates origins and requests, and enforces rate limits. Do not place its key in browser JavaScript.
 
+## Initial provider research — Agnes Video 2.5 Flash
+- Public technical references currently describe `agnes-video-2.5-flash` as a limited-time promotional $0 model, 720P only, with asynchronous job creation and polling. The promotion is not guaranteed to continue.
+- The documented clip length is 4–12 seconds per generated request. A longer finished film would therefore require multiple generated clips plus a separate assembly process; this provider does not create a complete long film in one request.
+- Public references warn that the shared generation queue may be congested. Availability, quotas, rate limits, output rights, and price must be re-confirmed in the provider's own platform/docs immediately before integration.
+- The paid `agnes-video-2.5` route is explicitly excluded. No automatic paid fallback is allowed.
+- Provider API key must remain in a server-side secret store. Do not ask the user to paste it into chat or commit it to GitHub.
+- Provider references: [Agnes AI model integration guide](https://github.com/AgnesAI-Labs/skills/tree/main/agnes-ai-models) and [video API reference snapshot](https://github.com/techdou/agnes-ai-generation-skill/blob/main/references/api.md).
+
 ## Product behavior
 1. Ask for a title and idea/script. Image uploads are optional, never required.
 2. Let the user choose format (vertical, horizontal, square), target duration, language, narration, and captions.
