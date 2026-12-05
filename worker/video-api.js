@@ -17,7 +17,7 @@ const ALLOWED_LANGUAGES = new Set(["ar", "en", "ar-en"]);
 const ALLOWED_TYPES = new Set([
   "documentary", "cinematic", "educational", "islamic", "animation", "advert",
 ]);
-const ALLOWED_DURATIONS = new Set([30, 60, 180, 300, 600]);
+const ALLOWED_DURATIONS = new Set([30, 60]);
 const ALLOWED_RATIOS = new Set(["16:9", "9:16", "1:1"]);
 
 function reply(data, status = 200, headers = {}) {
