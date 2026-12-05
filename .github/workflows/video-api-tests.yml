@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - feature/ai-video-generator
+      - feature/ai-video-studio-hardening
   pull_request:
     branches:
       - main
       - feature/ai-video-generator
+      - feature/ai-video-studio-hardening
 
 permissions:
   contents: read
