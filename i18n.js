@@ -31,6 +31,10 @@
     "الثقة · الفن · احترام حقوق الصورة":"Trust · Art · Respect for Image Rights",
     "اكتشف عوالم ":"Discover the worlds of ",
     "الفيديوهات":"Videos",
+    "اكتشف روائع الشاشة، وتأمل وجوه النجوم، وانطلق إلى عوالم الفيديو والخيال العلمي وجمال الطبيعة. أهلاً بك في تجربة نخبة سينما.":"Discover screen classics, admire the faces of cinema stars, and explore video, science fiction, and the beauty of nature. Welcome to NOKHBA CINEMA.",
+    "اكتشف عالم الأفلام":"Explore the World of Films",
+    "تصفّح معرض النجوم":"Explore the Star Gallery",
+    "من سحر السينما إلى اتساع الخيال، صممنا هذه المساحة لتكون نافذتك لاكتشاف الصورة والفكرة والإبداع.":"From the magic of cinema to the boundless reach of imagination, we created this space as your window into imagery, ideas, and creativity.",
     "عالم السينما":"The World of Cinema",
     "بين يديك":"At Your Fingertips",
     "حكايات تُروى… وصور تبقى":"Stories Told… Images That Remain",
@@ -194,6 +198,7 @@
       "زخارف هندسية إسلامية على باب مدرسة تاريخية في فاس":"Islamic geometric patterns on a historic madrasa door in Fez",
       "نقش هندسي إسلامي متكرر":"Repeating Islamic geometric pattern",
       "شعار نخبة":"NOKHBA logo",
+      "بكرة فيلم سينمائي ذهبية ترمز إلى نخبة سينما":"A golden cinematic film reel symbolizing NOKHBA CINEMA",
       "شعار نخبة سينما":"NOKHBA CINEMA logo"
     }
   };
