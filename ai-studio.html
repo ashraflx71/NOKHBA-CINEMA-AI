@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090707">
+<meta name="description" content="استوديو نخبة سينما لإعداد الأفلام والمشاهد بالذكاء الاصطناعي.">
+<title>استوديو الإنتاج الذكي | NOKHBA CINEMA</title>
+<link rel="stylesheet" href="style.css?v=20261205-ai-studio">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
+<style>
+.studio{width:min(980px,92%);margin:0 auto 70px}
+.studio-hero{text-align:center;padding:48px 12px 30px}
+.studio-hero h1{color:#e0bd78;font-size:clamp(2rem,5vw,3rem);margin:12px 0}
+.studio-hero p{color:#c9c0b7;line-height:2;max-width:720px;margin:0 auto}
+.studio-panel{background:#151110;border:1px solid #57432b;border-radius:16px;padding:clamp(16px,4vw,30px);box-shadow:0 12px 35px #0005}
+.studio-field{margin:0 0 19px}
+.studio-field label{display:block;color:#f0d49b;font-weight:700;margin-bottom:8px}
+.studio-field input,.studio-field textarea,.studio-field select{width:100%;box-sizing:border-box;background:#090807;color:#f5eee5;border:1px solid #665137;border-radius:9px;padding:12px;font:inherit}
+.studio-field textarea{min-height:130px;resize:vertical;line-height:1.9}
+.studio-field small{display:block;color:#bdb3a7;line-height:1.8;margin-top:7px}
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.studio-checks{display:flex;flex-wrap:wrap;gap:18px;color:#e4d4bb;margin:8px 0 22px}
+.studio-checks label{display:flex;align-items:center;gap:8px}
+.studio-checks input{accent-color:#c9a66b;width:18px;height:18px}
+.studio-notice{background:#211a12;border-right:3px solid #b58a49;border-radius:7px;padding:13px;color:#e4d4bb;line-height:1.9;margin:16px 0}
+.studio-btn{width:100%;border:1px solid #b58a49;border-radius:9px;background:linear-gradient(120deg,#806039,#49351f);color:#fff1d5;padding:14px;font:inherit;font-weight:700;cursor:pointer}
+.studio-btn:disabled{opacity:.5;cursor:not-allowed}
+.studio-output{display:none;margin-top:22px;padding:18px;border:1px solid #665137;border-radius:10px;background:#0c0908}
+.studio-output.visible{display:block}
+.studio-output h2{color:#e0bd78;font-size:1.2rem}
+.studio-output pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee2d1;line-height:1.9;font:inherit}
+.studio-status{color:#e4d4bb;line-height:1.9;margin-top:12px}
+.studio-footnote{font-size:.88rem;color:#bdb3a7;line-height:1.9;margin-top:20px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><img class="brand-symbol" src="film-strip-logo.svg" alt="شعار نخبة" width="48" height="48"><span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span></a>
+  <nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="movies.html">الأفلام</a><a href="videos.html">الفيديوهات</a><a href="about.html">عن نخبة سينما</a></nav>
+  <span class="edition">THE CINEMA EDITION <i>2026</i></span>
+</header>
+<main class="studio">
+  <section class="studio-hero">
+    <span class="section-kicker">NOKHBA AI FILM STUDIO</span>
+    <h1>استوديو الإنتاج السينمائي الذكي</h1>
+    <p>اكتب الفكرة والعنوان فقط. صُممت هذه الواجهة لتجهيز السيناريو وتقسيم الفيلم إلى مشاهد، دون الحاجة إلى رفع صور. بعد مراجعة السيناريو، تأتي مرحلة توليد اللقطات وتجميع الفيلم.</p>
+    <a class="text-link" href="index.html">العودة إلى الصفحة الرئيسية ←</a>
+  </section>
+  <section class="studio-panel" aria-label="إعداد مشروع فيلم">
+    <div class="studio-field">
+      <label for="filmTitle">عنوان الفيلم</label>
+      <input id="filmTitle" maxlength="100" placeholder="مثال: أسرار مدينة الإسكندرية القديمة" required>
+    </div>
+    <div class="studio-field">
+      <label for="filmIdea">الفكرة أو وصف الفيلم</label>
+      <textarea id="filmIdea" maxlength="5000" placeholder="اكتب الفكرة التي تريد تحويلها إلى فيلم، أو ألصق النص الذي تريد أن يبنى عليه السيناريو..." required></textarea>
+      <small>لا تحتاج إلى رفع صور أو تجهيز مشاهد. اكتب الفكرة بلغتك، وسيُعدّ محرك السيناريو مخططاً قابلاً للمراجعة عند تفعيل الربط.</small>
+    </div>
+    <div class="studio-grid">
+      <div class="studio-field">
+        <label for="filmType">نوع العمل</label>
+        <select id="filmType"><option value="documentary">فيلم وثائقي</option><option value="cinematic">فيلم سينمائي قصصي</option><option value="educational">فيلم تعليمي</option><option value="islamic">فيلم إسلامي / تاريخي</option><option value="animation">فيلم رسوم متحركة</option><option value="advert">إعلان احترافي</option></select>
+      </div>
+      <div class="studio-field">
+        <label for="filmDuration">المدة المستهدفة</label>
+        <select id="filmDuration"><option value="30">30 ثانية — تجربة قصيرة</option><option value="60" selected>دقيقة واحدة</option><option value="180">3 دقائق</option><option value="300">5 دقائق</option><option value="600">10 دقائق</option></select>
+      </div>
+      <div class="studio-field">
+        <label for="filmRatio">اتجاه الصورة</label>
+        <select id="filmRatio"><option value="16:9">أفقي 16:9 — سينما ويوتيوب</option><option value="9:16">رأسي 9:16 — Shorts وReels</option><option value="1:1">مربع 1:1</option></select>
+      </div>
+      <div class="studio-field">
+        <label for="filmLanguage">لغة الفيلم</label>
+        <select id="filmLanguage"><option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="ar-en">العربية والإنجليزية</option></select>
+      </div>
+    </div>
+    <div class="studio-checks">
+      <label><input id="filmNarration" type="checkbox" checked> تعليق صوتي</label>
+      <label><input id="filmCaptions" type="checkbox" checked> ترجمة مكتوبة</label>
+    </div>
+    <div class="studio-notice" role="status">
+      <strong>حالة المحرك:</strong> الواجهة الجديدة قيد التجهيز. لم يتم ربط خدمة إعداد السيناريو أو توليد الفيديو بالخادم بعد. لن يتم تشغيل أي خدمة مدفوعة أو استهلاك رصيد دون توضيح وموافقة مسبقة.
+    </div>
+    <button class="studio-btn" id="prepareBtn" type="button">إعداد السيناريو وتقسيم المشاهد</button>
+    <div class="studio-output" id="output" aria-live="polite">
+      <h2>مسودة السيناريو</h2>
+      <pre id="scriptText"></pre>
+    </div>
+    <p class="studio-status" id="status" aria-live="polite">يمكنك تجهيز بيانات مشروعك الآن. سيُفعّل الإرسال إلى محرك الذكاء الاصطناعي بعد اكتمال ربط الخادم.</p>
+    <p class="studio-footnote">تنبيه: هذه واجهة إعداد للمشروع وليست مولّداً نهائياً للفيديو حتى الآن. إنتاج فيلم كامل يتطلب توليد عدة لقطات قصيرة ثم تجميعها وإضافة الصوت والترجمة والتحقق من الملف النهائي.</p>
+  </section>
+</main>
+<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="index.html">الرئيسية</a></footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const button = $('prepareBtn');
+  const status = $('status');
+  const output = $('output');
+  const scriptText = $('scriptText');
+  button.addEventListener('click', async () => {
+    const title = $('filmTitle').value.trim();
+    const idea = $('filmIdea').value.trim();
+    if (!title || !idea) {
+      status.textContent = 'من فضلك اكتب عنوان الفيلم والفكرة أولاً.';
+      (!title ? $('filmTitle') : $('filmIdea')).focus();
+      return;
+    }
+    const payload = {
+      title,
+      idea,
+      type: $('filmType').value,
+      language: $('filmLanguage').value,
+      target_seconds: Number($('filmDuration').value),
+      aspect_ratio: $('filmRatio').value,
+      narration: $('filmNarration').checked,
+      captions: $('filmCaptions').checked
+    };
+    button.disabled = true;
+    status.textContent = 'جارٍ الاتصال بمحرك السيناريو…';
+    output.classList.remove('visible');
+    try {
+      const response = await fetch('./api/video/script', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 404) {
+          status.textContent = 'محرك السيناريو لم يُربط بالخادم بعد. تم تجهيز الواجهة، والخطوة التالية هي بناء نقطة الاتصال الآمنة.';
+        } else if (response.status === 503) {
+          status.textContent = 'خدمة الذكاء الاصطناعي غير مهيأة حالياً. لم يتم بدء أي إنتاج.';
+        } else {
+          status.textContent = data.error || 'تعذر إعداد السيناريو. حاول لاحقاً.';
+        }
+        return;
+      }
+      if (typeof data.script !== 'string' || !Array.isArray(data.scenes)) {
+        status.textContent = 'وصل رد غير مكتمل من الخادم؛ لم نعرضه كمسودة جاهزة.';
+        return;
+      }
+      scriptText.textContent = data.script + '\n\n' + data.scenes.map(scene =>
+        'المشهد ' + scene.scene + ' — ' + scene.duration_seconds + ' ثوانٍ\n' +
+        'التعليق: ' + (scene.narration || '—') + '\n' +
+        'وصف الصورة: ' + (scene.visual_prompt || '—')
+      ).join('\n\n');
+      output.classList.add('visible');
+      status.textContent = 'تم إعداد مسودة السيناريو. راجعها قبل الانتقال إلى توليد أي مشهد.';
+    } catch (error) {
+      status.textContent = 'تعذر الاتصال بالخادم. تأكد من اتصال الإنترنت وحاول لاحقاً.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+<script src="i18n.js?v=20261121-2"></script>
+<script src="./pwa.js?v=1.0.0" defer></script>
+</body>
+</html>
