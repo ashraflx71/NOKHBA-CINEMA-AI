@@ -95,3 +95,44 @@ test("proxies script generation server-side and returns a draft only", async () 
   assert.equal(observed.options.headers.authorization, `Bearer ${"s".repeat(40)}`);
   assert.equal(JSON.stringify(data).includes("s".repeat(40)), false);
 });
+
+
+test("rejects empty scripts and empty scene prompts", () => {
+  assert.throws(() => validateModelDraft(JSON.stringify({
+    script: "   ",
+    scenes: [{ duration_seconds: 10, narration: "تعليق", visual_prompt: "مشهد" }],
+  }), 10));
+  assert.throws(() => validateModelDraft(JSON.stringify({
+    script: "سيناريو",
+    scenes: [{ duration_seconds: 10, narration: " ", visual_prompt: "مشهد" }],
+  }), 10));
+  assert.throws(() => validateModelDraft(JSON.stringify({
+    script: "سيناريو",
+    scenes: [{ duration_seconds: 10, narration: "تعليق", visual_prompt: "" }],
+  }), 10));
+});
+
+test("answers CORS preflight only for an allowlisted origin", async () => {
+  const request = new Request("https://cinema.example/api/video/script", {
+    method: "OPTIONS",
+    headers: { origin: "https://cinema.example" },
+  });
+  const response = await handleVideoScript(request, {
+    CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
+  });
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://cinema.example");
+});
+
+test("rejects unsupported methods without calling AI Core", async () => {
+  const request = new Request("https://cinema.example/api/video/script", {
+    method: "GET",
+    headers: { origin: "https://cinema.example" },
+  });
+  const response = await handleVideoScript(request, {
+    CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
+    AI_CORE_URL: "https://core.example",
+    CINEMA_APP_KEY: "s".repeat(40),
+  }, async () => { throw new Error("upstream must not be called"); });
+  assert.equal(response.status, 405);
+});
