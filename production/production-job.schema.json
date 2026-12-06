@@ -187,6 +187,7 @@
             ],
             "anyOf": [
               { "const": "" },
+              { "type": "null" },
               { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
             ]
           },
@@ -213,6 +214,7 @@
             ],
             "anyOf": [
               { "const": "" },
+              { "type": "null" },
               { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
             ]
           },
