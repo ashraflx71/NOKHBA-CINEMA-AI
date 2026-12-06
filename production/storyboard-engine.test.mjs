@@ -138,11 +138,24 @@ test("does not attribute factual claims to malformed or partial source support t
 test("renders factual claims as literal single-line Markdown text", () => {
   const job = baseJob();
   job.contentType = "documentary";
-  job.sourceLedger = [{ title: "Reference", url: "https://example.org/reference", publisher: "Example Publisher", accessedAt: "2026-12-04", supports: ["A safe claim."] }];
-  const claim = "A safe claim.\\n## forged heading <script>alert(1)</script> **bold**";
-  job.sourceLedger[0].supports = [claim];
-  const factualScene = { sceneId: "history-01", title: "المعلومة", durationSeconds: 60, visualDescription: "لقطة توضيحية.", sourceRefs: [0], factualClaims: [claim] };
+  const claim = "A safe claim.\n## forged heading <script>alert(1)</script> **bold**";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: [claim]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: [claim]
+  };
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
-  assert.match(markdown, /A safe claim\. \\\\n## forged heading &lt;script&gt;alert\\\(1\\\)&lt;\\/script&gt; \\\\*\\\*bold\\\*\\\*/);
-  assert.doesNotMatch(markdown, /\\n## forged heading/);
+  assert.ok(markdown.includes("A safe claim. \\#\\# forged heading &lt;script&gt;alert\\(1\\)&lt;/script&gt; \\*\\*bold\\*\\*"));
+  assert.doesNotMatch(markdown, /\n## forged heading/);
+  assert.doesNotMatch(markdown, /\*\*bold\*\*/);
 });
