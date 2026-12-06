@@ -367,3 +367,29 @@ test("copies validated support values by index instead of trusting custom iterat
   assert.ok(markdown.includes("نص الادعاء: Supported claim.\n    - مراجع المطابقة: 0"));
   assert.doesNotMatch(markdown, /Forged claim/);
 });
+
+
+test("verifies each cited source identity only once during multi-scene export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.targetDurationSeconds = 120;
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const manyScenes = Array.from({ length: 120 }, (_, index) => ({
+    ...makeFactualScene("Supported claim."),
+    sceneId: "history-" + index,
+    durationSeconds: 1
+  }));
+  const storyboard = createStoryboard(job, manyScenes);
+  let indexedReads = 0;
+  const originalSupports = storyboard.sourceLedger[0].supports;
+  storyboard.sourceLedger[0].supports = new Proxy(originalSupports, {
+    get(target, property, receiver) {
+      if (property === "0") indexedReads += 1;
+      return Reflect.get(target, property, receiver);
+    }
+  });
+
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.equal((markdown.match(/مراجع المطابقة: 0/g) || []).length, 120);
+  assert.equal(indexedReads, 1);
+});
