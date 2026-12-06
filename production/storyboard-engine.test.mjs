@@ -235,6 +235,26 @@ test("skips source identity serialization when edited support data is invalid", 
   assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
 });
 
+test("normalizes valid support arrays before identity snapshots and export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const supportText = "Supported claim.";
+  const throwingSupports = [supportText];
+  throwingSupports.toJSON = () => { throw new Error("custom serializer must not run"); };
+  job.sourceLedger = [sourceEntry(throwingSupports)];
+  const storyboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, [supportText]);
+  assert.match(storyboard.sourceLedgerSnapshot[0], /Supported claim/);
+  assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
+
+  const changingSupports = [supportText];
+  changingSupports.toJSON = () => ["Forged claim."];
+  job.sourceLedger = [sourceEntry(changingSupports)];
+  const stableStoryboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(stableStoryboard.sourceLedger[0].supports, [supportText]);
+  assert.match(storyboardToMarkdown(stableStoryboard), /مراجع المطابقة: 0/);
+});
+
 test("does not attribute claims when edited source support arrays exceed bounds", () => {
   const job = baseJob();
   job.contentType = "documentary";
@@ -349,4 +369,168 @@ test("copies only the allowed metadata for cited source snapshots", () => {
   const storyboard = createStoryboard(job, [{ ...scenes[0], sourceRefs: [0] }, scenes[1]]);
   assert.equal(storyboard.sourceLedger[0].privateNote, undefined);
   assert.equal(storyboard.sourceLedgerSnapshot.length, 1);
+});
+
+
+test("copies validated support values by index instead of trusting custom iterators", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const supportText = "Supported claim.";
+  const customIteratorSupports = [supportText];
+  customIteratorSupports[Symbol.iterator] = function* () {
+    yield "Forged claim.";
+  };
+  job.sourceLedger = [sourceEntry(customIteratorSupports)];
+  const storyboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, [supportText]);
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /مراجع المطابقة: 0/);
+  assert.doesNotMatch(markdown, /Forged claim/);
+});
+
+
+test("withholds export attribution when edited support indexes differ from serialized values", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  const forgedSupports = ["Forged claim."];
+  forgedSupports.toJSON = () => ["Supported claim."];
+  storyboard.sourceLedger[0].supports = forgedSupports;
+  storyboard.scenes[0].factualClaims = ["Forged claim."];
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
+  assert.ok(markdown.includes("نص الادعاء: Forged claim.\n    - مراجع المطابقة: غير محدد"));
+});
+
+
+
+
+test("bounds the source ledger snapshot before support getters can append entries", () => {
+  const job = baseJob();
+  let reads = 0;
+  const supports = ["Supported claim."];
+  Object.defineProperty(supports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      reads += 1;
+      job.sourceLedger.push(sourceEntry(["Appended claim."]));
+      return "Supported claim.";
+    }
+  });
+  job.sourceLedger = [sourceEntry(supports)];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  assert.equal(reads, 1);
+  assert.equal(storyboard.sourceLedger.length, 1);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+});
+
+test("does not read support values belonging only to uncited sources", () => {
+  const job = baseJob();
+  const uncitedSupports = ["Unused claim."];
+  Object.defineProperty(uncitedSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      throw new Error("uncited support values must not be evaluated");
+    }
+  });
+  job.sourceLedger = [
+    sourceEntry(uncitedSupports),
+    sourceEntry(["Supported claim."])
+  ];
+  const scene = makeFactualScene("Supported claim.");
+  scene.sourceRefs = [1];
+  const storyboard = createStoryboard(job, [scene]);
+  assert.equal(storyboard.sourceLedger[0], null);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, ["Supported claim."]);
+});
+
+test("validates and records the same one-time indexed source snapshot", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  let reads = 0;
+  const supports = ["Supported claim."];
+  Object.defineProperty(supports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      reads += 1;
+      return reads === 1 ? "Supported claim." : "Forged claim.";
+    }
+  });
+  job.sourceLedger = [sourceEntry(supports)];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  assert.equal(reads, 1);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+  assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
+});
+
+
+test("keeps scene citation indexes stable when support getters mutate the input scenes", () => {
+  const job = baseJob();
+  const firstSupports = ["Supported claim."];
+  Object.defineProperty(firstSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      scene.sourceRefs[0] = 1;
+      return "Supported claim.";
+    }
+  });
+  const unusedSupports = ["Unused claim."];
+  Object.defineProperty(unusedSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      throw new Error("newly introduced citation must not be consumed");
+    }
+  });
+  job.sourceLedger = [sourceEntry(firstSupports), sourceEntry(unusedSupports)];
+  const scene = makeFactualScene("Supported claim.");
+  const storyboard = createStoryboard(job, [scene]);
+  assert.deepEqual(scene.sourceRefs, [1]);
+  assert.deepEqual(storyboard.scenes[0].sourceRefs, [0]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+  assert.equal(storyboard.sourceLedger[1], null);
+});
+
+test("does not normalize inherited values from sparse cited support arrays", () => {
+  const job = baseJob();
+  const inherited = Object.create({ 0: "Supported claim." });
+  const sparseSupports = [];
+  Object.setPrototypeOf(sparseSupports, inherited);
+  sparseSupports.length = 1;
+  job.sourceLedger = [sourceEntry(sparseSupports)];
+  const scene = makeFactualScene("Supported claim.");
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
+  assert.throws(() => createStoryboard(job, [scene]), /storyboard limits/);
+});
+
+
+test("preserves uncited holes in the source ledger snapshot", () => {
+  const job = baseJob();
+  job.sourceLedger = new Array(2);
+  job.sourceLedger[1] = sourceEntry(["Supported claim."]);
+  const scene = makeFactualScene("Supported claim.");
+  scene.sourceRefs = [1];
+  const storyboard = createStoryboard(job, [scene]);
+  assert.equal(storyboard.sourceLedger.length, 2);
+  assert.equal(Object.prototype.hasOwnProperty.call(storyboard.sourceLedger, 0), false);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, ["Supported claim."]);
+});
+
+test("does not evaluate unrelated enumerable job extension getters", () => {
+  const job = baseJob();
+  Object.defineProperty(job, "extensionMetadata", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      throw new Error("unrelated extension getter must not run");
+    }
+  });
+  const storyboard = createStoryboard(job, scenes);
+  assert.equal(storyboard.status, "draft");
 });

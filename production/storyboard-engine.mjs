@@ -19,7 +19,8 @@ const isValidSupportList = supports => Array.isArray(supports)
   && supports.length <= MAX_SOURCE_SUPPORTS
   && isDenseArray(supports)
   && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
-const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, source?.supports]);
+const copySupportValuesByIndex = supports => Array.from({ length: supports.length }, (_, index) => supports[index]);
+const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, Array.isArray(source?.supports) ? copySupportValuesByIndex(source.supports) : source?.supports]);
 const hasBoundedSourceIdentity = source => isRecord(source)
   && isText(source.title, 500)
   && isText(source.url, 2000)
@@ -98,7 +99,11 @@ export function validateStoryboard(job, scenes) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
-        const supported = validSourceRefs.some(ref => Number.isInteger(ref) && ref >= 0 && ref < sourceLedger.length && Array.isArray(sourceLedger[ref]?.supports) && sourceLedger[ref].supports.includes(claim));
+        const supported = validSourceRefs.some(ref => Number.isInteger(ref)
+          && ref >= 0
+          && ref < sourceLedger.length
+          && isValidSupportList(sourceLedger[ref]?.supports)
+          && Array.prototype.includes.call(sourceLedger[ref].supports, claim));
         if (!supported) errors.push(prefix + "factual claim has no exact supporting source statement: " + claim);
       }
     }
@@ -125,15 +130,107 @@ function timecode(seconds) {
  * Build a deterministic, editable storyboard draft. This does not generate
  * media, call providers, certify facts, or approve rights/publication.
  */
+function snapshotArrayByIndex(values, maxLength) {
+  if (!Array.isArray(values)) return values;
+  const length = values.length;
+  if (length > maxLength) return values;
+  const snapshot = new Array(length);
+  for (let index = 0; index < length; index += 1) {
+    if (Object.prototype.hasOwnProperty.call(values, index)) snapshot[index] = values[index];
+  }
+  return snapshot;
+}
+
+function snapshotScenes(scenes) {
+  if (!Array.isArray(scenes)) return scenes;
+  const sceneCount = scenes.length;
+  if (sceneCount > MAX_SCENES) return scenes;
+  const snapshot = new Array(sceneCount);
+  for (let index = 0; index < sceneCount; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(scenes, index)) continue;
+    const scene = scenes[index];
+    if (!isRecord(scene)) {
+      snapshot[index] = scene;
+      continue;
+    }
+    const sceneSnapshot = { ...scene };
+    sceneSnapshot.sourceRefs = snapshotArrayByIndex(sceneSnapshot.sourceRefs, MAX_SOURCE_REFS_PER_SCENE);
+    sceneSnapshot.factualClaims = snapshotArrayByIndex(sceneSnapshot.factualClaims, MAX_FACTUAL_CLAIMS_PER_SCENE);
+    sceneSnapshot.assetIds = snapshotArrayByIndex(sceneSnapshot.assetIds, 100);
+    snapshot[index] = sceneSnapshot;
+  }
+  return snapshot;
+}
+
+function snapshotSourceLedger(sourceLedger, scenes) {
+  if (!Array.isArray(sourceLedger)) return sourceLedger;
+  const ledgerLength = sourceLedger.length;
+  if (ledgerLength > 100) return sourceLedger;
+
+  const citedSourceIndexes = new Set();
+  if (Array.isArray(scenes)) {
+    const sceneCount = Math.min(scenes.length, MAX_SCENES);
+    for (let sceneIndex = 0; sceneIndex < sceneCount; sceneIndex += 1) {
+      const scene = scenes[sceneIndex];
+      const refs = scene?.sourceRefs;
+      if (!Array.isArray(refs)) continue;
+      const refCount = Math.min(refs.length, MAX_SOURCE_REFS_PER_SCENE);
+      for (let refIndex = 0; refIndex < refCount; refIndex += 1) {
+        const ref = refs[refIndex];
+        if (Number.isInteger(ref) && ref >= 0 && ref < ledgerLength) citedSourceIndexes.add(ref);
+      }
+    }
+  }
+
+  const snapshot = new Array(ledgerLength);
+  for (let index = 0; index < ledgerLength; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(sourceLedger, index)) continue;
+    const source = sourceLedger[index];
+    if (!isRecord(source)) {
+      snapshot[index] = source;
+      continue;
+    }
+    const isCited = citedSourceIndexes.has(index);
+    const supports = source.supports;
+    snapshot[index] = {
+      title: source.title,
+      url: source.url,
+      publisher: source.publisher,
+      accessedAt: source.accessedAt,
+      supports: isCited
+        && Array.isArray(supports)
+        && supports.length <= MAX_SOURCE_SUPPORTS
+        && isDenseArray(supports)
+        ? copySupportValuesByIndex(supports)
+        : supports
+    };
+  }
+  return snapshot;
+}
+
 export function createStoryboard(job, scenes, now = new Date()) {
-  const errors = validateStoryboard(job, scenes);
+  const stableScenes = snapshotScenes(scenes);
+  const sourceLedgerSnapshot = isRecord(job) ? snapshotSourceLedger(job.sourceLedger, stableScenes) : undefined;
+  let stableJob = job;
+  if (isRecord(job)) {
+    const descriptors = Object.getOwnPropertyDescriptors(job);
+    descriptors.sourceLedger = {
+      value: sourceLedgerSnapshot,
+      enumerable: true,
+      writable: true,
+      configurable: true
+    };
+    stableJob = Object.create(Object.getPrototypeOf(job));
+    Object.defineProperties(stableJob, descriptors);
+  }
+  const errors = validateStoryboard(stableJob, stableScenes);
   if (errors.length) throw new TypeError(errors.join(" "));
   const usedSourceRefs = new Set();
-  for (const scene of scenes) {
+  for (const scene of stableScenes) {
     for (const ref of scene.sourceRefs ?? []) usedSourceRefs.add(ref);
   }
   let cursor = 0;
-  const timedScenes = scenes.map(scene => {
+  const timedScenes = stableScenes.map(scene => {
     const startSeconds = cursor;
     cursor += scene.durationSeconds;
     return {
@@ -147,26 +244,27 @@ export function createStoryboard(job, scenes, now = new Date()) {
       endTimecode: timecode(cursor)
     };
   });
+  const sourceLedger = (stableJob.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
+    title: source.title,
+    url: source.url,
+    publisher: source.publisher,
+    accessedAt: source.accessedAt,
+    supports: copySupportValuesByIndex(source.supports)
+  }) : null);
   return {
-    storyboardId: job.jobId + "-storyboard-v1",
-    jobId: job.jobId,
+    storyboardId: stableJob.jobId + "-storyboard-v1",
+    jobId: stableJob.jobId,
     version: 1,
     status: "draft",
     createdAt: now.toISOString(),
-    targetDurationSeconds: job.targetDurationSeconds,
-    aspectRatio: job.aspectRatio,
-    locale: job.locale,
-    sourceLedger: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
-      title: source.title,
-      url: source.url,
-      publisher: source.publisher,
-      accessedAt: source.accessedAt,
-      supports: [...source.supports]
-    }) : null),
-    sourceLedgerSnapshot: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? sourceIdentity(source) : null),
+    targetDurationSeconds: stableJob.targetDurationSeconds,
+    aspectRatio: stableJob.aspectRatio,
+    locale: stableJob.locale,
+    sourceLedger,
+    sourceLedgerSnapshot: sourceLedger.map(source => source ? sourceIdentity(source) : null),
     scenes: timedScenes,
     reviewRequired: {
-      factual: job.contentType === "documentary" || job.contentType === "islamic-education",
+      factual: stableJob.contentType === "documentary" || stableJob.contentType === "islamic-education",
       rights: true,
       safety: true,
       humanApprovalBeforeGenerationOrRelease: true
@@ -210,7 +308,7 @@ export function storyboardToMarkdown(storyboard) {
     if (hasSourceSnapshot) {
       for (const ref of sourceRefs) {
         const supports = storyboard.sourceLedger[ref]?.supports;
-        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(copySupportValuesByIndex(supports)));
       }
     }
     lines.push(
