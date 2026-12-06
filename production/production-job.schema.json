@@ -231,7 +231,8 @@
                 "evidenceNote": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 1000
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               }
             }
@@ -258,7 +259,8 @@
                 "evidenceNote": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 1000
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               }
             }
@@ -286,7 +288,14 @@
                 "creator": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 200
+                  "maxLength": 200,
+                  "pattern": "\\S"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -313,6 +322,12 @@
               "properties": {
                 "origin": {
                   "const": "public-domain"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               }
             }
@@ -340,7 +355,14 @@
                 "license": {
                   "type": "string",
                   "minLength": 1,
-                  "maxLength": 300
+                  "maxLength": 300,
+                  "pattern": "\\S"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -393,6 +415,12 @@
               "properties": {
                 "origin": {
                   "const": "user-provided"
+                },
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": "\\S"
                 }
               }
             }
