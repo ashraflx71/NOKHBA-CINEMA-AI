@@ -126,8 +126,32 @@ function timecode(seconds) {
  * Build a deterministic, editable storyboard draft. This does not generate
  * media, call providers, certify facts, or approve rights/publication.
  */
+function snapshotSourceLedger(job) {
+  if (!Array.isArray(job?.sourceLedger) || job.sourceLedger.length > 100) return job?.sourceLedger;
+  const snapshot = [];
+  for (let index = 0; index < job.sourceLedger.length; index += 1) {
+    const source = job.sourceLedger[index];
+    if (!isRecord(source)) {
+      snapshot.push(source);
+      continue;
+    }
+    const supports = source.supports;
+    snapshot.push({
+      title: source.title,
+      url: source.url,
+      publisher: source.publisher,
+      accessedAt: source.accessedAt,
+      supports: Array.isArray(supports) && supports.length <= MAX_SOURCE_SUPPORTS
+        ? copySupportValuesByIndex(supports)
+        : supports
+    });
+  }
+  return snapshot;
+}
+
 export function createStoryboard(job, scenes, now = new Date()) {
-  const errors = validateStoryboard(job, scenes);
+  const stableJob = isRecord(job) ? { ...job, sourceLedger: snapshotSourceLedger(job) } : job;
+  const errors = validateStoryboard(stableJob, scenes);
   if (errors.length) throw new TypeError(errors.join(" "));
   const usedSourceRefs = new Set();
   for (const scene of scenes) {
@@ -148,7 +172,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
       endTimecode: timecode(cursor)
     };
   });
-  const sourceLedger = (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
+  const sourceLedger = (stableJob.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
     title: source.title,
     url: source.url,
     publisher: source.publisher,
@@ -156,19 +180,19 @@ export function createStoryboard(job, scenes, now = new Date()) {
     supports: copySupportValuesByIndex(source.supports)
   }) : null);
   return {
-    storyboardId: job.jobId + "-storyboard-v1",
-    jobId: job.jobId,
+    storyboardId: stableJob.jobId + "-storyboard-v1",
+    jobId: stableJob.jobId,
     version: 1,
     status: "draft",
     createdAt: now.toISOString(),
-    targetDurationSeconds: job.targetDurationSeconds,
-    aspectRatio: job.aspectRatio,
-    locale: job.locale,
+    targetDurationSeconds: stableJob.targetDurationSeconds,
+    aspectRatio: stableJob.aspectRatio,
+    locale: stableJob.locale,
     sourceLedger,
     sourceLedgerSnapshot: sourceLedger.map(source => source ? sourceIdentity(source) : null),
     scenes: timedScenes,
     reviewRequired: {
-      factual: job.contentType === "documentary" || job.contentType === "islamic-education",
+      factual: stableJob.contentType === "documentary" || stableJob.contentType === "islamic-education",
       rights: true,
       safety: true,
       humanApprovalBeforeGenerationOrRelease: true
