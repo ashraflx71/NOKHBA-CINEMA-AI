@@ -257,3 +257,39 @@ test("enforces source support count and text limits when creating storyboards", 
   job.sourceLedger[0].supports = ["x".repeat(501)];
   assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
 });
+
+
+test("preserves legacy source reference indexes without claiming unverifiable attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  delete storyboard.sourceLedger;
+  delete storyboard.sourceLedgerSnapshot;
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("مسودة قديمة أو غير مكتملة"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("rejects attribution when an edited draft changes the source at a referenced index", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [
+    sourceEntry(["Supported claim."]),
+    { ...sourceEntry(["Different claim."]), title: "Second source", url: "https://example.org/second" }
+  ];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  storyboard.sourceLedger.reverse();
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: تعذر التحقق من سجل المصادر"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("copies only the allowed metadata for cited source snapshots", () => {
+  const job = baseJob();
+  job.sourceLedger = [Object.assign(sourceEntry(["Claim."]), { privateNote: "must not be copied" })];
+  const storyboard = createStoryboard(job, [{ ...scenes[0], sourceRefs: [0] }, scenes[1]]);
+  assert.equal(storyboard.sourceLedger[0].privateNote, undefined);
+  assert.equal(storyboard.sourceLedgerSnapshot.length, 1);
+});
