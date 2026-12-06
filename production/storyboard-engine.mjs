@@ -222,7 +222,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
   const errors = validateStoryboard(stableJob, stableScenes);
   if (errors.length) throw new TypeError(errors.join(" "));
   const usedSourceRefs = new Set();
-  for (const scene of scenes) {
+  for (const scene of stableScenes) {
     for (const ref of scene.sourceRefs ?? []) usedSourceRefs.add(ref);
   }
   let cursor = 0;
