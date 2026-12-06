@@ -99,7 +99,11 @@ export function validateStoryboard(job, scenes) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
-        const supported = validSourceRefs.some(ref => Number.isInteger(ref) && ref >= 0 && ref < sourceLedger.length && Array.isArray(sourceLedger[ref]?.supports) && sourceLedger[ref].supports.includes(claim));
+        const supported = validSourceRefs.some(ref => Number.isInteger(ref)
+          && ref >= 0
+          && ref < sourceLedger.length
+          && isValidSupportList(sourceLedger[ref]?.supports)
+          && Array.prototype.includes.call(sourceLedger[ref].supports, claim));
         if (!supported) errors.push(prefix + "factual claim has no exact supporting source statement: " + claim);
       }
     }
@@ -198,7 +202,7 @@ function snapshotSourceLedger(sourceLedger, scenes) {
         && supports.length <= MAX_SOURCE_SUPPORTS
         && isDenseArray(supports)
         ? copySupportValuesByIndex(supports)
-        : isCited ? supports : undefined
+        : supports
     };
   }
   return snapshot;
