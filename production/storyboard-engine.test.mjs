@@ -234,3 +234,37 @@ test("deduplicates source references in exported claim attribution", () => {
   assert.match(markdown, /The site opened in 1900\\. \\(المصادر: 0\\)/);
   assert.doesNotMatch(markdown, /المصادر: 0, 0/);
 });
+
+
+test("refuses oversized mutable attribution arrays during export", () => {
+  const storyboard = createStoryboard(baseJob(), scenes);
+  storyboard.scenes[0].sourceRefs = Array.from({ length: 101 }, (_, index) => index);
+  assert.throws(() => storyboardToMarkdown(storyboard), /source references exceed the export limit/);
+  storyboard.scenes[0].sourceRefs = [];
+  storyboard.scenes[0].factualClaims = Array.from({ length: 51 }, () => "Claim");
+  assert.throws(() => storyboardToMarkdown(storyboard), /factual claims exceed the export limit/);
+});
+
+test("does not attribute claims when edited source support arrays exceed bounds", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["Supported claim."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: ["Supported claim."]
+  };
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[0].supports = Array.from({ length: 101 }, () => "Supported claim.");
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /Supported claim\\. \\(المصادر: غير محدد\\)/);
+});
