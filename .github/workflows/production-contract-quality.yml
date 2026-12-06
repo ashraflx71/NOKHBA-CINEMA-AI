@@ -7,6 +7,7 @@ on:
       - "feature/storyboard-production-engine"
       - "feature/storyboard-studio-ui"
       - "feature/provenance-ledger-studio"
+      - "feature/asset-assembly-preflight"
   pull_request:
     branches: [main, feature/storyboard-production-engine, feature/storyboard-studio-ui, feature/provenance-ledger-studio]
     paths:
@@ -36,5 +37,6 @@ jobs:
           node --check production/production-jobs.mjs
           node --check production/storyboard-engine.mjs
           node --check production/provenance-ledger.mjs
+          node --check production/asset-preflight.mjs
       - name: Run production contract tests
         run: node --test production/*.test.mjs
