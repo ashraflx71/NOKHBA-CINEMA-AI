@@ -6,6 +6,7 @@ const CAPABILITIES = new Set(["text", "image", "video", "speech", "music", "asse
 const MAX_BRIEF_CHARS = 6000;
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const isValidDate = value => value instanceof Date && Number.isFinite(value.getTime());
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const isIsoDate = value => typeof value === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
 const isIsoDateTime = value => typeof value === "string" && !Number.isNaN(Date.parse(value)) && /T/.test(value);
@@ -16,6 +17,7 @@ const isHttpUrl = value => { try { const url = new URL(value); return url.protoc
  * are intentionally outside this module.
  */
 export function createProductionJob(input, now = new Date()) {
+  if (!isValidDate(now)) throw new TypeError("now must be a valid Date.");
   if (!isRecord(input)) throw new TypeError("Job input must be an object.");
   const required = ["jobId", "projectId", "appId", "contentType", "locale", "brief", "audience", "targetDurationSeconds", "aspectRatio"];
   for (const key of required) if (!(key in input)) throw new TypeError("Missing required field: " + key);
