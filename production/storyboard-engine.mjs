@@ -147,6 +147,20 @@ export function createStoryboard(job, scenes, now = new Date()) {
       endTimecode: timecode(cursor)
     };
   });
+  const sourceLedger = (job.sourceLedger ?? []).map((source, index) => {
+    if (!usedSourceRefs.has(index)) return null;
+    const normalizedSupports = Array.from(
+      { length: source.supports.length },
+      (_, supportIndex) => source.supports[supportIndex]
+    );
+    return {
+      title: source.title,
+      url: source.url,
+      publisher: source.publisher,
+      accessedAt: source.accessedAt,
+      supports: normalizedSupports
+    };
+  });
   return {
     storyboardId: job.jobId + "-storyboard-v1",
     jobId: job.jobId,
@@ -156,14 +170,8 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
-    sourceLedger: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
-      title: source.title,
-      url: source.url,
-      publisher: source.publisher,
-      accessedAt: source.accessedAt,
-      supports: [...source.supports]
-    }) : null),
-    sourceLedgerSnapshot: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? sourceIdentity(source) : null),
+    sourceLedger,
+    sourceLedgerSnapshot: sourceLedger.map(source => source ? sourceIdentity(source) : null),
     scenes: timedScenes,
     reviewRequired: {
       factual: job.contentType === "documentary" || job.contentType === "islamic-education",
