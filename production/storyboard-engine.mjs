@@ -1,3 +1,4 @@
+import { validateProvenanceLedger } from "./provenance-ledger.mjs";
 import { validateProductionJob } from "./production-jobs.mjs";
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -13,6 +14,7 @@ export function validateStoryboard(job, scenes) {
   const errors = [];
   const jobErrors = validateProductionJob(job);
   if (jobErrors.length) errors.push(...jobErrors.map(error => "Job: " + error));
+  errors.push(...validateProvenanceLedger({ sourceLedger: job?.sourceLedger, assetLedger: job?.assetLedger }).map(error => "Provenance: " + error));
   if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > MAX_SCENES) {
     errors.push("Storyboard must contain between 1 and " + MAX_SCENES + " scenes.");
     return errors;
