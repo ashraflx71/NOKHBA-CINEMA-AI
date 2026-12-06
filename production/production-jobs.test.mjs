@@ -41,7 +41,16 @@ test("blocks public release until rights and quality checks pass", () => {
   job.assetLedger = [{ assetId: "clip-1", kind: "video", origin: "licensed", rightsStatus: "pending" }];
   job.qualityReport = { technicalReview: "passed", safetyReview: "passed" };
   assert.equal(canPreparePublicRelease(job).allowed, false);
-  job.assetLedger[0].rightsStatus = "verified";
+  job.assetLedger[0] = {
+    assetId: "clip-1",
+    kind: "video",
+    origin: "licensed",
+    rightsStatus: "verified",
+    rightsBasis: "license-grant",
+    license: "Example production license",
+    sourceUrl: "https://example.org/license",
+    evidenceNote: "Reviewed license scope, permitted edits, and distribution rights."
+  };
   assert.equal(canPreparePublicRelease(job).allowed, true);
 });
 
