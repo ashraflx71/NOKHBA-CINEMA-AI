@@ -9,13 +9,30 @@ const isText = value => typeof value === "string" && value.trim().length > 0 && 
  * every ledger entry must still be structurally valid. This records a human
  * review and cannot independently prove ownership, license scope, or legality.
  */
-export function preflightStoryboardAssets({ assetLedger = [], scenes = [] } = {}) {
+export function preflightStoryboardAssets(input = {}) {
+  if (!isRecord(input)) {
+    return { allowed: false, errors: ["بيانات فحص الأصول غير صالحة."], assetIds: [] };
+  }
+  const { assetLedger = [], scenes = [] } = input;
   const errors = [];
   if (!Array.isArray(assetLedger) || assetLedger.length > 500) {
     return { allowed: false, errors: ["سجل الأصول غير صالح أو تجاوز 500 أصل."], assetIds: [] };
   }
   if (!Array.isArray(scenes) || scenes.length < 1 || scenes.length > 120) {
     return { allowed: false, errors: ["يجب توفير مشهد واحد على الأقل ولا يزيد العدد على 120."], assetIds: [] };
+  }
+
+  // Array iteration helpers such as forEach skip sparse slots. Treat every
+  // missing slot as malformed input so it cannot bypass the final gate.
+  for (let index = 0; index < assetLedger.length; index++) {
+    if (!Object.hasOwn(assetLedger, index)) {
+      errors.push("سجل الأصول يحتوي على خانة فارغة عند الموضع " + (index + 1) + ".");
+    }
+  }
+  for (let index = 0; index < scenes.length; index++) {
+    if (!Object.hasOwn(scenes, index)) {
+      errors.push("قائمة المشاهد تحتوي على مشهد مفقود عند الموضع " + (index + 1) + ".");
+    }
   }
 
   errors.push(...validateAssetLedger(assetLedger));
@@ -35,6 +52,10 @@ export function preflightStoryboardAssets({ assetLedger = [], scenes = [] } = {}
     }
     if (!Array.isArray(scene.assetIds) || scene.assetIds.length < 1) {
       errors.push(prefix + "يجب ربط أصل واحد على الأقل قبل التجميع.");
+      return;
+    }
+    if (scene.assetIds.length > 500) {
+      errors.push(prefix + "عدد مراجع الأصول يتجاوز الحد الأقصى وهو 500.");
       return;
     }
     const sceneIds = new Set();
