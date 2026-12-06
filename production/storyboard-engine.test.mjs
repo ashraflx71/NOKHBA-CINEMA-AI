@@ -232,7 +232,7 @@ test("rejects sparse support arrays and applies support bounds only to storyboar
   job.sourceLedger[0].supports[1] = "Supported claim.";
   const factualScene = makeFactualScene("Supported claim.", { title: "المعلومة", visualDescription: "لقطة توضيحية." });
   assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("storyboard limits")));
-  assert.throws(() => createStoryboard(job, [factualScene]), /support limits/);
+  assert.throws(() => createStoryboard(job, [factualScene]), /storyboard limits/);
 });
 
 test("snapshots support statements only for sources cited by storyboard scenes", () => {
