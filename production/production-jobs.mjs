@@ -1,3 +1,5 @@
+import { validateProvenanceLedger } from "./provenance-ledger.mjs";
+import { preflightStoryboardAssets } from "./asset-preflight.mjs";
 const APP_IDS = new Set(["nokhba-cinema-ai", "islamiyat"]);
 const CONTENT_TYPES = new Set(["cartoon", "animation", "islamic-education", "documentary", "short-film", "feature-film"]);
 const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
@@ -63,6 +65,7 @@ export function validateProductionJob(job) {
   else job.assetLedger.forEach((asset, i) => {
     if (!isRecord(asset) || !isNonEmpty(asset.assetId) || !["image","video","audio","font","text"].includes(asset.kind) || !["original","public-domain","licensed","user-provided"].includes(asset.origin) || !["verified","pending","restricted","rejected"].includes(asset.rightsStatus)) errors.push("Invalid assetLedger entry " + i + ".");
   });
+  errors.push(...validateProvenanceLedger({ sourceLedger: job.sourceLedger, assetLedger: job.assetLedger }));
   if (!Array.isArray(job.providerPlan) || job.providerPlan.length > 20) errors.push("Invalid providerPlan.");
   else job.providerPlan.forEach((provider, i) => {
     if (!isRecord(provider) || !CAPABILITIES.has(provider.capability) || !isNonEmpty(provider.provider) || !isNonEmpty(provider.model) || typeof provider.freeTierVerified !== "boolean" || typeof provider.enabled !== "boolean") errors.push("Invalid providerPlan entry " + i + ".");
@@ -72,6 +75,26 @@ export function validateProductionJob(job) {
   if (!isIsoDateTime(job.createdAt) || !isIsoDateTime(job.updatedAt)) errors.push("Invalid timestamps.");
   if (Object.keys(job).some(key => /secret|api.?key|token|password/i.test(key))) errors.push("Secrets and credentials must never be stored in a production job.");
   return errors;
+}
+
+/**
+ * Gate the transition from a completed storyboard to media assembly.
+ * The caller must run this immediately before assembly and stop when allowed
+ * is false. No media is generated or assembled by this validation function.
+ */
+export function canAssembleProductionJob(job, storyboard) {
+  const jobErrors = validateProductionJob(job);
+  if (jobErrors.length) return { allowed: false, reasons: jobErrors, assetIds: [] };
+  const reasons = [];
+  if (job.status !== "storyboard") reasons.push("Job must be in storyboard status before assembly preflight.");
+  if (!isRecord(storyboard)) reasons.push("A storyboard object is required.");
+  else {
+    if (storyboard.jobId !== job.jobId) reasons.push("Storyboard jobId does not match the production job.");
+    if (storyboard.status !== "draft") reasons.push("Only a draft storyboard can enter assembly preflight.");
+  }
+  if (reasons.length) return { allowed: false, reasons, assetIds: [] };
+  const preflight = preflightStoryboardAssets({ assetLedger: job.assetLedger, scenes: storyboard.scenes });
+  return { allowed: preflight.allowed, reasons: preflight.errors, assetIds: preflight.assetIds };
 }
 
 /** Block public delivery until source/rights checks are explicitly complete. */

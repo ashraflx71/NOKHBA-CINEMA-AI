@@ -111,7 +111,8 @@
               "type": "string",
               "maxLength": 500
             },
-            "maxItems": 30
+            "maxItems": 30,
+            "minItems": 1
           }
         }
       }
@@ -171,8 +172,232 @@
               "null"
             ],
             "format": "uri"
+          },
+          "rightsBasis": {
+            "enum": [
+              "original-created",
+              "public-domain-evidence",
+              "license-grant",
+              "user-ownership"
+            ]
+          },
+          "creator": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "evidenceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "evidenceNote": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          },
+          "attribution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                }
+              },
+              "required": [
+                "rightsStatus"
+              ]
+            },
+            "then": {
+              "required": [
+                "rightsBasis",
+                "evidenceNote"
+              ],
+              "properties": {
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "enum": [
+                    "restricted",
+                    "rejected"
+                  ]
+                }
+              },
+              "required": [
+                "rightsStatus"
+              ]
+            },
+            "then": {
+              "required": [
+                "evidenceNote"
+              ],
+              "properties": {
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
+                "rightsBasis": {
+                  "const": "original-created"
+                }
+              },
+              "required": [
+                "rightsStatus",
+                "rightsBasis"
+              ]
+            },
+            "then": {
+              "properties": {
+                "origin": {
+                  "const": "original"
+                },
+                "creator": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "creator"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
+                "rightsBasis": {
+                  "const": "public-domain-evidence"
+                }
+              },
+              "required": [
+                "rightsStatus",
+                "rightsBasis"
+              ]
+            },
+            "then": {
+              "properties": {
+                "origin": {
+                  "const": "public-domain"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
+                "rightsBasis": {
+                  "const": "license-grant"
+                }
+              },
+              "required": [
+                "rightsStatus",
+                "rightsBasis"
+              ]
+            },
+            "then": {
+              "properties": {
+                "origin": {
+                  "const": "licensed"
+                },
+                "license": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              },
+              "required": [
+                "license"
+              ],
+              "anyOf": [
+                {
+                  "required": [
+                    "sourceUrl"
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": "string",
+                      "minLength": 1,
+                      "format": "uri"
+                    }
+                  }
+                },
+                {
+                  "required": [
+                    "evidenceUrl"
+                  ],
+                  "properties": {
+                    "evidenceUrl": {
+                      "type": "string",
+                      "minLength": 1,
+                      "format": "uri"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
+                "rightsBasis": {
+                  "const": "user-ownership"
+                }
+              },
+              "required": [
+                "rightsStatus",
+                "rightsBasis"
+              ]
+            },
+            "then": {
+              "properties": {
+                "origin": {
+                  "const": "user-provided"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "providerPlan": {

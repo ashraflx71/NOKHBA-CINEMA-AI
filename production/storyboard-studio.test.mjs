@@ -6,12 +6,13 @@ import { spawnSync } from "node:child_process";
 const page = readFileSync(new URL("../storyboard.html", import.meta.url), "utf8");
 const studio = readFileSync(new URL("../studio.html", import.meta.url), "utf8");
 
-test("storyboard editor exposes the main project and scene controls", () => {
-  for (const id of ["title", "brief", "duration", "count", "scenes", "prepare", "build", "result", "download", "copy", "save"]) {
+test("storyboard editor exposes project, scene, source, and asset controls", () => {
+  for (const id of ["title", "brief", "duration", "count", "scenes", "prepare", "build", "result", "download", "copy", "save", "sourceTitle", "sourceUrl", "sourceSupports", "assetId", "assetRights", "assetEvidenceNote", "addSource", "addAsset", "ledgerSummary"]) {
     assert.match(page, new RegExp('id="' + id + '"'));
   }
   assert.match(page, /\.\/production\/production-jobs\.mjs/);
   assert.match(page, /\.\/production\/storyboard-engine\.mjs/);
+  assert.match(page, /\.\/production\/provenance-ledger\.mjs/);
   assert.match(studio, /href="storyboard\.html"/);
 });
 
@@ -29,12 +30,17 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|Authorization\s*:|api[_-]?key|password/i);
   assert.match(page, /حفظ المسودة على هذا الجهاز/);
   assert.match(page, /لا تولّد صورًا أو صوتًا أو فيديو/);
-  assert.match(page, /let lastTitle = ""/);
-  assert.match(page, /function disableOutput\(message\)/);
-  assert.match(page, /const draftPrefix = "nokhba_cinema_storyboard_draft:"/);
+  assert.match(page, /لا يصدر شهادة قانونية/);
+  assert.match(page, /function invalidateExport/);
+  assert.match(page, /function resetAssetEditor/);
+  assert.match(page, /editingAssetIndex/);
   assert.match(page, /id="savedDrafts"/);
-  assert.match(page, /lastTitle=draft\.title/);
-  assert.match(page, /localStorage\.setItem\(draftPrefix\+id/);
+  assert.match(page, /function renderSavedDrafts/);
+  assert.ok(page.includes("split(/\\r?\\n/)"));
+  assert.match(page, /lastTitle=title/);
+  assert.match(page, /sourceLedger.length=0;assetLedger.length=0/);
+  assert.match(page, /الإسناد:/);
+  assert.match(page, /ملاحظات الإثبات:/);
 });
 
 test("saved draft discovery isolates malformed records and legacy data", () => {
