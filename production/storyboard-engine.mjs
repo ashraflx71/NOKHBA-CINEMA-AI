@@ -9,7 +9,7 @@ function escapeMarkdownInline(value) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/[\\`*_{}\[\]()#+\-.!|]/g, "\\const MAX_SCENES = 120;")
+    .replace(/[\\\x60*_{}\[\]()#+\-!|]/g, character => "\\" + character)
     .replace(/[\r\n]+/g, " ");
 }
 
