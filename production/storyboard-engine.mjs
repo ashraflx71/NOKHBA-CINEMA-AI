@@ -153,8 +153,10 @@ export function storyboardToMarkdown(storyboard) {
   ];
   for (const scene of storyboard.scenes) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
-    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))].slice(0, MAX_SOURCE_REFS_PER_SCENE) : [];
-    const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims.filter(claim => typeof claim === "string").slice(0, MAX_FACTUAL_CLAIMS_PER_SCENE) : [];
+    if (Array.isArray(scene.sourceRefs) && scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE) throw new TypeError("Scene source references exceed the export limit.");
+    if (Array.isArray(scene.factualClaims) && scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE) throw new TypeError("Scene factual claims exceed the export limit.");
+    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))] : [];
+    const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims.filter(claim => typeof claim === "string") : [];
     lines.push(
       "## " + escapeMarkdownInline(scene.sceneId) + " — " + escapeMarkdownInline(scene.title),
       "",
@@ -168,7 +170,7 @@ export function storyboardToMarkdown(storyboard) {
         ? factualClaims.map(claim => {
             const refs = sourceRefs.filter(ref => {
               const supports = storyboard.sourceLedger?.[ref]?.supports;
-              return Array.isArray(supports) && supports.includes(claim);
+              return Array.isArray(supports) && supports.length <= 100 && supports.every(support => typeof support === "string" && support.length <= 500) && supports.includes(claim);
             });
             return escapeMarkdownInline(claim) + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
           }).join("؛ ")
