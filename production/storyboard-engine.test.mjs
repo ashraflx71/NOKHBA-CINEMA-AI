@@ -467,3 +467,20 @@ test("validates and records the same one-time indexed source snapshot", () => {
   assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
   assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
 });
+
+ 
+test("preserves sparse source ledger slots while validating cited populated indexes", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = new Array(2);
+  job.sourceLedger[1] = sourceEntry(["Supported claim."]);
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.", {
+    title: "المعلومة",
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [1]
+  })]);
+  assert.equal(0 in storyboard.sourceLedger, false);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, ["Supported claim."]);
+  assert.equal(0 in storyboard.sourceLedgerSnapshot, false);
+  assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 1/);
+});
