@@ -231,7 +231,7 @@ test("deduplicates source references in exported claim attribution", () => {
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.scenes[0].sourceRefs = [0, 0, 0];
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("The site opened in 1900. (المصادر: 0)"));
+  assert.ok(markdown.includes("نص الادعاء: The site opened in 1900.\\n    - مراجع المطابقة: 0"));
   assert.doesNotMatch(markdown, /المصادر: 0, 0/);
 });
 
@@ -266,5 +266,63 @@ test("does not attribute claims when edited source support arrays exceed bounds"
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.sourceLedger[0].supports = Array.from({ length: 101 }, () => "Supported claim.");
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("Supported claim. (المصادر: غير محدد)"));
+  assert.ok(markdown.includes("نص الادعاء: Supported claim.\\n    - مراجع المطابقة: غير محدد"));
+});
+
+
+test("keeps claim-authored citation-like text separate from generated source references", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const claim = "The archive opened in 1900. (المصادر: 99)";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: [claim]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: [claim]
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.ok(markdown.includes("نص الادعاء: The archive opened in 1900. \\(المصادر: 99\\)\\n    - مراجع المطابقة: 0"));
+});
+
+test("rejects sparse support arrays and applies support bounds only to storyboard creation", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: new Array(2)
+  }];
+  job.sourceLedger[0].supports[1] = "Supported claim.";
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: ["Supported claim."]
+  };
+  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("support limits")));
+  assert.throws(() => createStoryboard(job, [factualScene]), /support limits/);
+});
+
+test("snapshots support statements only for sources cited by storyboard scenes", () => {
+  const job = baseJob();
+  job.sourceLedger = [
+    { title: "Used", url: "https://example.org/used", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Used claim."] },
+    { title: "Unused", url: "https://example.org/unused", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Unused claim."] }
+  ];
+  const scene = { ...scenes[0], sourceRefs: [0] };
+  const storyboard = createStoryboard(job, [scene, scenes[1]]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Used claim."]);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, []);
 });
