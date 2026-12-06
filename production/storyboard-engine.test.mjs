@@ -191,9 +191,9 @@ test("bounds per-scene source references and factual claims", () => {
 test("escapes every editable scene field in Markdown export", () => {
   const scene = {
     ...scenes[0],
-    title: "Title\\n## forged heading **bold**",
+    title: "Title\n## forged heading **bold**",
     visualDescription: "Visual <script>alert(1)</script>",
-    narration: "Narration\\n- forged list item",
+    narration: "Narration\n- forged list item",
     dialogue: "**forged bold**",
     onScreenText: "[forged](https://example.org)"
   };
@@ -201,9 +201,9 @@ test("escapes every editable scene field in Markdown export", () => {
     scene,
     scenes[1]
   ]));
-  assert.ok(markdown.includes("Title\\n## forged heading \\*\\*bold\\*\\*"));
+  assert.ok(markdown.includes("Title ## forged heading \\*\\*bold\\*\\*"));
   assert.ok(markdown.includes("Visual &lt;script&gt;alert\\(1\\)&lt;/script&gt;"));
-  assert.ok(markdown.includes("Narration\\n- forged list item"));
+  assert.ok(markdown.includes("Narration - forged list item"));
   assert.ok(markdown.includes("\\*\\*forged bold\\*\\*"));
   assert.ok(markdown.includes("\\[forged\\]\\(https://example.org\\)"));
   assert.doesNotMatch(markdown, /\n## forged heading/);
