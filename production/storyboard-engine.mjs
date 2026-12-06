@@ -87,6 +87,9 @@ function timecode(seconds) {
 export function createStoryboard(job, scenes, now = new Date()) {
   const errors = validateStoryboard(job, scenes);
   if (errors.length) throw new TypeError(errors.join(" "));
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new TypeError("now must be a valid Date.");
+  }
   let cursor = 0;
   const timedScenes = scenes.map(scene => {
     const startSeconds = cursor;

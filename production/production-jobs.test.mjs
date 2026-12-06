@@ -60,3 +60,9 @@ test("rejects secret-like top-level fields", () => {
   job.apiKey = "must-not-be-here";
   assert.ok(validateProductionJob(job).some(error => error.includes("Secrets")));
 });
+
+
+test("rejects invalid creation timestamps", () => {
+  assert.throws(() => createProductionJob(base, new Date("invalid")), /now must be a valid Date/);
+  assert.throws(() => createProductionJob(base, "2026-12-04T12:00:00.000Z"), /now must be a valid Date/);
+});
