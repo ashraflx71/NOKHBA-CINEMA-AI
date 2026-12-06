@@ -90,4 +90,8 @@ test("keeps storyboard-specific support validation out of shared release validat
   assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = Array.from({ length: 101 }, (_, index) => "Claim " + index);
   assert.deepEqual(validateProductionJob(job), []);
+  job.status = "ready";
+  job.contentType = "documentary";
+  job.qualityReport = { technicalReview: "passed", safetyReview: "passed", factualReview: "passed" };
+  assert.equal(canPreparePublicRelease(job).allowed, true);
 });
