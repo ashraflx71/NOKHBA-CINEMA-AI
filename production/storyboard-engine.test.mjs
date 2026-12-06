@@ -191,11 +191,9 @@ test("bounds per-scene source references and factual claims", () => {
 test("escapes every editable scene field in Markdown export", () => {
   const scene = {
     ...scenes[0],
-    title: "Title
-## forged heading **bold**",
+    title: "Title\\n## forged heading **bold**",
     visualDescription: "Visual <script>alert(1)</script>",
-    narration: "Narration
-- forged list item",
+    narration: "Narration\\n- forged list item",
     dialogue: "**forged bold**",
     onScreenText: "[forged](https://example.org)"
   };
