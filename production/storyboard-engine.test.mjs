@@ -108,3 +108,29 @@ test("includes factual claims and their zero-based source references in Markdown
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
   assert.match(markdown, /The site opened in 1900\. \(المصادر: 0\)/);
 });
+
+
+test("does not attribute factual claims to malformed or partial source support text", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة التاريخية",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[0].supports = "The site opened in 1900. Another unsupported claim.";
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /The site opened in 1900\. \(المصادر: غير محدد\)/);
+  assert.doesNotMatch(markdown, /المصادر: 0/);
+});
