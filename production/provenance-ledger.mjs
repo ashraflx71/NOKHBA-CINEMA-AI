@@ -56,6 +56,7 @@ export function validateAssetLedger(assets) {
     if (asset.sourceUrl !== undefined && asset.sourceUrl !== null && asset.sourceUrl !== "" && !https(asset.sourceUrl)) errors.push(p + "رابط الأصل يجب أن يكون HTTPS.");
     if (asset.evidenceUrl !== undefined && asset.evidenceUrl !== null && asset.evidenceUrl !== "" && !https(asset.evidenceUrl)) errors.push(p + "رابط إثبات الترخيص يجب أن يكون HTTPS.");
     if (asset.license !== undefined && asset.license !== null && asset.license !== "" && !text(asset.license, 300)) errors.push(p + "بيان الترخيص يتجاوز الحد المسموح.");
+    if (asset.creator !== undefined && asset.creator !== null && asset.creator !== "" && !text(asset.creator, 200)) errors.push(p + "بيان المنشئ غير صالح.");
     if (asset.attribution !== undefined && asset.attribution !== null && asset.attribution !== "" && !text(asset.attribution, 500)) errors.push(p + "بيان النسب أو الإسناد غير صالح.");
     if (asset.evidenceNote !== undefined && asset.evidenceNote !== null && asset.evidenceNote !== "" && !text(asset.evidenceNote, 1000)) errors.push(p + "ملاحظة الإثبات غير صالحة.");
     if (asset.rightsStatus === "verified") {
