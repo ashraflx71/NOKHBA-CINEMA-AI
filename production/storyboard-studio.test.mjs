@@ -36,7 +36,7 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.match(page, /editingAssetIndex/);
   assert.match(page, /id="savedDrafts"/);
   assert.match(page, /function renderSavedDrafts/);
-  assert.match(page, /split\\(\\/\\\\r\\?\\\\n\\/\\)/);
+  assert.ok(page.includes("split(/\\r?\\n/)"));
   assert.match(page, /lastTitle=title/);
   assert.match(page, /sourceLedger.length=0;assetLedger.length=0/);
   assert.match(page, /الإسناد:/);
