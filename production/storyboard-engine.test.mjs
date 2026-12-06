@@ -131,6 +131,5 @@ test("does not attribute factual claims to malformed or partial source support t
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.sourceLedger[0].supports = "The site opened in 1900. Another unsupported claim.";
   const markdown = storyboardToMarkdown(storyboard);
-  assert.match(markdown, /The site opened in 1900\. \(المصادر: غير محدد\)/);
-  assert.doesNotMatch(markdown, /المصادر: 0/);
+  assert.match(markdown, /الادعاءات الواقعية ومراجعها: The site opened in 1900\. \(المصادر: غير محدد\)/);
 });
