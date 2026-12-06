@@ -112,6 +112,10 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
+    sourceLedger: (job.sourceLedger ?? []).map(source => ({
+      ...source,
+      supports: [...(source.supports ?? [])]
+    })),
     scenes: timedScenes,
     reviewRequired: {
       factual: job.contentType === "documentary" || job.contentType === "islamic-education",
