@@ -539,7 +539,7 @@ test("rejects forged bounded support values even when a custom serializer mimics
   const job = baseJob();
   job.contentType = "documentary";
   job.sourceLedger = [sourceEntry(["Supported claim."])];
-  const storyboard = createStoryboard(job, [makeFactualScene("Forged claim.")]);
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
 
   const editedSupports = ["Forged claim."];
   editedSupports.toJSON = () => ["Supported claim."];
