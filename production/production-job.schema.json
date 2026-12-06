@@ -185,8 +185,11 @@
               "string",
               "null"
             ],
-            "format": "uri",
-            "pattern": "^https://\\S+$"
+            "anyOf": [
+              { "const": "" },
+              { "type": "null" },
+              { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
+            ]
           },
           "rightsBasis": {
             "enum": [
@@ -209,8 +212,11 @@
               "string",
               "null"
             ],
-            "format": "uri",
-            "pattern": "^https://\\S+$"
+            "anyOf": [
+              { "const": "" },
+              { "type": "null" },
+              { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
+            ]
           },
           "evidenceNote": {
             "type": [
