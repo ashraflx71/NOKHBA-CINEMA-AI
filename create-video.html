@@ -36,6 +36,27 @@ function setStatus(s){status.textContent=s;}
 function releaseUrls(){urls.forEach(URL.revokeObjectURL);urls=[];images=[];}
 async function loadFiles(files){releaseUrls();download.style.display='none';download.removeAttribute('href');const chosen=Array.from(files).filter(f=>f.type.startsWith('image/')).slice(0,12);if(!chosen.length){paint();button.disabled=true;setStatus('لم يتم اختيار صور صالحة.');return;}try{images=await Promise.all(chosen.map(file=>new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);urls.push(url);const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=url;})));button.disabled=false;paint();setStatus('تم تجهيز '+images.length+' صورة. يمكنك الآن إنشاء الفيديو.');}catch(e){releaseUrls();button.disabled=true;setStatus('تعذر فتح إحدى الصور. جرّب صورًا أخرى بصيغة JPG أو PNG.');}}
 fileInput.addEventListener('change',()=>loadFiles(fileInput.files));[titleInput,captionInput].forEach(el=>el.addEventListener('input',()=>{if(el===captionInput)$('captionCount').textContent=el.value.length;paint();}));ratioInput.addEventListener('change',()=>{dimensions();paint();});document.querySelectorAll('[data-caption]').forEach(btn=>btn.addEventListener('click',()=>{captionInput.value=btn.dataset.caption;$('captionCount').textContent=captionInput.value.length;paint();}));
+const scenePresets={
+'future-city':{title:'مدينة المستقبل',caption:'ناطحات سحاب مضيئة ومركبات ذاتية الحركة، ومدينة تنبض بالحياة تحت سماء ليلية واسعة.'},
+'deep-space':{title:'رحلة في أعماق الفضاء',caption:'مركبة استكشاف تعبر مشهدًا كونيًا واسعًا، تتلألأ فيه النجوم والسدم البعيدة.'},
+'alien-world':{title:'كوكب بعيد',caption:'أفق غريب وتضاريس غير مألوفة وسماء ملونة، في تصور فني لعالم خارج مجموعتنا الشمسية.'},
+'orbital-station':{title:'محطة فضائية مدارية',caption:'محطة بحث تدور حول كوكب أزرق، وأضواء هادئة تكشف تفاصيل الحياة خارج الأرض.'},
+'ai-companion':{title:'رفيق من الذكاء الاصطناعي',caption:'روبوت متطور يتفاعل مع بيئته داخل مختبر مستقبلي، بإضاءة سينمائية وتفاصيل دقيقة.'},
+'time-portal':{title:'بوابة عبر الزمن',caption:'بوابة ضوئية خيالية تفتح على مشاهد من عصور مختلفة، في انتقال بصري متدرج ومثير.'},
+'sunrise':{title:'شروق فوق البحر',caption:'ضوء ذهبي ينساب فوق الماء، وأمواج هادئة في لقطة صباحية واسعة.'},
+'forest':{title:'أسرار الغابة',caption:'أشعة الشمس تتسلل بين الأشجار مع ضباب صباحي وحركة كاميرا هادئة.'},
+'waterfall':{title:'قوة الشلالات',caption:'مياه متدفقة ورذاذ متلألئ وتفاصيل واقعية في مشهد طبيعي نابض.'},
+'wildlife':{title:'الحياة البرية',caption:'لقطة وثائقية تحترم الحيوانات وموائلها، من دون تدخل في سلوكها الطبيعي.'},
+'desert':{title:'سحر الصحراء',caption:'تموجات الرمال تحت ضوء الغروب، وظلال طويلة ومشهد سينمائي هادئ.'},
+'mountains':{title:'عظمة الجبال',caption:'قمم شاهقة تلامس السحب، وضوء طبيعي يكشف تفاصيل الصخور والوديان.'}
+};
+const requestedScene=new URLSearchParams(window.location.search).get('scene');
+if(requestedScene&&scenePresets[requestedScene]){
+  titleInput.value=scenePresets[requestedScene].title;
+  captionInput.value=scenePresets[requestedScene].caption;
+  $('captionCount').textContent=captionInput.value.length;
+  setStatus('تم تحميل وصف المشهد الذي اخترته. أضف صورك لبدء المعاينة وإنشاء الفيديو.');
+}
 dimensions();paint();
 button.addEventListener('click',async()=>{if(busy||!images.length)return;if(!window.MediaRecorder||!canvas.captureStream){setStatus('متصفحك لا يدعم إنشاء الفيديو مباشرة. جرّب أحدث إصدار من Google Chrome.');return;}const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));if(!mime){setStatus('لم نعثر على صيغة تسجيل مدعومة في هذا المتصفح.');return;}busy=true;button.disabled=true;download.style.display='none';progress.style.width='0%';const seconds=Number(durationInput.value),stream=canvas.captureStream(24),chunks=[];let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('recording'));});recorder.start(250);setStatus('جارٍ إنشاء الفيديو... اترك الصفحة مفتوحة حتى يكتمل التسجيل.');const started=performance.now();await new Promise(resolve=>{function frame(now){const elapsed=(now-started)/1000,part=Math.min(.999,elapsed/seconds),position=part*images.length,index=Math.min(images.length-1,Math.floor(position)),local=position-index;paint(index,local);progress.style.width=(part*100)+'%';if(elapsed<seconds)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});recorder.stop();await stopped;const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);download.href=url;download.download='nokhba-cinema-short-'+Date.now()+'.webm';download.style.display='block';setStatus('اكتمل الفيديو بنجاح. اضغط على رابط الحفظ لتنزيله إلى جهازك.');progress.style.width='100%';paint(images.length-1,0);}catch(err){if(recorder&&recorder.state!=='inactive')recorder.stop();setStatus('حدثت مشكلة أثناء التسجيل. أعد المحاولة وتأكد من عدم مغادرة الصفحة.');}finally{stream.getTracks().forEach(track=>track.stop());busy=false;button.disabled=!images.length;}});
 window.addEventListener('beforeunload',releaseUrls);
