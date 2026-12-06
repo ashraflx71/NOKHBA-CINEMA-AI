@@ -201,9 +201,9 @@ test("escapes every editable scene field in Markdown export", () => {
     scene,
     scenes[1]
   ]));
-  assert.ok(markdown.includes("Title \#\# forged heading \\*\\*bold\\*\\*"));
+  assert.ok(markdown.includes("Title \\#\\# forged heading \\*\\*bold\\*\\*"));
   assert.ok(markdown.includes("Visual &lt;script&gt;alert\\(1\\)&lt;/script&gt;"));
-  assert.ok(markdown.includes("Narration \- forged list item"));
+  assert.ok(markdown.includes("Narration \\- forged list item"));
   assert.ok(markdown.includes("\\*\\*forged bold\\*\\*"));
   assert.ok(markdown.includes("\\[forged\\]\\(https://example.org\\)"));
   assert.doesNotMatch(markdown, /\n## forged heading/);
