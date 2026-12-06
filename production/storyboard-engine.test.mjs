@@ -534,3 +534,19 @@ test("does not evaluate unrelated enumerable job extension getters", () => {
   const storyboard = createStoryboard(job, scenes);
   assert.equal(storyboard.status, "draft");
 });
+
+test("rejects forged bounded support values even when a custom serializer mimics the original", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Forged claim.")]);
+
+  const editedSupports = ["Forged claim."];
+  editedSupports.toJSON = () => ["Supported claim."];
+  storyboard.sourceLedger[0].supports = editedSupports;
+
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
