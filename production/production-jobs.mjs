@@ -4,8 +4,14 @@ const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
 const STATUSES = new Set(["draft", "researching", "scripting", "storyboard", "generating", "assembling", "reviewing", "ready", "blocked", "failed"]);
 const CAPABILITIES = new Set(["text", "image", "video", "speech", "music", "assembly", "subtitles"]);
 const MAX_BRIEF_CHARS = 6000;
-
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const isDenseArray = value => {
+  if (!Array.isArray(value)) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, index)) return false;
+  }
+  return true;
+};
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const isIsoDate = value => typeof value === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
 const isIsoDateTime = value => typeof value === "string" && !Number.isNaN(Date.parse(value)) && /T/.test(value);

@@ -20,6 +20,23 @@ const scenes = [
   { sceneId: "scene-02", title: "التعاون", durationSeconds: 35, visualDescription: "أصدقاء يتعاونون لبناء جسر صغير.", narration: "وبالتعاون استطاعوا تجاوز الصعوبة.", onScreenText: "يد واحدة لا تصفق" }
 ];
 
+const sourceEntry = supports => ({
+  title: "Reference",
+  url: "https://example.org/reference",
+  publisher: "Example Publisher",
+  accessedAt: "2026-12-04",
+  supports
+});
+const makeFactualScene = (claim, overrides = {}) => ({
+  sceneId: "history-01",
+  title: "المعلومة التاريخية",
+  durationSeconds: 60,
+  visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+  sourceRefs: [0],
+  factualClaims: [claim],
+  ...overrides
+});
+
 test("creates sequential timecodes and an explicitly draft storyboard", () => {
   const storyboard = createStoryboard(baseJob(), scenes, new Date("2026-12-04T12:00:00.000Z"));
   assert.equal(storyboard.status, "draft");
@@ -37,21 +54,8 @@ test("rejects scene durations that do not equal the production target", () => {
 test("requires factual claims to match a cited source support statement exactly", () => {
   const job = baseJob();
   job.contentType = "documentary";
-  job.sourceLedger = [{
-    title: "Reference",
-    url: "https://example.org/reference",
-    publisher: "Example Publisher",
-    accessedAt: "2026-12-04",
-    supports: ["The site opened in 1900."]
-  }];
-  const factualScene = {
-    sceneId: "history-01",
-    title: "المعلومة التاريخية",
-    durationSeconds: 60,
-    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
-    sourceRefs: [0],
-    factualClaims: ["The site opened in 1900."]
-  };
+  job.sourceLedger = [sourceEntry(["The site opened in 1900."])];
+  const factualScene = makeFactualScene("The site opened in 1900.");
   assert.deepEqual(validateStoryboard(job, [factualScene]), []);
   assert.ok(validateStoryboard(job, [{ ...factualScene, factualClaims: ["A different unsupported claim."] }]).some(error => error.includes("no exact supporting source")));
 });
@@ -78,4 +82,288 @@ test("exports an Arabic Markdown review document and labels it as a plan, not a 
   assert.match(markdown, /مخطط المشاهد/);
   assert.match(markdown, /ليس ملف فيديو مولّدًا/);
   assert.match(markdown, /موافقة بشرية/);
+});
+
+
+test("rejects sparse scene arrays instead of silently skipping missing scenes", () => {
+  const sparseScenes = new Array(2);
+  sparseScenes[1] = { ...scenes[0], durationSeconds: 60 };
+  assert.ok(validateStoryboard(baseJob(), sparseScenes).some(error => error.includes("Scene 1: must be an object.")));
+});
+
+test("includes factual claims and their zero-based source references in Markdown export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["The site opened in 1900."])];
+  const factualScene = makeFactualScene("The site opened in 1900.");
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.match(markdown, /نص الادعاء: The site opened in 1900\.\n    - مراجع المطابقة: 0/);
+});
+
+
+test("starts each factual claim on its own Markdown list line", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const claims = ["The site opened in 1900.", "The archive was founded in 1920."];
+  job.sourceLedger = [sourceEntry(claims)];
+  const factualScene = makeFactualScene(claims[0], {
+    title: "المعلومة",
+    visualDescription: "لقطة توضيحية.",
+    factualClaims: claims
+  });
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.ok(markdown.includes(
+    "- الادعاءات الواقعية ومراجعها: \n  - نص الادعاء: The site opened in 1900.\n    - مراجع المطابقة: 0\n  - نص الادعاء: The archive was founded in 1920.\n    - مراجع المطابقة: 0"
+  ));
+});
+
+test("does not attribute factual claims to malformed or partial source support text", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["The site opened in 1900."])];
+  const factualScene = makeFactualScene("The site opened in 1900.");
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[0].supports = "The site opened in 1900. Another unsupported claim.";
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /نص الادعاء: The site opened in 1900\.\n    - مراجع المطابقة: غير محدد/);
+});
+
+
+test("renders factual claims as literal single-line Markdown text", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const claim = "A safe claim.\n## forged heading <script>alert(1)</script> **bold**";
+  job.sourceLedger = [sourceEntry([claim])];
+  const factualScene = makeFactualScene(claim, { title: "المعلومة", visualDescription: "لقطة توضيحية." });
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.ok(markdown.includes("A safe claim. \\#\\# forged heading &lt;script&gt;alert\\(1\\)&lt;/script&gt; \\*\\*bold\\*\\*"));
+  assert.doesNotMatch(markdown, /\n## forged heading/);
+  assert.doesNotMatch(markdown, /\*\*bold\*\*/);
+});
+
+
+test("bounds per-scene source references and factual claims", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = Array.from({ length: 101 }, (_, index) => ({
+    title: "Reference " + index,
+    url: "https://example.org/" + index,
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["Claim"]
+  }));
+  const tooManyRefs = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: Array.from({ length: 101 }, (_, index) => index)
+  };
+  assert.ok(validateStoryboard(job, [tooManyRefs]).some(error => error.includes("sourceRefs")));
+  job.sourceLedger = [job.sourceLedger[0]];
+  const tooManyClaims = {
+    ...tooManyRefs,
+    sourceRefs: [0],
+    factualClaims: Array.from({ length: 51 }, () => "Claim")
+  };
+  assert.ok(validateStoryboard(job, [tooManyClaims]).some(error => error.includes("factualClaims")));
+});
+
+test("escapes every editable scene field in Markdown export", () => {
+  const scene = {
+    ...scenes[0],
+    title: "Title\n## forged heading **bold**",
+    visualDescription: "Visual <script>alert(1)</script>",
+    narration: "Narration\n- forged list item",
+    dialogue: "**forged bold**",
+    onScreenText: "[forged](https://example.org)"
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(baseJob(), [
+    scene,
+    scenes[1]
+  ]));
+  assert.ok(markdown.includes("Title \\#\\# forged heading \\*\\*bold\\*\\*"));
+  assert.ok(markdown.includes("Visual &lt;script&gt;alert\\(1\\)&lt;/script&gt;"));
+  assert.ok(markdown.includes("Narration \\- forged list item"));
+  assert.ok(markdown.includes("\\*\\*forged bold\\*\\*"));
+  assert.ok(markdown.includes("\\[forged\\]\\(https://example.org\\)"));
+  assert.doesNotMatch(markdown, /\n## forged heading/);
+  assert.doesNotMatch(markdown, /\n- forged list item/);
+});
+
+test("deduplicates source references in exported claim attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["The site opened in 1900."])];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.scenes[0].sourceRefs = [0, 0, 0];
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("نص الادعاء: The site opened in 1900.\n    - مراجع المطابقة: 0"));
+  assert.equal((markdown.match(/^    - مراجع المطابقة: 0$/gm) || []).length, 1);
+  assert.doesNotMatch(markdown, /المصادر: 0, 0/);
+});
+
+
+test("refuses oversized mutable attribution arrays during export", () => {
+  const storyboard = createStoryboard(baseJob(), scenes);
+  storyboard.scenes[0].sourceRefs = Array.from({ length: 101 }, (_, index) => index);
+  assert.throws(() => storyboardToMarkdown(storyboard), /source references exceed the export limit/);
+  storyboard.scenes[0].sourceRefs = [];
+  storyboard.scenes[0].factualClaims = Array.from({ length: 51 }, () => "Claim");
+  assert.throws(() => storyboardToMarkdown(storyboard), /factual claims exceed the export limit/);
+});
+
+test("skips source identity serialization when edited support data is invalid", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  const invalidSupports = ["x".repeat(501)];
+  invalidSupports.toJSON = () => { throw new Error("invalid support data must not be serialized"); };
+  storyboard.sourceLedger[0].supports = invalidSupports;
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("does not attribute claims when edited source support arrays exceed bounds", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const factualScene = makeFactualScene("Supported claim.", { title: "المعلومة", visualDescription: "لقطة توضيحية." });
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[0].supports = Array.from({ length: 101 }, () => "Supported claim.");
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("نص الادعاء: Supported claim.\n    - مراجع المطابقة: غير محدد"));
+});
+
+
+test("keeps claim-authored citation-like text separate from generated source references", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const claim = "The archive opened in 1900. (المصادر: 99)";
+  job.sourceLedger = [sourceEntry([claim])];
+  const factualScene = makeFactualScene(claim, { title: "المعلومة", visualDescription: "لقطة توضيحية." });
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.ok(markdown.includes("نص الادعاء: The archive opened in 1900. \\(المصادر: 99\\)\n    - مراجع المطابقة: 0"));
+});
+
+test("rejects sparse support arrays and applies support bounds only to storyboard creation", () => {
+  const job = baseJob();
+  job.sourceLedger = [sourceEntry(new Array(2))];
+  job.sourceLedger[0].supports[1] = "Supported claim.";
+  const factualScene = makeFactualScene("Supported claim.", { title: "المعلومة", visualDescription: "لقطة توضيحية." });
+  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("storyboard limits")));
+  assert.throws(() => createStoryboard(job, [factualScene]), /storyboard limits/);
+});
+
+test("snapshots support statements only for sources cited by storyboard scenes", () => {
+  const job = baseJob();
+  job.sourceLedger = [
+    { title: "Used", url: "https://example.org/used", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Used claim."] },
+    { title: "Unused", url: "https://example.org/unused", publisher: "Publisher", accessedAt: "2026-12-04", supports: Array.from({ length: 101 }, (_, index) => "Unused claim " + index) }
+  ];
+  const scene = { ...scenes[0], sourceRefs: [0] };
+  const storyboard = createStoryboard(job, [scene, scenes[1]]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Used claim."]);
+  assert.equal(storyboard.sourceLedger[1], null);
+});
+
+
+test("enforces source support count and text limits when creating storyboards", () => {
+  const job = baseJob();
+  job.sourceLedger = [sourceEntry(Array.from({ length: 101 }, (_, index) => "Claim " + index))];
+  const scene = { ...scenes[0], sourceRefs: [0] };
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
+  job.sourceLedger[0].supports = ["x".repeat(501)];
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
+});
+
+
+test("preserves legacy source reference indexes without claiming unverifiable attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  delete storyboard.sourceLedger;
+  delete storyboard.sourceLedgerSnapshot;
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("مسودة قديمة أو غير مكتملة"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("rejects attribution when an edited draft changes the source at a referenced index", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [
+    sourceEntry(["Supported claim."]),
+    { ...sourceEntry(["Different claim."]), title: "Second source", url: "https://example.org/second" }
+  ];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  storyboard.sourceLedger.reverse();
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("preserves indexes for partially unverifiable citations while withholding their attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [
+    sourceEntry(["Supported claim."]),
+    { ...sourceEntry(["A different claim."]), title: "Second source", url: "https://example.org/second" }
+  ];
+  const factualScene = makeFactualScene("Supported claim.");
+  factualScene.sourceRefs = [0, 1];
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[1].publisher = "Edited publisher";
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0, 1"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 1"));
+  assert.ok(markdown.includes("- مراجع المطابقة: 0"));
+  assert.doesNotMatch(markdown, /مراجع المطابقة: 0, 1/);
+});
+
+test("rejects oversized cited source metadata before creating an identity snapshot", () => {
+  const job = baseJob();
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  job.sourceLedger[0].title = "x".repeat(501);
+  const factualScene = { ...scenes[0], sourceRefs: [0] };
+  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("cited source metadata exceeds storyboard limits")));
+});
+
+test("copies only the allowed metadata for cited source snapshots", () => {
+  const job = baseJob();
+  job.sourceLedger = [Object.assign(sourceEntry(["Claim."]), { privateNote: "must not be copied" })];
+  const storyboard = createStoryboard(job, [{ ...scenes[0], sourceRefs: [0] }, scenes[1]]);
+  assert.equal(storyboard.sourceLedger[0].privateNote, undefined);
+  assert.equal(storyboard.sourceLedgerSnapshot.length, 1);
+});
+
+
+test("copies validated support values by index instead of trusting custom iterators", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const supports = ["Supported claim."];
+  supports[Symbol.iterator] = function* () {
+    yield "Forged claim.";
+  };
+  job.sourceLedger = [sourceEntry(supports)];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("نص الادعاء: Supported claim.\n    - مراجع المطابقة: 0"));
+  assert.doesNotMatch(markdown, /Forged claim/);
 });
