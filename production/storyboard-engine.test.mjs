@@ -205,6 +205,19 @@ test("refuses oversized mutable attribution arrays during export", () => {
   assert.throws(() => storyboardToMarkdown(storyboard), /factual claims exceed the export limit/);
 });
 
+test("skips source identity serialization when edited support data is invalid", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  const invalidSupports = ["x".repeat(501)];
+  invalidSupports.toJSON = () => { throw new Error("invalid support data must not be serialized"); };
+  storyboard.sourceLedger[0].supports = invalidSupports;
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: تعذر التحقق من سجل المصادر"));
+  assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
 test("does not attribute claims when edited source support arrays exceed bounds", () => {
   const job = baseJob();
   job.contentType = "documentary";
