@@ -101,7 +101,10 @@ test("JSON schema restricts provenance source and asset evidence URLs to HTTPS l
   assert.deepEqual(assetProperties.sourceUrl.anyOf[0], { const: "" });
   assert.equal(assetProperties.sourceUrl.anyOf[1].pattern, "^https://\\S+$");
   assert.deepEqual(assetProperties.evidenceUrl.anyOf[0], { const: "" });
-  assert.equal(assetProperties.evidenceUrl.anyOf[1].pattern, "^https://\\S+$");
+  assert.deepEqual(assetProperties.sourceUrl.anyOf[1], { type: "null" });
+  assert.deepEqual(assetProperties.evidenceUrl.anyOf[1], { type: "null" });
+  assert.equal(assetProperties.sourceUrl.anyOf[2].pattern, "^https://\\S+$");
+  assert.equal(assetProperties.evidenceUrl.anyOf[2].pattern, "^https://\\S+$");
   assert.equal(assetProperties.assetId.pattern, "\\S");
   for (const key of ["license", "creator", "evidenceNote", "attribution"]) {
     assert.equal(assetProperties[key].pattern, "^$|\\S");
