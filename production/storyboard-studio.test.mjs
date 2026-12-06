@@ -53,7 +53,7 @@ test("storyboard editor does not add provider calls or secret fields", () => {
 });
 
 test("saved draft discovery isolates malformed records and legacy data", () => {
-  assert.match(page, /try\{const raw=localStorage\.getItem\(key\);if\(!raw\)continue;const item=JSON\.parse\(raw\);if\(item&&typeof item\.markdown==="string"\)drafts\.push\(item\);\}catch\{continue;\}/);
+  assert.match(page, /try\{const raw=localStorage\.getItem\(key\);if\(!raw\)continue;const item=JSON\.parse\(raw\);if\(item&&typeof item\.markdown==="string"\)drafts\.push\(\{\.\.\.item,title:typeof item\.title==="string"&&item\.title\.trim\(\)\?item\.title\.trim\(\):"مسودة بلا عنوان"\}\);\}catch\{continue;\}/);
   assert.match(page, /try\{const legacyRaw=localStorage\.getItem\("nokhba_cinema_storyboards"\);const legacy=legacyRaw\?JSON\.parse\(legacyRaw\):\[\];/);
   assert.match(page, /catch\{\}return drafts\.sort/);
 });
