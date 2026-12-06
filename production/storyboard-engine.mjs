@@ -148,6 +148,10 @@ function snapshotSourceLedger(sourceLedger, scenes) {
 
   const snapshot = [];
   for (let index = 0; index < ledgerLength; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(sourceLedger, index)) {
+      snapshot.length = index + 1;
+      continue;
+    }
     const source = sourceLedger[index];
     if (!isRecord(source)) {
       snapshot.push(source);
