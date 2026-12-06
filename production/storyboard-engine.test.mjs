@@ -191,6 +191,7 @@ test("deduplicates source references in exported claim attribution", () => {
   storyboard.scenes[0].sourceRefs = [0, 0, 0];
   const markdown = storyboardToMarkdown(storyboard);
   assert.ok(markdown.includes("نص الادعاء: The site opened in 1900.\n    - مراجع المطابقة: 0"));
+  assert.equal((markdown.match(/^    - مراجع المطابقة: 0$/gm) || []).length, 1);
   assert.doesNotMatch(markdown, /المصادر: 0, 0/);
 });
 
