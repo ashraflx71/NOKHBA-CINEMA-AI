@@ -149,19 +149,11 @@ function snapshotScenes(scenes) {
       snapshot[index] = scene;
       continue;
     }
-    const sourceRefs = scene.sourceRefs;
-    snapshot[index] = {
-      sceneId: scene.sceneId,
-      title: scene.title,
-      durationSeconds: scene.durationSeconds,
-      visualDescription: scene.visualDescription,
-      narration: scene.narration,
-      dialogue: scene.dialogue,
-      onScreenText: scene.onScreenText,
-      sourceRefs: snapshotArrayByIndex(sourceRefs, MAX_SOURCE_REFS_PER_SCENE),
-      factualClaims: snapshotArrayByIndex(scene.factualClaims, MAX_FACTUAL_CLAIMS_PER_SCENE),
-      assetIds: snapshotArrayByIndex(scene.assetIds, 100)
-    };
+    const sceneSnapshot = { ...scene };
+    sceneSnapshot.sourceRefs = snapshotArrayByIndex(sceneSnapshot.sourceRefs, MAX_SOURCE_REFS_PER_SCENE);
+    sceneSnapshot.factualClaims = snapshotArrayByIndex(sceneSnapshot.factualClaims, MAX_FACTUAL_CLAIMS_PER_SCENE);
+    sceneSnapshot.assetIds = snapshotArrayByIndex(sceneSnapshot.assetIds, 100);
+    snapshot[index] = sceneSnapshot;
   }
   return snapshot;
 }
