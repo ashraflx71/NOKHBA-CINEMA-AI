@@ -231,7 +231,7 @@ test("rejects sparse support arrays and applies support bounds only to storyboar
   job.sourceLedger = [sourceEntry(new Array(2))];
   job.sourceLedger[0].supports[1] = "Supported claim.";
   const factualScene = makeFactualScene("Supported claim.", { title: "المعلومة", visualDescription: "لقطة توضيحية." });
-  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("support limits")));
+  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("storyboard limits")));
   assert.throws(() => createStoryboard(job, [factualScene]), /support limits/);
 });
 
@@ -252,7 +252,7 @@ test("enforces source support count and text limits when creating storyboards", 
   const job = baseJob();
   job.sourceLedger = [sourceEntry(Array.from({ length: 101 }, (_, index) => "Claim " + index))];
   const scene = { ...scenes[0], sourceRefs: [0] };
-  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("support limits")));
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
   job.sourceLedger[0].supports = ["x".repeat(501)];
-  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("support limits")));
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
 });
