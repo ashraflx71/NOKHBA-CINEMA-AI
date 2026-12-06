@@ -19,35 +19,44 @@
 <meta name="apple-mobile-web-app-title" content="نخبة سينما">
 
 <style>
-/* Integrated AI video workspace — homepage-first layout */
-.ai-workspace{width:min(1040px,92%);margin:44px auto 72px;scroll-margin-top:24px}
-.ai-workspace-head{text-align:center;margin:0 auto 24px;max-width:760px}
-.ai-workspace-head h2{font-size:clamp(26px,4vw,39px);color:#ead7b2;margin:10px 0}
-.ai-workspace-head p{color:#bdb2a5;line-height:2;font-size:13px}
-.ai-workspace-panel{background:linear-gradient(145deg,#1b1013,#100b0c 70%);border:1px solid #c9a66b65;border-radius:16px;padding:clamp(16px,3vw,30px);box-shadow:0 18px 50px #0006}
-.ai-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.ai-field{min-width:0;margin-bottom:15px}
+/* Calm, two-step creative studio */
+.ai-workspace{width:min(980px,94%);margin:42px auto 68px;scroll-margin-top:22px}
+.ai-workspace-head{text-align:center;margin:0 auto 22px;max-width:720px}
+.ai-workspace-head h2{font-size:clamp(25px,4vw,36px);color:#ead7b2;margin:9px 0}
+.ai-workspace-head p{color:#bdb2a5;line-height:1.9;font-size:13px}
+.ai-workspace-panel{background:linear-gradient(145deg,#191114,#100b0c 72%);border:1px solid #c9a66b55;border-radius:15px;padding:clamp(15px,3vw,28px);box-shadow:0 16px 42px #0005}
+.ai-step-label{display:flex;align-items:center;gap:9px;color:#c9a66b;font-size:12px;font-weight:700;margin-bottom:16px}
+.ai-step-label span{display:grid;place-items:center;width:27px;height:27px;border:1px solid #a9844e;border-radius:50%}
+.ai-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ai-field{min-width:0;margin-bottom:13px}
 .ai-field.full{grid-column:1/-1}
 .ai-field label{display:block;color:#ead7b2;font-weight:700;font-size:13px;margin:0 0 7px}
-.ai-field input,.ai-field textarea,.ai-field select{width:100%;min-height:46px;box-sizing:border-box;background:#090707;color:#f3eee7;border:1px solid #665137;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px}
-.ai-field textarea{min-height:115px;resize:vertical;line-height:1.9}
+.ai-field input,.ai-field textarea,.ai-field select{width:100%;min-height:45px;box-sizing:border-box;background:#090707;color:#f3eee7;border:1px solid #665137;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px}
+.ai-field textarea{min-height:150px;resize:vertical;line-height:1.9}
 .ai-field input:focus,.ai-field textarea:focus,.ai-field select:focus{outline:2px solid #c9a66b;outline-offset:1px}
-.ai-toggles{display:flex;gap:20px;flex-wrap:wrap;margin:3px 0 18px;color:#e4d4bb;font-size:13px}
-.ai-toggles label{display:flex;align-items:center;gap:8px}
-.ai-toggles input{accent-color:#c9a66b;width:18px;height:18px}
-.ai-notice{background:#211a12;border-right:3px solid #b58a49;border-radius:8px;padding:13px;color:#e4d4bb;font-size:12px;line-height:1.9;margin:14px 0}
-.ai-submit{width:100%;border:1px solid #b58a49;border-radius:9px;background:linear-gradient(110deg,#c9a66b,#a77c43);color:#130e0b;padding:14px;font:inherit;font-weight:800;cursor:pointer}
-.ai-submit:disabled{opacity:.55;cursor:wait}
-.ai-result{display:none;margin-top:20px;padding:17px;border:1px solid #665137;border-radius:10px;background:#090707}
+.ai-toggles{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 16px;color:#e4d4bb;font-size:13px}
+.ai-toggles label{display:flex;align-items:center;gap:7px}
+.ai-toggles input{accent-color:#c9a66b;width:17px;height:17px}
+.ai-notice{background:#211a12;border-right:3px solid #b58a49;border-radius:7px;padding:11px 13px;color:#e4d4bb;font-size:12px;line-height:1.8;margin:13px 0}
+.ai-submit,.ai-next{width:100%;border:1px solid #b58a49;border-radius:8px;background:linear-gradient(110deg,#c9a66b,#a77c43);color:#130e0b;padding:13px;font:inherit;font-weight:800;cursor:pointer}
+.ai-submit:disabled,.ai-next:disabled{opacity:.55;cursor:wait}
+.ai-result{display:none;margin-top:18px;padding:16px;border:1px solid #665137;border-radius:9px;background:#090707}
 .ai-result.visible{display:block}
-.ai-result h3{color:#ead7b2;margin:0 0 10px}
-.ai-result pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee2d1;line-height:1.9;font:inherit;font-size:13px}
-.ai-status{color:#c9bda9;line-height:1.9;font-size:12px;margin:13px 0 0}
-.ai-stage-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.ai-stage{border:1px solid #57432b;border-radius:9px;padding:12px;text-align:center;background:#100b0c}
-.ai-stage b{display:block;color:#c9a66b;font:18px Georgia,serif}
-.ai-stage span{color:#bdb2a5;font-size:11px}
-@media(max-width:620px){.ai-workspace{width:94%;margin:28px auto 48px}.ai-workspace-grid{grid-template-columns:1fr;gap:0}.ai-field.full{grid-column:auto}.ai-stage-list{grid-template-columns:1fr}.ai-workspace-head p{font-size:12px}}
+.ai-result h3,.ai-production h3{color:#ead7b2;margin:0 0 10px}
+.ai-result pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee2d1;line-height:1.9;font:inherit;font-size:13px;margin:0}
+.ai-status{color:#c9bda9;line-height:1.8;font-size:12px;margin:12px 0 0}
+.ai-next{margin-top:14px}
+.ai-production{display:none;margin-top:22px;padding-top:20px;border-top:1px solid #57432b}
+.ai-production.visible{display:block}
+.ai-production-intro{color:#bdb2a5;font-size:12px;line-height:1.8;margin:0 0 15px}
+.ai-media-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ai-media-option{border:1px solid #665137;border-radius:9px;background:#100b0c;color:#ead7b2;padding:15px 9px;text-align:center;min-height:92px}
+.ai-media-option b{display:block;font-size:14px;margin-bottom:6px}
+.ai-media-option span{font-size:11px;color:#bdb2a5;line-height:1.6}
+.ai-media-preview{margin-top:14px;min-height:210px;display:grid;place-items:center;text-align:center;padding:20px;border:1px dashed #80643d;border-radius:10px;background:linear-gradient(145deg,#0b0909,#171013)}
+.ai-media-preview strong{display:block;color:#ead7b2;font-size:15px;margin-bottom:8px}
+.ai-media-preview p{max-width:520px;color:#bdb2a5;font-size:12px;line-height:1.9;margin:0}
+@media(max-width:650px){.ai-workspace{margin:28px auto 48px}.ai-workspace-grid{grid-template-columns:1fr;gap:0}.ai-field.full{grid-column:auto}.ai-media-options{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-media-preview{min-height:170px}.ai-workspace-head p{font-size:12px}}
 </style>
 </head>
 <body>
@@ -89,55 +98,71 @@
       <p>اكتب الفكرة، وحدد نوع الفيلم ومدته وأبعاده ولغته. هنا تبدأ رحلة إعداد السيناريو وتقسيم المشاهد دون التنقل بين صفحات متعددة أو رفع صور.</p>
     </div>
     <div class="ai-workspace-panel">
+      <div class="ai-step-label"><span>1</span> أولاً: كتابة النص والسيناريو</div>
       <div class="ai-workspace-grid">
         <div class="ai-field">
-          <label for="filmTitle">عنوان الفيلم</label>
-          <input id="filmTitle" maxlength="100" placeholder="مثال: أسرار مدينة الإسكندرية القديمة" required>
+          <label for="filmTitle">عنوان العمل</label>
+          <input id="filmTitle" maxlength="100" placeholder="اكتب عنوان الفيديو أو الفيلم" required>
         </div>
         <div class="ai-field">
-          <label for="filmType">نوع العمل</label>
+          <label for="filmType">نوع المحتوى</label>
           <select id="filmType">
-            <option value="documentary">فيلم وثائقي</option>
-            <option value="cinematic">فيلم سينمائي قصصي</option>
-            <option value="educational">فيلم تعليمي</option>
-            <option value="islamic">فيلم إسلامي / تاريخي</option>
+            <option value="documentary">وثائقي</option>
+            <option value="cinematic">قصة سينمائية</option>
+            <option value="educational">تعليمي</option>
+            <option value="islamic">إسلامي / تاريخي</option>
             <option value="animation">رسوم متحركة</option>
-            <option value="advert">إعلان احترافي</option>
+            <option value="advert">إعلان</option>
           </select>
         </div>
         <div class="ai-field full">
-          <label for="filmIdea">فكرة الفيلم أو وصفه</label>
-          <textarea id="filmIdea" maxlength="5000" placeholder="اكتب الفكرة التي تريد تحويلها إلى فيلم، بالتفاصيل التي تراها مهمة..." required></textarea>
+          <label for="filmIdea">الفكرة أو النص الذي تريد تطويره</label>
+          <textarea id="filmIdea" maxlength="5000" placeholder="اكتب فكرتك هنا بهدوء… سنبدأ بالنص أولاً، ثم ننتقل إلى مساحة الصورة والفيديو." required></textarea>
         </div>
         <div class="ai-field">
           <label for="filmDuration">المدة المستهدفة</label>
           <select id="filmDuration"><option value="30">30 ثانية</option><option value="60" selected>دقيقة واحدة</option></select>
         </div>
         <div class="ai-field">
-          <label for="filmRatio">أبعاد الفيديو</label>
-          <select id="filmRatio"><option value="16:9">أفقي 16:9 — يوتيوب</option><option value="9:16">رأسي 9:16 — Shorts وReels</option><option value="1:1">مربع 1:1</option></select>
+          <label for="filmRatio">مقاس الفيديو</label>
+          <select id="filmRatio"><option value="16:9">أفقي — YouTube</option><option value="9:16">رأسي — Shorts / Reels</option><option value="1:1">مربع</option></select>
         </div>
         <div class="ai-field">
-          <label for="filmLanguage">لغة الفيلم</label>
+          <label for="filmLanguage">اللغة</label>
           <select id="filmLanguage"><option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="ar-en">العربية والإنجليزية</option></select>
         </div>
       </div>
       <div class="ai-toggles">
-        <label><input id="filmNarration" type="checkbox" checked> تعليق صوتي</label>
-        <label><input id="filmCaptions" type="checkbox" checked> ترجمة مكتوبة</label>
+        <label><input id="filmNarration" type="checkbox" checked> تعليق صوتي في السيناريو</label>
+        <label><input id="filmCaptions" type="checkbox" checked> نصوص وترجمة</label>
       </div>
-      <div class="ai-notice" role="note"><strong>شفافية حالة المحرك:</strong> الواجهة موحّدة هنا في الصفحة الرئيسية. المسار البرمجي الحالي يجهّز السيناريو ويقسّم المشاهد فقط؛ توليد اللقطات فعلياً وتجميع الفيديو والصوت والترجمة لم تكتمل بعد، كما أن ربط Worker والاتصال الآمن يحتاجان إلى تهيئة منفصلة. لن نعرض مسودة على أنها فيديو مكتمل، ولن نستهلك خدمة مدفوعة دون موافقة.</div>
-      <button class="ai-submit" id="prepareBtn" type="button">إعداد السيناريو وتقسيم المشاهد</button>
-      <p class="ai-status" id="status" aria-live="polite">ابدأ بكتابة عنوان الفيلم وفكرته. ستظهر نتيجة إعداد السيناريو هنا بعد تفعيل خدمة المحرك.</p>
+      <button class="ai-submit" id="prepareBtn" type="button">إعداد النص وتقسيم المشاهد</button>
+      <p class="ai-status" id="status" aria-live="polite">اكتب الفكرة أولاً. لن تظهر أدوات الإنتاج المرئي إلا بعد تجهيز النص.</p>
       <div class="ai-result" id="output" aria-live="polite">
-        <h3>مسودة السيناريو والمشاهد</h3>
+        <h3>مسودة النص والمشاهد</h3>
         <pre id="scriptText"></pre>
+        <button class="ai-next" id="openProduction" type="button">اعتماد النص والانتقال إلى مساحة الإنتاج</button>
       </div>
-      <div class="ai-stage-list" aria-label="مراحل إنتاج الفيديو">
-        <div class="ai-stage"><b>01</b><span>الفكرة والسيناريو</span></div>
-        <div class="ai-stage"><b>02</b><span>توليد اللقطات والصوت</span></div>
-        <div class="ai-stage"><b>03</b><span>التجميع والمراجعة والتصدير</span></div>
-      </div>
+
+      <section class="ai-production" id="productionStage" aria-labelledby="production-title">
+        <div class="ai-step-label"><span>2</span> ثانياً: مساحة الإنتاج المرئي</div>
+        <h3 id="production-title">ماذا تريد أن تُنتج؟</h3>
+        <p class="ai-production-intro">بعد مراجعة النص، اختر مساحة العمل المناسبة. هذه الواجهة تمهيدية؛ لن نعرض أداة على أنها تعمل قبل اكتمال ربطها واختبارها.</p>
+        <div class="ai-media-options" aria-label="أنواع الإنتاج">
+          <div class="ai-media-option"><b>فيديو YouTube</b><span>فيديو أفقي ومحتوى القناة</span></div>
+          <div class="ai-media-option"><b>فيديو قصير</b><span>Shorts وReels</span></div>
+          <div class="ai-media-option"><b>إنشاء الصور</b><span>صور ومشاهد وتصميمات</span></div>
+          <div class="ai-media-option"><b>أعمال أخرى</b><span>أفكار ومواد إبداعية</span></div>
+        </div>
+        <div class="ai-media-preview" role="status">
+          <div>
+            <strong>مساحة عرض العمل ستظهر هنا</strong>
+            <p>بعد تفعيل محرك توليد الصور والفيديو وتجميع الملفات، ستظهر المعاينة هنا في مساحة واسعة، ثم خيارات المراجعة والتصدير. إعداد النص متاح كمرحلة مستقلة، أما توليد الوسائط فلم يُفعّل بعد.</p>
+          </div>
+        </div>
+        <div class="ai-notice" role="note">تنبيه: لا يوجد حالياً توليد فعلي للصور أو الفيديو أو تصدير ملف نهائي من هذه الشاشة. سنربط هذه الوظائف بعد التحقق من مزود مجاني وآمن، ولن نستخدم رصيداً مدفوعاً أو نغيّر إعدادات حساسة دون موافقة منفصلة.</div>
+      </section>
+    </div>
     </div>
   </section>
   <section class="nokhba-intro" aria-label="مقدمة">
@@ -173,11 +198,19 @@
   const status = $("status");
   const output = $("output");
   const scriptText = $("scriptText");
+  const nextButton = $("openProduction");
+  const production = $("productionStage");
+
+  nextButton.addEventListener("click", () => {
+    production.classList.add("visible");
+    production.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   button.addEventListener("click", async () => {
     const title = $("filmTitle").value.trim();
     const idea = $("filmIdea").value.trim();
     if (!title || !idea) {
-      status.textContent = "من فضلك اكتب عنوان الفيلم والفكرة أولاً.";
+      status.textContent = "من فضلك اكتب عنوان العمل والفكرة أولاً.";
       (!title ? $("filmTitle") : $("filmIdea")).focus();
       return;
     }
@@ -191,8 +224,9 @@
       captions: $("filmCaptions").checked
     };
     button.disabled = true;
-    status.textContent = "جارٍ الاتصال بمحرك إعداد السيناريو…";
+    status.textContent = "جارٍ إعداد النص وتقسيم المشاهد…";
     output.classList.remove("visible");
+    production.classList.remove("visible");
     try {
       const response = await fetch("./api/video/script", {
         method: "POST",
@@ -202,10 +236,10 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         status.textContent = response.status === 404
-          ? "مسار محرك الفيديو غير متاح على هذه المعاينة حالياً. لم يبدأ أي إنتاج."
+          ? "خدمة إعداد النص غير متاحة على هذه المعاينة حالياً. لم يبدأ أي إنتاج."
           : response.status === 503
             ? "خدمة الذكاء الاصطناعي غير مهيأة حالياً. لم يبدأ أي إنتاج."
-            : (data.error || "تعذر إعداد السيناريو. حاول لاحقاً.");
+            : (data.error || "تعذر إعداد النص. حاول لاحقاً.");
         return;
       }
       if (typeof data.script !== "string" || !Array.isArray(data.scenes)) {
@@ -218,8 +252,8 @@
         "وصف الصورة: " + (scene.visual_prompt || "—")
       ).join("\n\n");
       output.classList.add("visible");
-      status.textContent = "تم إعداد مسودة السيناريو وتقسيم المشاهد. راجعها؛ لم يتم إنشاء ملف فيديو بعد.";
-      output.scrollIntoView({behavior:"smooth",block:"nearest"});
+      status.textContent = "تم إعداد مسودة النص وتقسيم المشاهد. راجعها قبل الانتقال إلى الإنتاج.";
+      output.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch {
       status.textContent = "تعذر الاتصال بالخادم. تأكد من اتصال الإنترنت وحاول لاحقاً.";
     } finally {
