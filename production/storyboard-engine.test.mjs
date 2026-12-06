@@ -133,5 +133,5 @@ test("does not attribute factual claims to malformed or partial source support t
   const markdown = storyboardToMarkdown(storyboard);
   assert.match(markdown, /The site opened in 1900\. \(المصادر: غير محدد\)/);
   assert.doesNotMatch(markdown, /الادعاءات الواقعية ومراجعها:.*المصادر: 0/);
-  assert.match(markdown, /- مراجع المصادر: 0\\n/);
+  assert.match(markdown, /- مراجع المصادر: 0\n/);
 });
