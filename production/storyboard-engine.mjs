@@ -126,11 +126,29 @@ function timecode(seconds) {
  * Build a deterministic, editable storyboard draft. This does not generate
  * media, call providers, certify facts, or approve rights/publication.
  */
-function snapshotSourceLedger(job) {
-  if (!Array.isArray(job?.sourceLedger) || job.sourceLedger.length > 100) return job?.sourceLedger;
+function snapshotSourceLedger(sourceLedger, scenes) {
+  if (!Array.isArray(sourceLedger)) return sourceLedger;
+  const ledgerLength = sourceLedger.length;
+  if (ledgerLength > 100) return sourceLedger;
+
+  const citedSourceIndexes = new Set();
+  if (Array.isArray(scenes)) {
+    const sceneCount = Math.min(scenes.length, MAX_SCENES);
+    for (let sceneIndex = 0; sceneIndex < sceneCount; sceneIndex += 1) {
+      const scene = scenes[sceneIndex];
+      const refs = scene?.sourceRefs;
+      if (!Array.isArray(refs)) continue;
+      const refCount = Math.min(refs.length, MAX_SOURCE_REFS_PER_SCENE);
+      for (let refIndex = 0; refIndex < refCount; refIndex += 1) {
+        const ref = refs[refIndex];
+        if (Number.isInteger(ref) && ref >= 0 && ref < ledgerLength) citedSourceIndexes.add(ref);
+      }
+    }
+  }
+
   const snapshot = [];
-  for (let index = 0; index < job.sourceLedger.length; index += 1) {
-    const source = job.sourceLedger[index];
+  for (let index = 0; index < ledgerLength; index += 1) {
+    const source = sourceLedger[index];
     if (!isRecord(source)) {
       snapshot.push(source);
       continue;
@@ -141,7 +159,9 @@ function snapshotSourceLedger(job) {
       url: source.url,
       publisher: source.publisher,
       accessedAt: source.accessedAt,
-      supports: Array.isArray(supports) && supports.length <= MAX_SOURCE_SUPPORTS
+      supports: citedSourceIndexes.has(index)
+        && Array.isArray(supports)
+        && supports.length <= MAX_SOURCE_SUPPORTS
         ? copySupportValuesByIndex(supports)
         : supports
     });
@@ -150,7 +170,8 @@ function snapshotSourceLedger(job) {
 }
 
 export function createStoryboard(job, scenes, now = new Date()) {
-  const stableJob = isRecord(job) ? { ...job, sourceLedger: snapshotSourceLedger(job) } : job;
+  const sourceLedgerSnapshot = isRecord(job) ? snapshotSourceLedger(job.sourceLedger, scenes) : undefined;
+  const stableJob = isRecord(job) ? { ...job, sourceLedger: sourceLedgerSnapshot } : job;
   const errors = validateStoryboard(stableJob, scenes);
   if (errors.length) throw new TypeError(errors.join(" "));
   const usedSourceRefs = new Set();
