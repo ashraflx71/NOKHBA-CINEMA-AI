@@ -24,7 +24,8 @@ export function validateStoryboard(job, scenes) {
   const assets = new Set(assetLedger.map(asset => asset?.assetId));
   let totalDuration = 0;
 
-  scenes.forEach((scene, index) => {
+  for (let index = 0; index < scenes.length; index += 1) {
+    const scene = scenes[index];
     const prefix = "Scene " + (index + 1) + ": ";
     if (!isRecord(scene)) {
       errors.push(prefix + "must be an object.");
@@ -65,7 +66,7 @@ export function validateStoryboard(job, scenes) {
     if (!Array.isArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
       errors.push(prefix + "assetIds must reference assets in the job assetLedger.");
     }
-  });
+  }
 
   if (Number.isInteger(job?.targetDurationSeconds) && totalDuration !== job.targetDurationSeconds) {
     errors.push("Scene durations total " + totalDuration + " seconds; job target is " + job.targetDurationSeconds + " seconds.");
@@ -145,6 +146,14 @@ export function storyboardToMarkdown(storyboard) {
       "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
       "- الحوار: " + (scene.dialogue || "لا يوجد"),
       "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
+      "- الادعاءات الواقعية ومراجعها: " + (scene.factualClaims?.length
+        ? scene.factualClaims.map(claim => {
+            const refs = (scene.sourceRefs ?? []).filter(ref =>
+              Number.isInteger(ref) && ref >= 0 && storyboard.sourceLedger?.[ref]?.supports?.includes(claim)
+            );
+            return claim + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
+          }).join("؛ ")
+        : "لا توجد"),
       "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
       "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
       ""
