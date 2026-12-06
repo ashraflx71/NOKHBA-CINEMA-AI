@@ -508,3 +508,29 @@ test("does not normalize inherited values from sparse cited support arrays", () 
   assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
   assert.throws(() => createStoryboard(job, [scene]), /storyboard limits/);
 });
+
+
+test("preserves uncited holes in the source ledger snapshot", () => {
+  const job = baseJob();
+  job.sourceLedger = new Array(2);
+  job.sourceLedger[1] = sourceEntry(["Supported claim."]);
+  const scene = makeFactualScene("Supported claim.");
+  scene.sourceRefs = [1];
+  const storyboard = createStoryboard(job, [scene]);
+  assert.equal(storyboard.sourceLedger.length, 2);
+  assert.equal(Object.prototype.hasOwnProperty.call(storyboard.sourceLedger, 0), false);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, ["Supported claim."]);
+});
+
+test("does not evaluate unrelated enumerable job extension getters", () => {
+  const job = baseJob();
+  Object.defineProperty(job, "extensionMetadata", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      throw new Error("unrelated extension getter must not run");
+    }
+  });
+  const storyboard = createStoryboard(job, scenes);
+  assert.equal(storyboard.status, "draft");
+});
