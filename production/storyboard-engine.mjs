@@ -223,7 +223,7 @@ export function storyboardToMarkdown(storyboard) {
       "- الحوار: " + escapeMarkdownInline(scene.dialogue || "لا يوجد"),
       "- النص الظاهر: " + escapeMarkdownInline(scene.onScreenText || "لا يوجد"),
       "- الادعاءات الواقعية ومراجعها: " + (factualClaims.length
-        ? factualClaims.map(claim => {
+        ? "\n" + factualClaims.map(claim => {
             const refs = sourceRefs.filter(ref => supportsByRef.get(ref)?.has(claim));
             return "  - نص الادعاء: " + escapeMarkdownInline(claim)
               + "\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
