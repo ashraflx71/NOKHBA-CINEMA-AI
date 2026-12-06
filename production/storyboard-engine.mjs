@@ -197,6 +197,24 @@ export function storyboardToMarkdown(storyboard) {
     "- تنبيه المصادر: مطابقة الادعاءات داخل المسودة ليست تصديقًا مستقلاً على صحة المصدر أو محتواه.",
     ""
   ];
+  const verifiedSourceSupports = new Map();
+  const getVerifiedSourceSupports = ref => {
+    if (verifiedSourceSupports.has(ref)) return verifiedSourceSupports.get(ref);
+    const source = storyboard.sourceLedger[ref];
+    const supports = normalizeSupportList(source?.supports);
+    const valid = isRecord(source)
+      && isText(source.title, 500)
+      && isText(source.url, 2000)
+      && isText(source.publisher, 300)
+      && isText(source.accessedAt, 10)
+      && supports !== null
+      && storyboard.sourceLedgerSnapshot[ref] === JSON.stringify([
+        source.title, source.url, source.publisher, source.accessedAt, supports
+      ]);
+    const result = valid ? new Set(supports) : null;
+    verifiedSourceSupports.set(ref, result);
+    return result;
+  };
   for (const scene of storyboard.scenes) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
     if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || !isDenseArray(scene.sourceRefs))) throw new TypeError("Scene source references exceed the export limit.");
@@ -207,8 +225,7 @@ export function storyboardToMarkdown(storyboard) {
       && storyboard.sourceLedger.length === storyboard.sourceLedgerSnapshot.length;
     const sourceRefs = hasSourceSnapshot
       ? rawSourceRefs.filter(ref => ref < storyboard.sourceLedger.length
-        && hasBoundedSourceIdentity(storyboard.sourceLedger[ref])
-        && storyboard.sourceLedgerSnapshot[ref] === sourceIdentity(storyboard.sourceLedger[ref]))
+        && getVerifiedSourceSupports(ref) !== null)
       : rawSourceRefs;
     const unverifiedSourceRefs = hasSourceSnapshot
       ? rawSourceRefs.filter(ref => !sourceRefs.includes(ref))
@@ -217,8 +234,8 @@ export function storyboardToMarkdown(storyboard) {
     const supportsByRef = new Map();
     if (hasSourceSnapshot) {
       for (const ref of sourceRefs) {
-        const supports = storyboard.sourceLedger[ref]?.supports;
-        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+        const supports = getVerifiedSourceSupports(ref);
+        if (supports) supportsByRef.set(ref, supports);
       }
     }
     lines.push(
