@@ -24,11 +24,12 @@ export function validateStoryboard(job, scenes) {
   const assets = new Set(assetLedger.map(asset => asset?.assetId));
   let totalDuration = 0;
 
-  scenes.forEach((scene, index) => {
+  for (let index = 0; index < scenes.length; index += 1) {
+    const scene = scenes[index];
     const prefix = "Scene " + (index + 1) + ": ";
     if (!isRecord(scene)) {
       errors.push(prefix + "must be an object.");
-      return;
+      continue;
     }
     if (!isText(scene.sceneId, 80) || seen.has(scene.sceneId)) errors.push(prefix + "sceneId must be unique and non-empty.");
     else seen.add(scene.sceneId);
@@ -65,7 +66,7 @@ export function validateStoryboard(job, scenes) {
     if (!Array.isArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
       errors.push(prefix + "assetIds must reference assets in the job assetLedger.");
     }
-  });
+  }
 
   if (Number.isInteger(job?.targetDurationSeconds) && totalDuration !== job.targetDurationSeconds) {
     errors.push("Scene durations total " + totalDuration + " seconds; job target is " + job.targetDurationSeconds + " seconds.");
@@ -111,6 +112,10 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
+    sourceLedger: (job.sourceLedger ?? []).map(source => ({
+      ...source,
+      supports: [...(source.supports ?? [])]
+    })),
     scenes: timedScenes,
     reviewRequired: {
       factual: job.contentType === "documentary" || job.contentType === "islamic-education",
@@ -145,6 +150,16 @@ export function storyboardToMarkdown(storyboard) {
       "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
       "- الحوار: " + (scene.dialogue || "لا يوجد"),
       "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
+      "- الادعاءات الواقعية ومراجعها: " + (scene.factualClaims?.length
+        ? scene.factualClaims.map(claim => {
+            const refs = (scene.sourceRefs ?? []).filter(ref => {
+              if (!Number.isInteger(ref) || ref < 0) return false;
+              const supports = storyboard.sourceLedger?.[ref]?.supports;
+              return Array.isArray(supports) && supports.includes(claim);
+            });
+            return claim + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
+          }).join("؛ ")
+        : "لا توجد"),
       "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
       "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
       ""

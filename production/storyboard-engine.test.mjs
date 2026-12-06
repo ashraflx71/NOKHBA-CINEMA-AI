@@ -79,3 +79,59 @@ test("exports an Arabic Markdown review document and labels it as a plan, not a 
   assert.match(markdown, /ليس ملف فيديو مولّدًا/);
   assert.match(markdown, /موافقة بشرية/);
 });
+
+
+test("rejects sparse scene arrays instead of silently skipping missing scenes", () => {
+  const sparseScenes = new Array(2);
+  sparseScenes[1] = { ...scenes[0], durationSeconds: 60 };
+  assert.ok(validateStoryboard(baseJob(), sparseScenes).some(error => error.includes("Scene 1: must be an object.")));
+});
+
+test("includes factual claims and their zero-based source references in Markdown export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة التاريخية",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.match(markdown, /The site opened in 1900\. \(المصادر: 0\)/);
+});
+
+
+test("does not attribute factual claims to malformed or partial source support text", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة التاريخية",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[0].supports = "The site opened in 1900. Another unsupported claim.";
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /The site opened in 1900\. \(المصادر: غير محدد\)/);
+  assert.doesNotMatch(markdown, /الادعاءات الواقعية ومراجعها:.*المصادر: 0/);
+  assert.match(markdown, /- مراجع المصادر: 0\n/);
+});
