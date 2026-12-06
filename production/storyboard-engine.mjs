@@ -19,7 +19,7 @@ const isValidSupportList = supports => Array.isArray(supports)
   && supports.length <= MAX_SOURCE_SUPPORTS
   && isDenseArray(supports)
   && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
-const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, source?.supports]);
+const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, Array.isArray(source?.supports) ? Array.from(source.supports) : source?.supports]);
 const hasBoundedSourceIdentity = source => isRecord(source)
   && isText(source.title, 500)
   && isText(source.url, 2000)
@@ -147,6 +147,13 @@ export function createStoryboard(job, scenes, now = new Date()) {
       endTimecode: timecode(cursor)
     };
   });
+  const sourceLedger = (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
+    title: source.title,
+    url: source.url,
+    publisher: source.publisher,
+    accessedAt: source.accessedAt,
+    supports: Array.from(source.supports)
+  }) : null);
   return {
     storyboardId: job.jobId + "-storyboard-v1",
     jobId: job.jobId,
@@ -156,14 +163,8 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
-    sourceLedger: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
-      title: source.title,
-      url: source.url,
-      publisher: source.publisher,
-      accessedAt: source.accessedAt,
-      supports: [...source.supports]
-    }) : null),
-    sourceLedgerSnapshot: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? sourceIdentity(source) : null),
+    sourceLedger,
+    sourceLedgerSnapshot: sourceLedger.map(source => source ? sourceIdentity(source) : null),
     scenes: timedScenes,
     reviewRequired: {
       factual: job.contentType === "documentary" || job.contentType === "islamic-education",
