@@ -19,7 +19,8 @@ const isValidSupportList = supports => Array.isArray(supports)
   && supports.length <= MAX_SOURCE_SUPPORTS
   && isDenseArray(supports)
   && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
-const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, Array.isArray(source?.supports) ? Array.from(source.supports) : source?.supports]);
+const copySupportValuesByIndex = supports => Array.from({ length: supports.length }, (_, index) => supports[index]);
+const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, Array.isArray(source?.supports) ? copySupportValuesByIndex(source.supports) : source?.supports]);
 const hasBoundedSourceIdentity = source => isRecord(source)
   && isText(source.title, 500)
   && isText(source.url, 2000)
@@ -152,7 +153,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
     url: source.url,
     publisher: source.publisher,
     accessedAt: source.accessedAt,
-    supports: Array.from(source.supports)
+    supports: copySupportValuesByIndex(source.supports)
   }) : null);
   return {
     storyboardId: job.jobId + "-storyboard-v1",
