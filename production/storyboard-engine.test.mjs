@@ -403,3 +403,24 @@ test("withholds export attribution when edited support indexes differ from seria
   assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
   assert.ok(markdown.includes("نص الادعاء: Forged claim.\n    - مراجع المطابقة: غير محدد"));
 });
+
+
+test("validates and records the same one-time indexed source snapshot", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  let reads = 0;
+  const supports = ["Supported claim."];
+  Object.defineProperty(supports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      reads += 1;
+      return reads === 1 ? "Supported claim." : "Forged claim.";
+    }
+  });
+  job.sourceLedger = [sourceEntry(supports)];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  assert.equal(reads, 1);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+  assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
+});
