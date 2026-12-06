@@ -7,7 +7,7 @@ on:
       - "feature/storyboard-production-engine"
       - "fix/storyboard-support-index-copy"
   pull_request:
-    branches: [main, feature/storyboard-production-engine, fix/storyboard-review-export-validation-v2]
+    branches: [main, feature/storyboard-production-engine, fix/storyboard-review-export-validation-v2, fix/storyboard-support-index-copy]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
