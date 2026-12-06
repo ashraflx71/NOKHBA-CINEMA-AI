@@ -214,7 +214,8 @@ test("skips source identity serialization when edited support data is invalid", 
   invalidSupports.toJSON = () => { throw new Error("invalid support data must not be serialized"); };
   storyboard.sourceLedger[0].supports = invalidSupports;
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("- مراجع المصادر: تعذر التحقق من سجل المصادر"));
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
   assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
 });
 
@@ -297,6 +298,32 @@ test("rejects attribution when an edited draft changes the source at a reference
   const markdown = storyboardToMarkdown(storyboard);
   assert.ok(markdown.includes("- مراجع المصادر: تعذر التحقق من سجل المصادر"));
   assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
+});
+
+test("preserves indexes for partially unverifiable citations while withholding their attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [
+    sourceEntry(["Supported claim."]),
+    { ...sourceEntry(["A different claim."]), title: "Second source", url: "https://example.org/second" }
+  ];
+  const factualScene = makeFactualScene("Supported claim.");
+  factualScene.sourceRefs = [0, 1];
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.sourceLedger[1].publisher = "Edited publisher";
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0, 1"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 1"));
+  assert.ok(markdown.includes("- مراجع المطابقة: 0"));
+  assert.doesNotMatch(markdown, /مراجع المطابقة: 0, 1/);
+});
+
+test("rejects oversized cited source metadata before creating an identity snapshot", () => {
+  const job = baseJob();
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  job.sourceLedger[0].title = "x".repeat(501);
+  const factualScene = { ...scenes[0], sourceRefs: [0] };
+  assert.ok(validateStoryboard(job, [factualScene]).some(error => error.includes("cited source metadata exceeds storyboard limits")));
 });
 
 test("copies only the allowed metadata for cited source snapshots", () => {
