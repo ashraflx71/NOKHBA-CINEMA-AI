@@ -201,9 +201,9 @@ test("escapes every editable scene field in Markdown export", () => {
     scene,
     scenes[1]
   ]));
-  assert.ok(markdown.includes("Title ## forged heading \\*\\*bold\\*\\*"));
+  assert.ok(markdown.includes("Title\\n## forged heading \\*\\*bold\\*\\*"));
   assert.ok(markdown.includes("Visual &lt;script&gt;alert\\(1\\)&lt;/script&gt;"));
-  assert.ok(markdown.includes("Narration - forged list item"));
+  assert.ok(markdown.includes("Narration\\n- forged list item"));
   assert.ok(markdown.includes("\\*\\*forged bold\\*\\*"));
   assert.ok(markdown.includes("\\[forged\\]\\(https://example.org\\)"));
   assert.doesNotMatch(markdown, /\n## forged heading/);
@@ -231,7 +231,7 @@ test("deduplicates source references in exported claim attribution", () => {
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.scenes[0].sourceRefs = [0, 0, 0];
   const markdown = storyboardToMarkdown(storyboard);
-  assert.match(markdown, /The site opened in 1900\\. \\(المصادر: 0\\)/);
+  assert.ok(markdown.includes("The site opened in 1900. (المصادر: 0)"));
   assert.doesNotMatch(markdown, /المصادر: 0, 0/);
 });
 
@@ -266,5 +266,5 @@ test("does not attribute claims when edited source support arrays exceed bounds"
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.sourceLedger[0].supports = Array.from({ length: 101 }, () => "Supported claim.");
   const markdown = storyboardToMarkdown(storyboard);
-  assert.match(markdown, /Supported claim\\. \\(المصادر: غير محدد\\)/);
+  assert.ok(markdown.includes("Supported claim. (المصادر: غير محدد)"));
 });
