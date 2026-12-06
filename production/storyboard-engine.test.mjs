@@ -235,6 +235,26 @@ test("skips source identity serialization when edited support data is invalid", 
   assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
 });
 
+test("normalizes valid support arrays before identity snapshots and export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const supportText = "Supported claim.";
+  const throwingSupports = [supportText];
+  throwingSupports.toJSON = () => { throw new Error("custom serializer must not run"); };
+  job.sourceLedger = [sourceEntry(throwingSupports)];
+  const storyboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, [supportText]);
+  assert.match(storyboard.sourceLedgerSnapshot[0], /Supported claim/);
+  assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
+
+  const changingSupports = [supportText];
+  changingSupports.toJSON = () => ["Forged claim."];
+  job.sourceLedger = [sourceEntry(changingSupports)];
+  const stableStoryboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(stableStoryboard.sourceLedger[0].supports, [supportText]);
+  assert.match(storyboardToMarkdown(stableStoryboard), /مراجع المطابقة: 0/);
+});
+
 test("does not attribute claims when edited source support arrays exceed bounds", () => {
   const job = baseJob();
   job.contentType = "documentary";
