@@ -1,4 +1,4 @@
-# Publish only the actual website files from the repository root
+# Publish only the website files and browser modules imported by storyboard.html
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
@@ -7,3 +7,8 @@ docs/
 .wrangler/
 wrangler.jsonc
 .assetsignore
+production/*
+!production/production-jobs.mjs
+!production/storyboard-engine.mjs
+!production/provenance-ledger.mjs
+!production/asset-preflight.mjs
