@@ -1,0 +1,10 @@
+NOKHBA CINEMA — Hero image
+
+The homepage currently loads the hero image from the repository root:
+nokhba-cinema-hero.jpg
+
+Keep this exact filename and location unless index.html is updated at the same time.
+The separate gallery image supplied by the site owner is:
+1795220101330(2)-1.jpg
+
+Before publishing any third-party image, verify its source, license, attribution requirements, and any applicable personality/publicity rights.

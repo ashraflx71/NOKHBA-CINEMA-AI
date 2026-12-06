@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createProductionJob } from "./production-jobs.mjs";
+import { createStoryboard, validateStoryboard, storyboardToMarkdown } from "./storyboard-engine.mjs";
+
+const baseJob = () => createProductionJob({
+  jobId: "job-storyboard-001",
+  projectId: "cinema-demo",
+  appId: "nokhba-cinema-ai",
+  contentType: "cartoon",
+  locale: "ar",
+  brief: "قصة أصلية قصيرة عن التعاون.",
+  audience: "العائلة",
+  targetDurationSeconds: 60,
+  aspectRatio: "16:9"
+}, new Date("2026-12-04T10:00:00.000Z"));
+
+const scenes = [
+  { sceneId: "scene-01", title: "بداية الحكاية", durationSeconds: 25, visualDescription: "قرية هادئة عند شروق الشمس.", narration: "في صباح جميل بدأت الحكاية." },
+  { sceneId: "scene-02", title: "التعاون", durationSeconds: 35, visualDescription: "أصدقاء يتعاونون لبناء جسر صغير.", narration: "وبالتعاون استطاعوا تجاوز الصعوبة.", onScreenText: "يد واحدة لا تصفق" }
+];
+
+test("creates sequential timecodes and an explicitly draft storyboard", () => {
+  const storyboard = createStoryboard(baseJob(), scenes, new Date("2026-12-04T12:00:00.000Z"));
+  assert.equal(storyboard.status, "draft");
+  assert.equal(storyboard.scenes[0].startTimecode, "00:00:00");
+  assert.equal(storyboard.scenes[0].endTimecode, "00:00:25");
+  assert.equal(storyboard.scenes[1].startTimecode, "00:00:25");
+  assert.equal(storyboard.scenes[1].endTimecode, "00:01:00");
+  assert.equal(storyboard.reviewRequired.humanApprovalBeforeGenerationOrRelease, true);
+});
+
+test("rejects scene durations that do not equal the production target", () => {
+  assert.ok(validateStoryboard(baseJob(), [scenes[0]]).some(error => error.includes("target is 60")));
+});
+
+test("requires factual claims to match a cited source support statement exactly", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة التاريخية",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  assert.deepEqual(validateStoryboard(job, [factualScene]), []);
+  assert.ok(validateStoryboard(job, [{ ...factualScene, factualClaims: ["A different unsupported claim."] }]).some(error => error.includes("no exact supporting source")));
+});
+
+test("rejects unknown assets and duplicate scene identifiers", () => {
+  const invalid = [
+    { ...scenes[0], assetIds: ["missing-asset"] },
+    { ...scenes[1], sceneId: "scene-01" }
+  ];
+  const errors = validateStoryboard(baseJob(), invalid);
+  assert.ok(errors.some(error => error.includes("assetIds")));
+  assert.ok(errors.some(error => error.includes("sceneId")));
+});
+
+test("malformed source ledgers fail validation without crashing", () => {
+  const job = baseJob();
+  job.sourceLedger = [null];
+  const candidate = { ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: ["Claim"] };
+  assert.ok(validateStoryboard(job, [candidate]).length > 0);
+});
+
+test("exports an Arabic Markdown review document and labels it as a plan, not a video", () => {
+  const markdown = storyboardToMarkdown(createStoryboard(baseJob(), scenes));
+  assert.match(markdown, /مخطط المشاهد/);
+  assert.match(markdown, /ليس ملف فيديو مولّدًا/);
+  assert.match(markdown, /موافقة بشرية/);
+});
