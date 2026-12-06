@@ -5,6 +5,7 @@ on:
     branches:
       - "feature/automated-media-production-foundation"
       - "feature/storyboard-production-engine"
+      - "fix/storyboard-export-source-cache"
   pull_request:
     branches: [main, feature/storyboard-production-engine]
     paths:
