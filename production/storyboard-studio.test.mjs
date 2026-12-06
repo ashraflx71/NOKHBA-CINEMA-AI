@@ -36,3 +36,15 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.match(page, /lastTitle=draft\.title/);
   assert.match(page, /localStorage\.setItem\(draftPrefix\+id/);
 });
+
+test("saved draft discovery isolates malformed records and legacy data", () => {
+  assert.match(page, /try\{const raw=localStorage\.getItem\(key\);if\(!raw\)continue;const item=JSON\.parse\(raw\);if\(item&&typeof item\.markdown==="string"\)drafts\.push\(item\);\}catch\{continue;\}/);
+  assert.match(page, /try\{const legacyRaw=localStorage\.getItem\("nokhba_cinema_storyboards"\);const legacy=legacyRaw\?JSON\.parse\(legacyRaw\):\[\];/);
+  assert.match(page, /catch\{\}return drafts\.sort/);
+});
+
+test("saving distinguishes a successful write from a failed draft-list refresh", () => {
+  assert.match(page, /if\(renderSavedDrafts\(\)\)status\("resultStatus","حُفظت المسودة على هذا الجهاز فقط\.","ok"\);else status\("resultStatus","حُفظت المسودة، لكن تعذر تحديث قائمة المسودات/);
+  assert.match(page, /return false;\}if\(!drafts\.length\)/);
+  assert.match(page, /host\.append\(row\);\}return true;\}/);
+});
