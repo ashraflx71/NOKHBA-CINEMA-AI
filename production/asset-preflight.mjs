@@ -82,5 +82,7 @@ export function preflightStoryboardAssets(input = {}) {
   });
 
   if (used.size === 0) errors.push("لا توجد أصول مرتبطة بالمشاهد؛ لا يمكن بدء التجميع.");
-  return { allowed: errors.length === 0, errors, assetIds: [...used] };
+  const allowed = errors.length === 0;
+  // Never return an assembly candidate list when any validation fails.
+  return { allowed, errors, assetIds: allowed ? [...used] : [] };
 }
