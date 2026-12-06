@@ -467,3 +467,44 @@ test("validates and records the same one-time indexed source snapshot", () => {
   assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
   assert.match(storyboardToMarkdown(storyboard), /مراجع المطابقة: 0/);
 });
+
+
+test("keeps scene citation indexes stable when support getters mutate the input scenes", () => {
+  const job = baseJob();
+  const firstSupports = ["Supported claim."];
+  Object.defineProperty(firstSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      scene.sourceRefs[0] = 1;
+      return "Supported claim.";
+    }
+  });
+  const unusedSupports = ["Unused claim."];
+  Object.defineProperty(unusedSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      throw new Error("newly introduced citation must not be consumed");
+    }
+  });
+  job.sourceLedger = [sourceEntry(firstSupports), sourceEntry(unusedSupports)];
+  const scene = makeFactualScene("Supported claim.");
+  const storyboard = createStoryboard(job, [scene]);
+  assert.deepEqual(scene.sourceRefs, [1]);
+  assert.deepEqual(storyboard.scenes[0].sourceRefs, [0]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+  assert.equal(storyboard.sourceLedger[1], null);
+});
+
+test("does not normalize inherited values from sparse cited support arrays", () => {
+  const job = baseJob();
+  const inherited = Object.create({ 0: "Supported claim." });
+  const sparseSupports = [];
+  Object.setPrototypeOf(sparseSupports, inherited);
+  sparseSupports.length = 1;
+  job.sourceLedger = [sourceEntry(sparseSupports)];
+  const scene = makeFactualScene("Supported claim.");
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("storyboard limits")));
+  assert.throws(() => createStoryboard(job, [scene]), /storyboard limits/);
+});
