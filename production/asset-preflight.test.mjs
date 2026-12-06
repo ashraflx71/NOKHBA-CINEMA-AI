@@ -85,6 +85,24 @@ test("allows unused pending assets but never includes them in the assembly asset
   assert.deepEqual(result.assetIds, ["asset-video-01"]);
 });
 
+test("rejects null input and sparse asset or scene arrays instead of skipping missing entries", () => {
+  const nullInput = preflightStoryboardAssets(null);
+  assert.equal(nullInput.allowed, false);
+  assert.ok(nullInput.errors.length > 0);
+
+  const sparseLedger = [verifiedAsset()];
+  sparseLedger.length = 2;
+  const ledgerResult = preflightStoryboardAssets({ assetLedger: sparseLedger, scenes });
+  assert.equal(ledgerResult.allowed, false);
+  assert.ok(ledgerResult.errors.some(error => error.includes("خانة فارغة")));
+
+  const sparseScenes = [scenes[0]];
+  sparseScenes.length = 2;
+  const scenesResult = preflightStoryboardAssets({ assetLedger: [verifiedAsset()], scenes: sparseScenes });
+  assert.equal(scenesResult.allowed, false);
+  assert.ok(scenesResult.errors.some(error => error.includes("مشهد مفقود")));
+});
+
 test("production assembly gate requires a storyboard-stage job and matching draft storyboard", () => {
   const job = createProductionJob({
     jobId: "job-asset-gate-01",
