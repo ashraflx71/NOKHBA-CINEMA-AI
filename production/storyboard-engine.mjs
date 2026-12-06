@@ -19,6 +19,7 @@ const isValidSupportList = supports => Array.isArray(supports)
   && supports.length <= MAX_SOURCE_SUPPORTS
   && isDenseArray(supports)
   && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
+const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, source?.supports]);
 
 function escapeMarkdownInline(value) {
   return String(value)
@@ -147,10 +148,14 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
-    sourceLedger: (job.sourceLedger ?? []).map((source, index) => ({
-      ...source,
-      supports: usedSourceRefs.has(index) ? [...source.supports] : []
-    })),
+    sourceLedger: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? ({
+      title: source.title,
+      url: source.url,
+      publisher: source.publisher,
+      accessedAt: source.accessedAt,
+      supports: [...source.supports]
+    }) : null),
+    sourceLedgerSnapshot: (job.sourceLedger ?? []).map((source, index) => usedSourceRefs.has(index) ? sourceIdentity(source) : null),
     scenes: timedScenes,
     reviewRequired: {
       factual: job.contentType === "documentary" || job.contentType === "islamic-education",
@@ -179,12 +184,22 @@ export function storyboardToMarkdown(storyboard) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
     if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || !isDenseArray(scene.sourceRefs))) throw new TypeError("Scene source references exceed the export limit.");
     if (scene.factualClaims !== undefined && (!Array.isArray(scene.factualClaims) || scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || !isDenseArray(scene.factualClaims) || scene.factualClaims.some(claim => !isText(claim, 500)))) throw new TypeError("Scene factual claims exceed the export limit.");
-    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0 && ref < (storyboard.sourceLedger?.length ?? 0)))] : [];
+    const rawSourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))] : [];
+    const hasSourceSnapshot = Array.isArray(storyboard.sourceLedger)
+      && Array.isArray(storyboard.sourceLedgerSnapshot)
+      && storyboard.sourceLedger.length === storyboard.sourceLedgerSnapshot.length;
+    const sourceRefs = hasSourceSnapshot
+      ? rawSourceRefs.filter(ref => ref < storyboard.sourceLedger.length
+        && storyboard.sourceLedger[ref]
+        && storyboard.sourceLedgerSnapshot[ref] === sourceIdentity(storyboard.sourceLedger[ref]))
+      : rawSourceRefs;
     const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims : [];
     const supportsByRef = new Map();
-    for (const ref of sourceRefs) {
-      const supports = storyboard.sourceLedger?.[ref]?.supports;
-      if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+    if (hasSourceSnapshot) {
+      for (const ref of sourceRefs) {
+        const supports = storyboard.sourceLedger[ref]?.supports;
+        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+      }
     }
     lines.push(
       "## " + escapeMarkdownInline(scene.sceneId) + " — " + escapeMarkdownInline(scene.title),
@@ -202,7 +217,8 @@ export function storyboardToMarkdown(storyboard) {
               + "\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
           }).join("\n")
         : "لا توجد"),
-      "- مراجع المصادر: " + escapeMarkdownInline(sourceRefs.length ? sourceRefs.join(", ") : "لا توجد"),
+      "- مراجع المصادر: " + escapeMarkdownInline(sourceRefs.length ? sourceRefs.join(", ") : (rawSourceRefs.length ? "تعذر التحقق من سجل المصادر" : "لا توجد")),
+      ...(hasSourceSnapshot ? [] : (rawSourceRefs.length ? ["- تنبيه المصادر: مسودة قديمة أو غير مكتملة؛ أُبقيت أرقام المراجع كما هي دون اعتماد مطابقة الادعاءات."] : [])),
       "- الأصول المرتبطة: " + escapeMarkdownInline(Array.isArray(scene.assetIds) ? scene.assetIds.join(", ") : "لا توجد"),
       ""
     );
