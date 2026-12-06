@@ -405,6 +405,49 @@ test("withholds export attribution when edited support indexes differ from seria
 });
 
 
+
+
+test("bounds the source ledger snapshot before support getters can append entries", () => {
+  const job = baseJob();
+  let reads = 0;
+  const supports = ["Supported claim."];
+  Object.defineProperty(supports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      reads += 1;
+      job.sourceLedger.push(sourceEntry(["Appended claim."]));
+      return "Supported claim.";
+    }
+  });
+  job.sourceLedger = [sourceEntry(supports)];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  assert.equal(reads, 1);
+  assert.equal(storyboard.sourceLedger.length, 1);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
+});
+
+test("does not read support values belonging only to uncited sources", () => {
+  const job = baseJob();
+  const uncitedSupports = ["Unused claim."];
+  Object.defineProperty(uncitedSupports, 0, {
+    configurable: true,
+    enumerable: true,
+    get() {
+      throw new Error("uncited support values must not be evaluated");
+    }
+  });
+  job.sourceLedger = [
+    sourceEntry(uncitedSupports),
+    sourceEntry(["Supported claim."])
+  ];
+  const scene = makeFactualScene("Supported claim.");
+  scene.sourceRefs = [1];
+  const storyboard = createStoryboard(job, [scene]);
+  assert.equal(storyboard.sourceLedger[0], null);
+  assert.deepEqual(storyboard.sourceLedger[1].supports, ["Supported claim."]);
+});
+
 test("validates and records the same one-time indexed source snapshot", () => {
   const job = baseJob();
   job.contentType = "documentary";
