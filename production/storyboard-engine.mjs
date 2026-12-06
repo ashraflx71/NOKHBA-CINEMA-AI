@@ -179,8 +179,13 @@ export function storyboardToMarkdown(storyboard) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
     if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || !isDenseArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE)) throw new TypeError("Scene source references exceed the export limit.");
     if (scene.factualClaims !== undefined && (!Array.isArray(scene.factualClaims) || !isDenseArray(scene.factualClaims) || scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || scene.factualClaims.some(claim => !isText(claim, 500)))) throw new TypeError("Scene factual claims exceed the export limit.");
-    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))] : [];
+    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0 && ref < (storyboard.sourceLedger?.length ?? 0)))] : [];
     const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims : [];
+    const supportsByRef = new Map();
+    for (const ref of sourceRefs) {
+      const supports = storyboard.sourceLedger?.[ref]?.supports;
+      if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+    }
     lines.push(
       "## " + escapeMarkdownInline(scene.sceneId) + " — " + escapeMarkdownInline(scene.title),
       "",
@@ -192,10 +197,7 @@ export function storyboardToMarkdown(storyboard) {
       "- النص الظاهر: " + escapeMarkdownInline(scene.onScreenText || "لا يوجد"),
       "- الادعاءات الواقعية ومراجعها: " + (factualClaims.length
         ? factualClaims.map(claim => {
-            const refs = sourceRefs.filter(ref => {
-              const supports = storyboard.sourceLedger?.[ref]?.supports;
-              return isValidSupportList(supports) && supports.includes(claim);
-            });
+            const refs = sourceRefs.filter(ref => supportsByRef.get(ref)?.has(claim));
             return "  - نص الادعاء: " + escapeMarkdownInline(claim)
               + "\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
           }).join("\n")
