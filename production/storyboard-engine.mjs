@@ -187,7 +187,7 @@ function snapshotSourceLedger(sourceLedger, scenes) {
       continue;
     }
     const isCited = citedSourceIndexes.has(index);
-    const supports = isCited ? source.supports : undefined;
+    const supports = source.supports;
     snapshot[index] = {
       title: source.title,
       url: source.url,
