@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateSourceLedger, validateAssetLedger, validateProvenanceLedger, summarizeProvenance } from "./provenance-ledger.mjs";
+
+const source = () => ({
+  title: "Official reference",
+  url: "https://example.org/source",
+  publisher: "Example Institution",
+  accessedAt: "2026-12-04",
+  supports: ["A clearly stated fact."]
+});
+
+const original = () => ({
+  assetId: "asset-001",
+  kind: "image",
+  origin: "original",
+  rightsStatus: "verified",
+  rightsBasis: "original-created",
+  creator: "NOKHBA CINEMA team",
+  evidenceNote: "Created in-house; creation record reviewed."
+});
+
+test("accepts a complete HTTPS source record", () => {
+  assert.deepEqual(validateSourceLedger([source()]), []);
+});
+
+test("rejects insecure, incomplete, and impossible-date source records", () => {
+  const invalid = { ...source(), url: "http://example.org/source", supports: [""], accessedAt: "2026-02-31" };
+  assert.ok(validateSourceLedger([invalid]).length >= 3);
+  assert.ok(validateSourceLedger([{ ...source(), supports: [] }]).some(error => error.includes("دعم")));
+});
+
+test("accepts an original asset with a recorded rights review", () => {
+  assert.deepEqual(validateAssetLedger([original()]), []);
+});
+
+test("does not allow verified rights without a declared basis and evidence", () => {
+  const invalid = { assetId: "asset-002", kind: "video", origin: "licensed", rightsStatus: "verified" };
+  const errors = validateAssetLedger([invalid]);
+  assert.ok(errors.some(error => error.includes("أساس الإثبات")));
+  assert.ok(errors.some(error => error.includes("دليل مراجعة الحقوق")));
+});
+
+test("requires license name and evidence URL for a verified licensed asset", () => {
+  const invalid = { assetId: "asset-003", kind: "audio", origin: "licensed", rightsStatus: "verified", rightsBasis: "license-grant", evidenceNote: "Checked" };
+  assert.ok(validateAssetLedger([invalid]).some(error => error.includes("اسم الترخيص")));
+});
+
+test("rejects duplicate asset IDs and non-HTTPS evidence links", () => {
+  const item = original();
+  const invalid = [{ ...item }, { ...item, sourceUrl: "http://unsafe.example" }];
+  const errors = validateAssetLedger(invalid);
+  assert.ok(errors.some(error => error.includes("لا يتكرر")));
+  assert.ok(errors.some(error => error.includes("HTTPS")));
+});
+
+test("summarizes rights states and keeps pending assets out of production-ready status", () => {
+  const summary = summarizeProvenance({ sourceLedger: [source()], assetLedger: [original(), { assetId: "asset-004", kind: "video", origin: "user-provided", rightsStatus: "pending" }] });
+  assert.equal(summary.sourceCount, 1);
+  assert.equal(summary.assetCount, 2);
+  assert.equal(summary.rights.verified, 1);
+  assert.equal(summary.rights.pending, 1);
+  assert.equal(summary.readyForProductionReview, false);
+});
+
+test("combined validation returns source and asset issues", () => {
+  assert.ok(validateProvenanceLedger({ sourceLedger: [{},], assetLedger: [{},] }).length >= 4);
+});

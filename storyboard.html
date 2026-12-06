@@ -41,17 +41,49 @@ footer{text-align:center;border-top:1px solid var(--border);padding:22px 10px;co
 </section>
 <h2 class="section-title">02 — تحرير المشاهد</h2>
 <section class="panel"><p class="status">يتم توزيع المدة تلقائيًا بالتساوي تقريبًا. يمكنك تعديل عنوان كل مشهد ووصفه وتعليقه، ثم إعادة بناء المخطط.</p><div id="scenes"><p class="status">أدخل بيانات المشروع ثم اضغط «إعداد مسودة المشاهد».</p></div><div class="actions"><button class="primary" id="build" type="button" disabled>إنشاء المخطط الزمني</button></div></section>
-<h2 class="section-title">03 — نتيجة المخطط</h2>
+<h2 class="section-title">03 — سجل المصادر وحقوق الأصول</h2>
+<section class="panel">
+<p class="status">سجّل مراجع المعلومات وبيانات الصور والفيديو والصوت والخطوط. الحالة الافتراضية للأصول «قيد المراجعة»؛ لا تعتمد الحقوق لمجرد إدخال اسم موقع أو اختيار حالة التحقق.</p>
+<div class="grid">
+<div class="field"><label for="sourceTitle">عنوان المصدر</label><input id="sourceTitle" maxlength="300" placeholder="عنوان الصفحة أو المرجع"></div>
+<div class="field"><label for="sourcePublisher">الجهة الناشرة</label><input id="sourcePublisher" maxlength="200" placeholder="اسم المؤسسة أو الناشر"></div>
+<div class="field full"><label for="sourceUrl">رابط المصدر (HTTPS)</label><input id="sourceUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label for="sourceDate">تاريخ الاطلاع</label><input id="sourceDate" type="date"></div>
+<div class="field"><label for="sourceSupports">العبارات التي يدعمها المصدر</label><textarea id="sourceSupports" maxlength="3000" placeholder="اكتب كل معلومة مدعومة في سطر مستقل"></textarea></div>
+</div>
+<div class="actions"><button class="secondary" id="addSource" type="button">إضافة المصدر إلى السجل</button></div>
+<div class="grid" style="margin-top:18px">
+<div class="field"><label for="assetId">معرّف الأصل</label><input id="assetId" maxlength="100" placeholder="مثال: mosque-image-01"></div>
+<div class="field"><label for="assetKind">نوع الأصل</label><select id="assetKind"><option value="image">صورة</option><option value="video">فيديو</option><option value="audio">صوت / موسيقى</option><option value="font">خط</option><option value="text">نص</option></select></div>
+<div class="field"><label for="assetOrigin">مصدر الأصل</label><select id="assetOrigin"><option value="original">أصلي من إنتاجنا</option><option value="public-domain">مجال عام</option><option value="licensed">مرخص</option><option value="user-provided">مقدم من المستخدم</option></select></div>
+<div class="field"><label for="assetRights">حالة الحقوق</label><select id="assetRights"><option value="pending">قيد المراجعة</option><option value="verified">تم التحقق بعد مراجعة الدليل</option><option value="restricted">مقيّد</option><option value="rejected">مرفوض</option></select></div>
+<div class="field"><label for="rightsBasis">أساس إثبات الحقوق</label><select id="rightsBasis"><option value="">غير محدد</option><option value="original-created">إنشاء أصلي</option><option value="public-domain-evidence">دليل المجال العام</option><option value="license-grant">منحة ترخيص</option><option value="user-ownership">ملكية / إذن المستخدم</option></select></div>
+<div class="field"><label for="assetCreator">المنشئ / صاحب الحق</label><input id="assetCreator" maxlength="200" placeholder="اسم المنشئ أو صاحب الحق"></div>
+<div class="field"><label for="assetLicense">اسم الترخيص وشروطه</label><input id="assetLicense" maxlength="300" placeholder="مثال: CC BY 4.0 أو ترخيص تجاري"></div>
+<div class="field"><label for="assetSourceUrl">رابط صفحة الأصل (HTTPS)</label><input id="assetSourceUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label for="assetEvidenceUrl">رابط دليل الحقوق (HTTPS)</label><input id="assetEvidenceUrl" type="url" placeholder="https://..."></div>
+<div class="field"><label for="assetAttribution">صيغة الإسناد المطلوبة</label><input id="assetAttribution" maxlength="500" placeholder="اسم المؤلف / المصدر / رابط الترخيص"></div>
+<div class="field full"><label for="assetEvidenceNote">ملاحظات دليل الحقوق والمراجعة</label><textarea id="assetEvidenceNote" maxlength="1000" placeholder="ما الدليل الذي راجعته؟ اذكر نطاق الاستخدام والقيود، أو سبب التقييد/الرفض."></textarea></div>
+</div>
+<div class="actions"><button class="secondary" id="addAsset" type="button">إضافة الأصل إلى السجل</button></div>
+<div id="ledgerSummary" class="status" role="status" aria-live="polite">المصادر: 0 | الأصول: 0 | الحقوق قيد المراجعة.</div>
+<div id="ledgerItems" aria-live="polite"></div>
+<p class="status" style="margin-top:14px">تنبيه: السجل يوثق ما أدخلته وما راجعته أنت؛ لا يصدر شهادة قانونية ولا يتحقق تلقائيًا من صحة المصادر أو نطاق التراخيص. لا تستخدم أي أصل قبل التحقق البشري من شروطه.</p>
+</section>
+<h2 class="section-title">04 — نتيجة المخطط</h2>
 <section class="panel"><div id="result" class="output">لم يتم إنشاء مخطط بعد.</div><div class="actions"><button class="secondary" id="download" type="button" disabled>تحميل المخطط TXT</button><button class="secondary" id="copy" type="button" disabled>نسخ المخطط</button><button class="secondary" id="save" type="button" disabled>حفظ المسودة على هذا الجهاز</button></div><p class="status" id="resultStatus" role="status" aria-live="polite"></p></section>
-<h2 class="section-title">04 — ضوابط المراجعة</h2>
+<h2 class="section-title">05 — ضوابط المراجعة</h2>
 <section class="panel"><ul style="padding-right:22px;color:#c8c0b4;font-size:13px"><li>الادعاءات العلمية والتاريخية والدينية تحتاج إلى مصادر أصلية موثوقة ومراجعة بشرية قبل الإنتاج.</li><li>لا تعتبر مطابقة نص الادعاء مع سجل المصدر إثباتًا لصحة المعلومة أو موثوقية المصدر.</li><li>يجب التأكد من ترخيص كل صورة ومقطع وصوت وموسيقى قبل استخدامها.</li><li>المخطط الناتج مسودة داخلية، ولا يمنح إذنًا بالتوليد أو النشر.</li></ul><a class="back" href="studio.html">← العودة إلى الاستوديو الرئيسي</a></section>
 </main>
 <footer><strong>NOKHBA CINEMA</strong><p>الإبداع والمعرفة والتميز</p><p>© 2026</p></footer>
 <script type="module">
 import { createProductionJob } from "./production/production-jobs.mjs";
 import { createStoryboard, storyboardToMarkdown } from "./production/storyboard-engine.mjs";
+import { validateProvenanceLedger, summarizeProvenance } from "./production/provenance-ledger.mjs";
 const $ = id => document.getElementById(id);
 let lastMarkdown = "";
+const sourceLedger = [];
+const assetLedger = [];
 function status(id,message,state=""){const el=$(id);el.textContent=message;el.dataset.state=state;}
 function cleanId(value){return value.normalize("NFKD").replace(/[^a-zA-Z0-9\u0600-\u06FF]+/g,"-").replace(/^-|-$/g,"").slice(0,45)||"project";}
 function makeSceneEditor(index,duration,title,visual,narration){
@@ -60,8 +92,8 @@ function makeSceneEditor(index,duration,title,visual,narration){
  const label=document.createElement("span");label.textContent="المشهد "+(index+1);
  const time=document.createElement("span");time.className="scene-time";time.textContent="المدة المبدئية: "+duration+" ثانية";head.append(label,time);
  const grid=document.createElement("div");grid.className="scene-grid";
- const fields=[["title","عنوان المشهد",title,false],["duration","المدة بالثواني",String(duration),false],["visual","الوصف البصري",visual,true],["narration","التعليق الصوتي (اختياري)",narration,true]];
- for(const [key,labelText,value,wide] of fields){const wrap=document.createElement("div");if(wide)wrap.className="wide";const labelEl=document.createElement("label");const input=key==="visual"||key==="narration"?document.createElement("textarea"):document.createElement("input");const id="scene-"+index+"-"+key;labelEl.htmlFor=id;labelEl.textContent=labelText;input.id=id;input.dataset.field=key;input.value=value;if(key==="duration"){input.type="number";input.min="1";input.max="900";}if(key==="title")input.maxLength=160;if(key==="visual")input.maxLength=1200;if(key==="narration")input.maxLength=3000;wrap.append(labelEl,input);grid.append(wrap);}
+ const fields=[["title","عنوان المشهد",title,false],["duration","المدة بالثواني",String(duration),false],["visual","الوصف البصري",visual,true],["narration","التعليق الصوتي (اختياري)",narration,true],["sourceRefs","أرقام المصادر (مثال: 0،1)", "",false],["factualClaims","الادعاءات الواقعية (كل ادعاء بسطر)", "",true],["assetIds","معرّفات الأصول (افصل بينها بفاصلة)", "",false]];
+ for(const [key,labelText,value,wide] of fields){const wrap=document.createElement("div");if(wide)wrap.className="wide";const labelEl=document.createElement("label");const input=["visual","narration","factualClaims"].includes(key)?document.createElement("textarea"):document.createElement("input");const id="scene-"+index+"-"+key;labelEl.htmlFor=id;labelEl.textContent=labelText;input.id=id;input.dataset.field=key;input.value=value;if(key==="duration"){input.type="number";input.min="1";input.max="900";}if(key==="title")input.maxLength=160;if(key==="visual")input.maxLength=1200;if(key==="narration"||key==="factualClaims")input.maxLength=3000;if(key==="sourceRefs"||key==="assetIds")input.placeholder=key==="sourceRefs"?"مثال: 0,1":"مثال: image-01, audio-02";wrap.append(labelEl,input);grid.append(wrap);}
  card.append(head,grid);return card;
 }
 function prepare(){
@@ -77,15 +109,44 @@ function prepare(){
 function build(){
  const title=$("title").value.trim(),brief=$("brief").value.trim();if(!title||!brief){status("resultStatus","بيانات المشروع غير مكتملة.","error");return;}
  const cards=[...$("scenes").querySelectorAll(".scene")];if(!cards.length){status("resultStatus","أعد إعداد المشاهد أولاً.","error");return;}
- const scenes=cards.map((card,index)=>{const read=key=>card.querySelector('[data-field="'+key+'"]').value.trim();return {sceneId:"scene-"+String(index+1).padStart(2,"0"),title:read("title"),durationSeconds:Number(read("duration")),visualDescription:read("visual"),narration:read("narration")};});
+ const scenes=cards.map((card,index)=>{const read=key=>card.querySelector('[data-field="'+key+'"]').value.trim();const sourceRefs=read("sourceRefs")?read("sourceRefs").split(/[,،]/).map(value=>Number(value.trim())):[];const assetIds=read("assetIds")?read("assetIds").split(/[,،]/).map(value=>value.trim()).filter(Boolean):[];const factualClaims=read("factualClaims")?read("factualClaims").split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean):[];return {sceneId:"scene-"+String(index+1).padStart(2,"0"),title:read("title"),durationSeconds:Number(read("duration")),visualDescription:read("visual"),narration:read("narration"),sourceRefs,factualClaims,assetIds};});
  try{
  const seconds=Number($("duration").value);
- const job=createProductionJob({jobId:"nokhba-"+cleanId(title)+"-"+Date.now(),projectId:"nokhba-cinema-studio",appId:"nokhba-cinema-ai",contentType:$("kind").value,locale:"ar",brief,audience:$("audience").value.trim()||"جمهور عام",targetDurationSeconds:seconds,aspectRatio:$("ratio").value,sourceLedger:[],assetLedger:[],providerPlan:[]});
- const storyboard=createStoryboard(job,scenes);lastMarkdown=storyboardToMarkdown(storyboard);$("result").textContent=lastMarkdown;
+ const ledgerErrors=validateProvenanceLedger({sourceLedger,assetLedger});
+ if(ledgerErrors.length)throw new TypeError(ledgerErrors.join(" "));
+ const job=createProductionJob({jobId:"nokhba-"+cleanId(title)+"-"+Date.now(),projectId:"nokhba-cinema-studio",appId:"nokhba-cinema-ai",contentType:$("kind").value,locale:"ar",brief,audience:$("audience").value.trim()||"جمهور عام",targetDurationSeconds:seconds,aspectRatio:$("ratio").value,sourceLedger:[...sourceLedger],assetLedger:[...assetLedger],providerPlan:[]});
+ const storyboard=createStoryboard(job,scenes);
+ const ledgerSummary=summarizeProvenance({sourceLedger,assetLedger});
+ const ledgerMarkdown=["## سجل المصادر",...(sourceLedger.length?sourceLedger.map((source,index)=>"- ["+index+"] "+source.title+" — "+source.publisher+" — "+source.url+" — يدعم: "+source.supports.join(" | ")):["- لا توجد مصادر مسجلة."]),"","## سجل الأصول وحقوقها",...(assetLedger.length?assetLedger.map(asset=>"- "+asset.assetId+" — "+asset.kind+" — "+asset.origin+" — حالة الحقوق: "+asset.rightsStatus+" — الترخيص: "+(asset.license||"غير محدد")+" — الدليل: "+(asset.evidenceUrl||asset.evidenceNote||"غير مسجل")):["- لا توجد أصول مسجلة."]),"","ملخص الحقوق: "+ledgerSummary.rights.verified+" متحقق، "+ledgerSummary.rights.pending+" قيد المراجعة، "+ledgerSummary.rights.restricted+" مقيّد، "+ledgerSummary.rights.rejected+" مرفوض.","تنبيه: حالة الحقوق المدخلة تحتاج مراجعة بشرية ولا تمثل شهادة قانونية."].join("\\n");
+ lastMarkdown=storyboardToMarkdown(storyboard)+"\\n"+ledgerMarkdown;$("result").textContent=lastMarkdown;
  $("download").disabled=$("copy").disabled=$("save").disabled=false;status("resultStatus","تم إنشاء المخطط بنجاح كمسودة. المدة الإجمالية مطابقة: "+seconds+" ثانية.","ok");
  }catch(error){status("resultStatus",error instanceof Error?error.message:"تعذر إنشاء المخطط. راجع الحقول.","error");}
 }
 $("prepare").addEventListener("click",prepare);$("build").addEventListener("click",build);
+
+function renderLedger(){
+ const summary=summarizeProvenance({sourceLedger,assetLedger});
+ $("ledgerSummary").textContent="المصادر: "+summary.sourceCount+" | الأصول: "+summary.assetCount+" | تم التحقق: "+summary.rights.verified+" | قيد المراجعة: "+summary.rights.pending+" | مقيّد: "+summary.rights.restricted+" | مرفوض: "+summary.rights.rejected+".";
+ const list=$("ledgerItems");list.replaceChildren();
+ [...sourceLedger.map((item,index)=>({type:"مصدر",label:item.title,detail:item.publisher+" — "+item.url+" — "+item.supports.length+" عبارات دعم"})),...assetLedger.map(item=>({type:"أصل",label:item.assetId,detail:item.kind+" — "+item.origin+" — الحقوق: "+item.rightsStatus+" — "+(item.license||"لا يوجد ترخيص مسجل")}))].forEach(item=>{const row=document.createElement("div");row.className="scene";const strong=document.createElement("strong");strong.textContent=item.type+": "+item.label;const detail=document.createElement("p");detail.className="status";detail.textContent=item.detail;row.append(strong,detail);list.append(row);});
+}
+$("sourceDate").value=new Date().toISOString().slice(0,10);
+$("addSource").addEventListener("click",()=>{
+ const item={title:$("sourceTitle").value.trim(),url:$("sourceUrl").value.trim(),publisher:$("sourcePublisher").value.trim(),accessedAt:$("sourceDate").value,supports:$("sourceSupports").value.split(/\\r?\\n/).map(value=>value.trim()).filter(Boolean)};
+ const errors=validateProvenanceLedger({sourceLedger:[...sourceLedger,item],assetLedger:[]});
+ if(errors.length){status("resultStatus",errors.join(" "),"error");return;}
+ if(sourceLedger.length>=100){status("resultStatus","وصل سجل المصادر إلى الحد الأقصى.","error");return;}
+ sourceLedger.push(item);["sourceTitle","sourceUrl","sourcePublisher","sourceSupports"].forEach(id=>$(id).value="");renderLedger();status("resultStatus","أضيف المصدر إلى سجل المشروع.","ok");
+});
+$("addAsset").addEventListener("click",()=>{
+ const item={assetId:$("assetId").value.trim(),kind:$("assetKind").value,origin:$("assetOrigin").value,rightsStatus:$("assetRights").value,rightsBasis:$("rightsBasis").value||undefined,creator:$("assetCreator").value.trim()||undefined,license:$("assetLicense").value.trim()||undefined,sourceUrl:$("assetSourceUrl").value.trim()||undefined,evidenceUrl:$("assetEvidenceUrl").value.trim()||undefined,attribution:$("assetAttribution").value.trim()||undefined,evidenceNote:$("assetEvidenceNote").value.trim()||undefined};
+ const errors=validateProvenanceLedger({sourceLedger:[],assetLedger:[...assetLedger,item]});
+ if(errors.length){status("resultStatus",errors.join(" "),"error");return;}
+ if(assetLedger.length>=500){status("resultStatus","وصل سجل الأصول إلى الحد الأقصى.","error");return;}
+ assetLedger.push(item);["assetId","assetCreator","assetLicense","assetSourceUrl","assetEvidenceUrl","assetAttribution","assetEvidenceNote"].forEach(id=>$(id).value="");$("assetRights").value="pending";$("rightsBasis").value="";renderLedger();status("resultStatus","أضيف الأصل إلى السجل. لا تستخدمه قبل استكمال مراجعة الحقوق.","ok");
+});
+renderLedger();
+
 $("clear").addEventListener("click",()=>{["title","brief"].forEach(id=>$(id).value="");$("scenes").replaceChildren();$("build").disabled=true;$("result").textContent="لم يتم إنشاء مخطط بعد.";lastMarkdown="";$("download").disabled=$("copy").disabled=$("save").disabled=true;status("formStatus","تم مسح النموذج.");status("resultStatus","");});
 $("download").addEventListener("click",()=>{if(!lastMarkdown)return;const blob=new Blob(["\uFEFF"+lastMarkdown],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="NOKHBA-CINEMA-STORYBOARD.md";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("resultStatus","تم تجهيز ملف المخطط للتنزيل.","ok");});
 $("copy").addEventListener("click",async()=>{if(!lastMarkdown)return;try{await navigator.clipboard.writeText(lastMarkdown);status("resultStatus","تم نسخ المخطط.","ok");}catch{status("resultStatus","تعذر النسخ التلقائي. استخدم زر التحميل بدلاً منه.","warn");}});
