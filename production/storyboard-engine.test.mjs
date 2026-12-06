@@ -101,6 +101,22 @@ test("includes factual claims and their zero-based source references in Markdown
 });
 
 
+test("starts each factual claim on its own Markdown list line", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const claims = ["The site opened in 1900.", "The archive was founded in 1920."];
+  job.sourceLedger = [sourceEntry(claims)];
+  const factualScene = makeFactualScene(claims[0], {
+    title: "المعلومة",
+    visualDescription: "لقطة توضيحية.",
+    factualClaims: claims
+  });
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.ok(markdown.includes(
+    "- الادعاءات الواقعية ومراجعها: \n  - نص الادعاء: The site opened in 1900.\n    - مراجع المطابقة: 0\n  - نص الادعاء: The archive was founded in 1920.\n    - مراجع المطابقة: 0"
+  ));
+});
+
 test("does not attribute factual claims to malformed or partial source support text", () => {
   const job = baseJob();
   job.contentType = "documentary";
