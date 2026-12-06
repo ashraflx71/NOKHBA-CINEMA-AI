@@ -152,9 +152,11 @@ export function storyboardToMarkdown(storyboard) {
       "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
       "- الادعاءات الواقعية ومراجعها: " + (scene.factualClaims?.length
         ? scene.factualClaims.map(claim => {
-            const refs = (scene.sourceRefs ?? []).filter(ref =>
-              Number.isInteger(ref) && ref >= 0 && storyboard.sourceLedger?.[ref]?.supports?.includes(claim)
-            );
+            const refs = (scene.sourceRefs ?? []).filter(ref => {
+              if (!Number.isInteger(ref) || ref < 0) return false;
+              const supports = storyboard.sourceLedger?.[ref]?.supports;
+              return Array.isArray(supports) && supports.includes(claim);
+            });
             return claim + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
           }).join("؛ ")
         : "لا توجد"),
