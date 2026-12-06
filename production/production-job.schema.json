@@ -210,7 +210,7 @@
               "null"
             ],
             "format": "uri",
-            "pattern": "^https://\\S+$"
+            "pattern": "^$|^https://\\S+$"
           },
           "evidenceNote": {
             "type": [
