@@ -201,3 +201,44 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:15px;pa
  .nokhba-card-index{font-size:8px;letter-spacing:1px}.nokhba-card h3{font-size:16px}.nokhba-card p{font-size:9px}.nokhba-card-arrow{left:12px;bottom:16px;font-size:18px}
  .nokhba-signoff{padding:55px 16px 62px}
 }
+
+/* Centered, full-width cinematic hero artwork */
+.nokhba-hero-art{
+  inset:0;
+  width:100%;
+  padding:18px clamp(12px,3vw,42px) 42px;
+  justify-content:center;
+  opacity:1;
+}
+.nokhba-hero-art img{
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
+}
+.nokhba-hero-shade{
+  background:
+    linear-gradient(0deg,#090707 0%,#090707e8 18%,#09070772 48%,#09070738 100%),
+    radial-gradient(ellipse at center,transparent 12%,#09070755 100%);
+}
+.nokhba-hero-copy{
+  width:min(900px,88%);
+  margin:0 auto;
+  padding:65px 0 85px;
+  text-align:center;
+  text-shadow:0 2px 18px #000;
+}
+.nokhba-hero-description{margin-left:auto;margin-right:auto}
+.nokhba-hero-actions{justify-content:center}
+@media(max-width:900px){
+  .nokhba-hero-art{width:100%;opacity:1}
+  .nokhba-hero-copy{width:min(900px,90%);margin:0 auto}
+}
+@media(max-width:600px){
+  .nokhba-hero{min-height:720px;padding-top:245px}
+  .nokhba-hero-art{height:470px;padding:8px 8px 0}
+  .nokhba-hero-art img{max-height:none;object-fit:contain}
+  .nokhba-hero-copy{width:auto;margin:0 18px;padding:0 0 88px;text-align:center}
+  .nokhba-hero-actions{justify-content:center}
+}
