@@ -79,3 +79,9 @@ test("exports an Arabic Markdown review document and labels it as a plan, not a 
   assert.match(markdown, /ليس ملف فيديو مولّدًا/);
   assert.match(markdown, /موافقة بشرية/);
 });
+
+
+test("rejects invalid storyboard creation timestamps", () => {
+  assert.throws(() => createStoryboard(baseJob(), scenes, new Date("invalid")), /now must be a valid Date/);
+  assert.throws(() => createStoryboard(baseJob(), scenes, "2026-12-04T12:00:00.000Z"), /now must be a valid Date/);
+});
