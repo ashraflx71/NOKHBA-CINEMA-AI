@@ -15,11 +15,23 @@ const isDenseArray = value => {
   }
   return true;
 };
-const isValidSupportList = supports => Array.isArray(supports)
-  && supports.length <= MAX_SOURCE_SUPPORTS
-  && isDenseArray(supports)
-  && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
-const sourceIdentity = source => JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, source?.supports]);
+const normalizeSupportList = supports => {
+  if (!Array.isArray(supports) || supports.length > MAX_SOURCE_SUPPORTS) return null;
+  const normalized = [];
+  for (let index = 0; index < supports.length; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(supports, index)) return null;
+    const support = supports[index];
+    if (!isText(support, MAX_SOURCE_SUPPORT_CHARS)) return null;
+    normalized.push(support);
+  }
+  return normalized;
+};
+const isValidSupportList = supports => normalizeSupportList(supports) !== null;
+const sourceIdentity = source => {
+  const supports = normalizeSupportList(source?.supports);
+  if (!supports) return null;
+  return JSON.stringify([source?.title, source?.url, source?.publisher, source?.accessedAt, supports]);
+};
 const hasBoundedSourceIdentity = source => isRecord(source)
   && isText(source.title, 500)
   && isText(source.url, 2000)
@@ -98,7 +110,7 @@ export function validateStoryboard(job, scenes) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
-        const supported = validSourceRefs.some(ref => Number.isInteger(ref) && ref >= 0 && ref < sourceLedger.length && Array.isArray(sourceLedger[ref]?.supports) && sourceLedger[ref].supports.includes(claim));
+        const supported = validSourceRefs.some(ref => Number.isInteger(ref) && ref >= 0 && ref < sourceLedger.length && normalizeSupportList(sourceLedger[ref]?.supports)?.includes(claim));
         if (!supported) errors.push(prefix + "factual claim has no exact supporting source statement: " + claim);
       }
     }
