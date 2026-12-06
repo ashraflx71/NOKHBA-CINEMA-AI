@@ -29,4 +29,10 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|Authorization\s*:|api[_-]?key|password/i);
   assert.match(page, /حفظ المسودة على هذا الجهاز/);
   assert.match(page, /لا تولّد صورًا أو صوتًا أو فيديو/);
+  assert.match(page, /let lastTitle = ""/);
+  assert.match(page, /function disableOutput\(message\)/);
+  assert.match(page, /const draftPrefix = "nokhba_cinema_storyboard_draft:"/);
+  assert.match(page, /id="savedDrafts"/);
+  assert.match(page, /lastTitle=draft\.title/);
+  assert.match(page, /localStorage\.setItem\(draftPrefix\+id/);
 });
