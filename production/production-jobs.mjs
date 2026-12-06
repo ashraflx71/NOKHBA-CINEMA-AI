@@ -4,6 +4,8 @@ const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
 const STATUSES = new Set(["draft", "researching", "scripting", "storyboard", "generating", "assembling", "reviewing", "ready", "blocked", "failed"]);
 const CAPABILITIES = new Set(["text", "image", "video", "speech", "music", "assembly", "subtitles"]);
 const MAX_BRIEF_CHARS = 6000;
+const MAX_SOURCE_SUPPORTS = 100;
+const MAX_SOURCE_SUPPORT_CHARS = 500;
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
@@ -57,7 +59,7 @@ export function validateProductionJob(job) {
   if (!ASPECT_RATIOS.has(job.aspectRatio)) errors.push("Unsupported aspectRatio.");
   if (!Array.isArray(job.sourceLedger) || job.sourceLedger.length > 100) errors.push("Invalid sourceLedger.");
   else job.sourceLedger.forEach((source, i) => {
-    if (!isRecord(source) || !isNonEmpty(source.title) || !isHttpUrl(source.url) || !isNonEmpty(source.publisher) || !isIsoDate(source.accessedAt) || !Array.isArray(source.supports)) errors.push("Invalid sourceLedger entry " + i + ".");
+    if (!isRecord(source) || !isNonEmpty(source.title) || !isHttpUrl(source.url) || !isNonEmpty(source.publisher) || !isIsoDate(source.accessedAt) || !Array.isArray(source.supports) || source.supports.length > MAX_SOURCE_SUPPORTS || source.supports.some(support => !isNonEmpty(support) || support.length > MAX_SOURCE_SUPPORT_CHARS)) errors.push("Invalid sourceLedger entry " + i + ".");
   });
   if (!Array.isArray(job.assetLedger) || job.assetLedger.length > 500) errors.push("Invalid assetLedger.");
   else job.assetLedger.forEach((asset, i) => {
