@@ -106,7 +106,7 @@ test("includes factual claims and their zero-based source references in Markdown
     factualClaims: ["The site opened in 1900."]
   };
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
-  assert.match(markdown, /The site opened in 1900\. \(المصادر: 0\)/);
+  assert.match(markdown, /نص الادعاء: The site opened in 1900\.\n    - مراجع المطابقة: 0/);
 });
 
 
@@ -231,7 +231,7 @@ test("deduplicates source references in exported claim attribution", () => {
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.scenes[0].sourceRefs = [0, 0, 0];
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("نص الادعاء: The site opened in 1900.\\n    - مراجع المطابقة: 0"));
+  assert.ok(markdown.includes("نص الادعاء: The site opened in 1900.\n    - مراجع المطابقة: 0"));
   assert.doesNotMatch(markdown, /المصادر: 0, 0/);
 });
 
@@ -266,7 +266,7 @@ test("does not attribute claims when edited source support arrays exceed bounds"
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.sourceLedger[0].supports = Array.from({ length: 101 }, () => "Supported claim.");
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("نص الادعاء: Supported claim.\\n    - مراجع المطابقة: غير محدد"));
+  assert.ok(markdown.includes("نص الادعاء: Supported claim.\n    - مراجع المطابقة: غير محدد"));
 });
 
 
@@ -290,7 +290,7 @@ test("keeps claim-authored citation-like text separate from generated source ref
     factualClaims: [claim]
   };
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
-  assert.ok(markdown.includes("نص الادعاء: The archive opened in 1900. \\(المصادر: 99\\)\\n    - مراجع المطابقة: 0"));
+  assert.ok(markdown.includes("نص الادعاء: The archive opened in 1900. \\(المصادر: 99\\)\n    - مراجع المطابقة: 0"));
 });
 
 test("rejects sparse support arrays and applies support bounds only to storyboard creation", () => {
