@@ -3,6 +3,8 @@ import { validateProductionJob } from "./production-jobs.mjs";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const MAX_SCENES = 120;
+const MAX_SOURCE_REFS_PER_SCENE = 100;
+const MAX_FACTUAL_CLAIMS_PER_SCENE = 50;
 
 function escapeMarkdownInline(value) {
   return String(value)
@@ -60,10 +62,10 @@ export function validateStoryboard(job, scenes) {
     const sourceRefs = scene.sourceRefs ?? [];
     const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
-    if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
+    if (!Array.isArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
     }
-    if (!Array.isArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
+    if (!Array.isArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
@@ -136,41 +138,43 @@ export function createStoryboard(job, scenes, now = new Date()) {
 }
 
 export function storyboardToMarkdown(storyboard) {
-  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
+  if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes) || storyboard.scenes.length > MAX_SCENES) {
     throw new TypeError("A valid storyboard object is required.");
   }
   const lines = [
-    "# مخطط المشاهد — " + storyboard.jobId,
+    "# مخطط المشاهد — " + escapeMarkdownInline(storyboard.jobId),
     "",
     "- الحالة: مسودة قابلة للمراجعة",
-    "- المدة المستهدفة: " + storyboard.targetDurationSeconds + " ثانية",
-    "- الأبعاد: " + storyboard.aspectRatio,
-    "- اللغة: " + storyboard.locale,
+    "- المدة المستهدفة: " + escapeMarkdownInline(storyboard.targetDurationSeconds) + " ثانية",
+    "- الأبعاد: " + escapeMarkdownInline(storyboard.aspectRatio),
+    "- اللغة: " + escapeMarkdownInline(storyboard.locale),
     "- تنبيه: هذا مخطط إنتاج، وليس ملف فيديو مولّدًا.",
     ""
   ];
   for (const scene of storyboard.scenes) {
+    if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
+    const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))].slice(0, MAX_SOURCE_REFS_PER_SCENE) : [];
+    const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims.filter(claim => typeof claim === "string").slice(0, MAX_FACTUAL_CLAIMS_PER_SCENE) : [];
     lines.push(
-      "## " + scene.sceneId + " — " + scene.title,
+      "## " + escapeMarkdownInline(scene.sceneId) + " — " + escapeMarkdownInline(scene.title),
       "",
-      "- التوقيت: " + scene.startTimecode + " → " + scene.endTimecode,
-      "- المدة: " + scene.durationSeconds + " ثانية",
-      "- الوصف البصري: " + scene.visualDescription,
-      "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
-      "- الحوار: " + (scene.dialogue || "لا يوجد"),
-      "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
-      "- الادعاءات الواقعية ومراجعها: " + (scene.factualClaims?.length
-        ? scene.factualClaims.map(claim => {
-            const refs = (scene.sourceRefs ?? []).filter(ref => {
-              if (!Number.isInteger(ref) || ref < 0) return false;
+      "- التوقيت: " + escapeMarkdownInline(scene.startTimecode) + " → " + escapeMarkdownInline(scene.endTimecode),
+      "- المدة: " + escapeMarkdownInline(scene.durationSeconds) + " ثانية",
+      "- الوصف البصري: " + escapeMarkdownInline(scene.visualDescription),
+      "- التعليق الصوتي: " + escapeMarkdownInline(scene.narration || "غير محدد"),
+      "- الحوار: " + escapeMarkdownInline(scene.dialogue || "لا يوجد"),
+      "- النص الظاهر: " + escapeMarkdownInline(scene.onScreenText || "لا يوجد"),
+      "- الادعاءات الواقعية ومراجعها: " + (factualClaims.length
+        ? factualClaims.map(claim => {
+            const refs = sourceRefs.filter(ref => {
               const supports = storyboard.sourceLedger?.[ref]?.supports;
               return Array.isArray(supports) && supports.includes(claim);
             });
             return escapeMarkdownInline(claim) + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
           }).join("؛ ")
         : "لا توجد"),
-      "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
-      "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
+      "- مراجع المصادر: " + escapeMarkdownInline(sourceRefs.length ? sourceRefs.join(", ") : "لا توجد"),
+      "- الأصول المرتبطة: " + escapeMarkdownInline(Array.isArray(scene.assetIds) ? scene.assetIds.join(", ") : "لا توجد"),
       ""
     );
   }
