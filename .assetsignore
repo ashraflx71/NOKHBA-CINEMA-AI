@@ -2,6 +2,7 @@
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
+production/
 .git/
 .github/
 .wrangler/
