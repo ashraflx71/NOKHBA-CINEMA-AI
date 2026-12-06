@@ -24,13 +24,15 @@
   "properties": {
     "jobId": {
       "type": "string",
-      "minLength": 8,
-      "maxLength": 100
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "\\S"
     },
     "projectId": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 100
+      "maxLength": 100,
+      "pattern": "\\S"
     },
     "appId": {
       "enum": [
@@ -55,12 +57,14 @@
     "brief": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 6000
+      "maxLength": 6000,
+      "pattern": "\\S"
     },
     "audience": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 300
+      "maxLength": 300,
+      "pattern": "\\S"
     },
     "targetDurationSeconds": {
       "type": "integer",
@@ -91,7 +95,9 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 300
+            "maxLength": 300,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "url": {
             "type": "string",
@@ -100,7 +106,9 @@
           },
           "publisher": {
             "type": "string",
-            "maxLength": 200
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "accessedAt": {
             "type": "string",
@@ -110,7 +118,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "maxLength": 500
+              "maxLength": 500,
+              "minLength": 1,
+              "pattern": "\\S"
             },
             "maxItems": 30,
             "minItems": 1
@@ -133,7 +143,9 @@
         "properties": {
           "assetId": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "kind": {
             "enum": [
@@ -165,7 +177,8 @@
               "string",
               "null"
             ],
-            "maxLength": 300
+            "maxLength": 300,
+            "pattern": "^$|\\S"
           },
           "sourceUrl": {
             "type": [
@@ -188,7 +201,8 @@
               "string",
               "null"
             ],
-            "maxLength": 200
+            "maxLength": 200,
+            "pattern": "^$|\\S"
           },
           "evidenceUrl": {
             "type": [
@@ -203,14 +217,16 @@
               "string",
               "null"
             ],
-            "maxLength": 1000
+            "maxLength": 1000,
+            "pattern": "^$|\\S"
           },
           "attribution": {
             "type": [
               "string",
               "null"
             ],
-            "maxLength": 500
+            "maxLength": 500,
+            "pattern": "^$|\\S"
           }
         },
         "allOf": [
@@ -458,11 +474,15 @@
           },
           "provider": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "model": {
             "type": "string",
-            "maxLength": 150
+            "maxLength": 150,
+            "minLength": 1,
+            "pattern": "\\S"
           },
           "freeTierVerified": {
             "type": "boolean"
