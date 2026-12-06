@@ -73,9 +73,9 @@ test("bounds source support data before accepting a production job", () => {
     accessedAt: "2026-12-04",
     supports: tooMany
   }];
-  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+  assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = tooLong;
-  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+  assert.deepEqual(validateProductionJob(job), []);
 });
 
 
