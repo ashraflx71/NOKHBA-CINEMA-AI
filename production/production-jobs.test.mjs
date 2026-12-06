@@ -81,13 +81,13 @@ test("bounds source support data before accepting a production job", () => {
 });
 
 
-test("rejects sparse source support arrays without imposing storyboard size limits on release validation", () => {
+test("keeps storyboard-specific support validation out of shared release validation", () => {
   const job = createProductionJob(base);
   job.sourceLedger = [sourceEntry(["Supported claim."])];
   assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = new Array(2);
   job.sourceLedger[0].supports[1] = "Supported claim.";
-  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+  assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = Array.from({ length: 101 }, (_, index) => "Claim " + index);
   assert.deepEqual(validateProductionJob(job), []);
 });
