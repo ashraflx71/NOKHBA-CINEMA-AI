@@ -66,3 +66,19 @@ test("summarizes rights states and keeps pending assets out of production-ready 
 test("combined validation returns source and asset issues", () => {
   assert.ok(validateProvenanceLedger({ sourceLedger: [{},], assetLedger: [{},] }).length >= 4);
 });
+
+import { readFileSync } from "node:fs";
+
+test("JSON schema applies evidence and rights-basis requirements only to verified assets", () => {
+  const schema = JSON.parse(readFileSync(new URL("./production-job.schema.json", import.meta.url), "utf8"));
+  const rules = schema.properties.assetLedger.items.allOf;
+  for (const index of [2, 3, 4, 5]) {
+    assert.equal(rules[index].if.properties.rightsStatus.const, "verified");
+    assert.ok(rules[index].if.required.includes("rightsStatus"));
+    assert.ok(rules[index].if.required.includes("rightsBasis"));
+  }
+  assert.equal(rules[0].then.properties.evidenceNote.minLength, 1);
+  assert.equal(rules[1].then.properties.evidenceNote.minLength, 1);
+  assert.equal(rules[2].then.properties.creator.minLength, 1);
+  assert.equal(rules[4].then.properties.license.minLength, 1);
+});
