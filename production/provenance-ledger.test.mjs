@@ -89,4 +89,17 @@ test("JSON schema restricts provenance source and asset evidence URLs to HTTPS l
   const assetProperties = schema.properties.assetLedger.items.properties;
   assert.equal(assetProperties.sourceUrl.pattern, "^https://\\S+$");
   assert.equal(assetProperties.evidenceUrl.pattern, "^https://\\S+$");
+  assert.equal(assetProperties.assetId.pattern, "\\S");
+  for (const key of ["license", "creator", "evidenceNote", "attribution"]) {
+    assert.equal(assetProperties[key].pattern, "^$|\\\\S");
+  }
+  const sourceProperties = schema.properties.sourceLedger.items.properties;
+  for (const key of ["title", "publisher"]) assert.equal(sourceProperties[key].pattern, "\\S");
+  assert.equal(sourceProperties.supports.items.pattern, "\\S");
+  for (const key of ["jobId", "projectId", "brief", "audience"]) {
+    assert.equal(schema.properties[key].pattern, "\\S");
+  }
+  for (const key of ["provider", "model"]) {
+    assert.equal(schema.properties.providerPlan.items.properties[key].pattern, "\\S");
+  }
 });
