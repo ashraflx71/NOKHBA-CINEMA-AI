@@ -191,6 +191,7 @@ export function storyboardToMarkdown(storyboard) {
     const sourceRefs = hasSourceSnapshot
       ? rawSourceRefs.filter(ref => ref < storyboard.sourceLedger.length
         && storyboard.sourceLedger[ref]
+        && isValidSupportList(storyboard.sourceLedger[ref].supports)
         && storyboard.sourceLedgerSnapshot[ref] === sourceIdentity(storyboard.sourceLedger[ref]))
       : rawSourceRefs;
     const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims : [];
