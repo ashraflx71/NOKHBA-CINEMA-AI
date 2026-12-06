@@ -85,8 +85,8 @@ test("JSON schema applies evidence and rights-basis requirements only to verifie
 
 test("JSON schema restricts provenance source and asset evidence URLs to HTTPS like the runtime validator", () => {
   const schema = JSON.parse(readFileSync(new URL("./production-job.schema.json", import.meta.url), "utf8"));
-  assert.equal(schema.properties.sourceLedger.items.properties.url.pattern, "^https://\\\\S+$");
+  assert.equal(schema.properties.sourceLedger.items.properties.url.pattern, "^https://\\S+$");
   const assetProperties = schema.properties.assetLedger.items.properties;
-  assert.equal(assetProperties.sourceUrl.pattern, "^https://\\\\S+$");
-  assert.equal(assetProperties.evidenceUrl.pattern, "^https://\\\\S+$");
+  assert.equal(assetProperties.sourceUrl.pattern, "^https://\\S+$");
+  assert.equal(assetProperties.evidenceUrl.pattern, "^https://\\S+$");
 });
