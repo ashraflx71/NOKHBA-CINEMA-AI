@@ -76,7 +76,7 @@ export function validateStoryboard(job, scenes) {
     const sourceRefs = scene.sourceRefs ?? [];
     const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
-    if (!Array.isArray(sourceRefs) || !isDenseArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
+    if (!Array.isArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || !isDenseArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
     } else {
       for (const ref of sourceRefs) {
@@ -85,7 +85,7 @@ export function validateStoryboard(job, scenes) {
         }
       }
     }
-    if (!Array.isArray(factualClaims) || !isDenseArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || factualClaims.some(claim => !isText(claim, 500))) {
+    if (!Array.isArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || !isDenseArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
@@ -177,8 +177,8 @@ export function storyboardToMarkdown(storyboard) {
   ];
   for (const scene of storyboard.scenes) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
-    if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || !isDenseArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE)) throw new TypeError("Scene source references exceed the export limit.");
-    if (scene.factualClaims !== undefined && (!Array.isArray(scene.factualClaims) || !isDenseArray(scene.factualClaims) || scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || scene.factualClaims.some(claim => !isText(claim, 500)))) throw new TypeError("Scene factual claims exceed the export limit.");
+    if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || !isDenseArray(scene.sourceRefs))) throw new TypeError("Scene source references exceed the export limit.");
+    if (scene.factualClaims !== undefined && (!Array.isArray(scene.factualClaims) || scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || !isDenseArray(scene.factualClaims) || scene.factualClaims.some(claim => !isText(claim, 500)))) throw new TypeError("Scene factual claims exceed the export limit.");
     const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0 && ref < (storyboard.sourceLedger?.length ?? 0)))] : [];
     const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims : [];
     const supportsByRef = new Map();
