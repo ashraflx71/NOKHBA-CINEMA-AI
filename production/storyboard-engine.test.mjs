@@ -387,3 +387,19 @@ test("copies validated support values by index instead of trusting custom iterat
   assert.match(markdown, /مراجع المطابقة: 0/);
   assert.doesNotMatch(markdown, /Forged claim/);
 });
+
+
+test("withholds export attribution when edited support indexes differ from serialized values", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
+  const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
+  const forgedSupports = ["Forged claim."];
+  forgedSupports.toJSON = () => ["Supported claim."];
+  storyboard.sourceLedger[0].supports = forgedSupports;
+  storyboard.scenes[0].factualClaims = ["Forged claim."];
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
+  assert.ok(markdown.includes("نص الادعاء: Forged claim.\\n    - مراجع المطابقة: غير محدد"));
+});
