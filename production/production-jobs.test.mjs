@@ -60,3 +60,14 @@ test("rejects secret-like top-level fields", () => {
   job.apiKey = "must-not-be-here";
   assert.ok(validateProductionJob(job).some(error => error.includes("Secrets")));
 });
+
+
+test("bounds source support data before accepting a production job", () => {
+  const tooMany = Array.from({ length: 101 }, (_, index) => "Claim " + index);
+  const tooLong = ["x".repeat(501)];
+  const source = { title: "Source", url: "https://example.org/source", publisher: "Publisher", accessedAt: "2026-12-04", supports: tooMany };
+  const job = createProductionJob({ ...base, sourceLedger: [source] });
+  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+  const longJob = createProductionJob({ ...base, sourceLedger: [{ ...source, supports: tooLong }] });
+  assert.ok(validateProductionJob(longJob).some(error => error.includes("sourceLedger entry 0")));
+});
