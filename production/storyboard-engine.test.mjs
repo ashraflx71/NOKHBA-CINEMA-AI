@@ -296,7 +296,8 @@ test("rejects attribution when an edited draft changes the source at a reference
   const storyboard = createStoryboard(job, [makeFactualScene("Supported claim.")]);
   storyboard.sourceLedger.reverse();
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("- مراجع المصادر: تعذر التحقق من سجل المصادر"));
+  assert.ok(markdown.includes("- مراجع المصادر: 0"));
+  assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
   assert.ok(markdown.includes("- مراجع المطابقة: غير محدد"));
 });
 
