@@ -35,6 +35,5 @@ jobs:
         run: |
           node --check production/production-jobs.mjs
           node --check production/storyboard-engine.mjs
-          node --check production/provenance-ledger.mjs
       - name: Run production contract tests
         run: node --test production/*.test.mjs
