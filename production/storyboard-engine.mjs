@@ -47,11 +47,6 @@ export function validateStoryboard(job, scenes) {
   const sourceLedger = Array.isArray(job?.sourceLedger) ? job.sourceLedger : [];
   const assetLedger = Array.isArray(job?.assetLedger) ? job.assetLedger : [];
   const assets = new Set(assetLedger.map(asset => asset?.assetId));
-  sourceLedger.forEach((source, sourceIndex) => {
-    if (!isValidSupportList(source?.supports)) {
-      errors.push("Job sourceLedger entry " + sourceIndex + " exceeds storyboard support limits or contains sparse support data.");
-    }
-  });
   let totalDuration = 0;
 
   for (let index = 0; index < scenes.length; index += 1) {
@@ -83,6 +78,12 @@ export function validateStoryboard(job, scenes) {
     const factualClaims = scene.factualClaims ?? [];
     if (!Array.isArray(sourceRefs) || !isDenseArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
+    } else {
+      for (const ref of sourceRefs) {
+        if (!isValidSupportList(sourceLedger[ref]?.supports)) {
+          errors.push(prefix + "cited source support data exceeds storyboard limits.");
+        }
+      }
     }
     if (!Array.isArray(factualClaims) || !isDenseArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
