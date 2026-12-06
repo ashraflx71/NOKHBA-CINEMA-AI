@@ -401,5 +401,5 @@ test("withholds export attribution when edited support indexes differ from seria
   const markdown = storyboardToMarkdown(storyboard);
   assert.ok(markdown.includes("- مراجع المصادر: 0"));
   assert.ok(markdown.includes("- تنبيه المصادر: تعذر التحقق من المراجع 0"));
-  assert.ok(markdown.includes("نص الادعاء: Forged claim.\\n    - مراجع المطابقة: غير محدد"));
+  assert.ok(markdown.includes("نص الادعاء: Forged claim.\n    - مراجع المطابقة: غير محدد"));
 });
