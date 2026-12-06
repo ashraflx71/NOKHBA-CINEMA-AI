@@ -5,8 +5,10 @@ on:
     branches:
       - "feature/automated-media-production-foundation"
       - "feature/storyboard-production-engine"
+      - "feature/storyboard-studio-ui"
+      - "feature/provenance-ledger-studio"
   pull_request:
-    branches: [main, feature/storyboard-production-engine]
+    branches: [main, feature/storyboard-production-engine, feature/storyboard-studio-ui]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
@@ -33,5 +35,6 @@ jobs:
         run: |
           node --check production/production-jobs.mjs
           node --check production/storyboard-engine.mjs
+          node --check production/provenance-ledger.mjs
       - name: Run production contract tests
         run: node --test production/*.test.mjs
