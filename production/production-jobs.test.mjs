@@ -14,6 +14,14 @@ const base = {
   aspectRatio: "16:9"
 };
 
+const sourceEntry = supports => ({
+  title: "Source",
+  url: "https://example.org/source",
+  publisher: "Publisher",
+  accessedAt: "2026-12-04",
+  supports
+});
+
 test("creates a safe draft with no providers enabled by assumption", () => {
   const job = createProductionJob(base, new Date("2026-12-04T12:00:00.000Z"));
   assert.equal(job.status, "draft");
@@ -66,13 +74,7 @@ test("bounds source support data before accepting a production job", () => {
   const tooMany = Array.from({ length: 101 }, (_, index) => "Claim " + index);
   const tooLong = ["x".repeat(501)];
   const job = createProductionJob(base);
-  job.sourceLedger = [{
-    title: "Source",
-    url: "https://example.org/source",
-    publisher: "Publisher",
-    accessedAt: "2026-12-04",
-    supports: tooMany
-  }];
+  job.sourceLedger = [sourceEntry(tooMany)];
   assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = tooLong;
   assert.deepEqual(validateProductionJob(job), []);
@@ -81,13 +83,7 @@ test("bounds source support data before accepting a production job", () => {
 
 test("rejects sparse source support arrays without imposing storyboard size limits on release validation", () => {
   const job = createProductionJob(base);
-  job.sourceLedger = [{
-    title: "Source",
-    url: "https://example.org/source",
-    publisher: "Publisher",
-    accessedAt: "2026-12-04",
-    supports: ["Supported claim."]
-  }];
+  job.sourceLedger = [sourceEntry(["Supported claim."])];
   assert.deepEqual(validateProductionJob(job), []);
   job.sourceLedger[0].supports = new Array(2);
   job.sourceLedger[0].supports[1] = "Supported claim.";
