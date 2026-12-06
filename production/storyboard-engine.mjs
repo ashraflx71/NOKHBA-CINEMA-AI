@@ -196,8 +196,8 @@ export function storyboardToMarkdown(storyboard) {
               return isValidSupportList(supports) && supports.includes(claim);
             });
             return "  - نص الادعاء: " + escapeMarkdownInline(claim)
-              + "\\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
-          }).join("\\n")
+              + "\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
+          }).join("\n")
         : "لا توجد"),
       "- مراجع المصادر: " + escapeMarkdownInline(sourceRefs.length ? sourceRefs.join(", ") : "لا توجد"),
       "- الأصول المرتبطة: " + escapeMarkdownInline(Array.isArray(scene.assetIds) ? scene.assetIds.join(", ") : "لا توجد"),
