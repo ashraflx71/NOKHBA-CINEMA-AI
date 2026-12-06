@@ -46,6 +46,11 @@ test("requires license name and evidence URL for a verified licensed asset", () 
   assert.ok(validateAssetLedger([invalid]).some(error => error.includes("اسم الترخيص")));
 });
 
+test("rejects whitespace-only optional creator metadata while allowing an empty draft field", () => {
+  assert.deepEqual(validateAssetLedger([{ ...original(), creator: "" }]), []);
+  assert.ok(validateAssetLedger([{ ...original(), creator: "   " }]).some(error => error.includes("المنشئ")));
+});
+
 test("rejects duplicate asset IDs and non-HTTPS evidence links", () => {
   const item = original();
   const invalid = [{ ...item }, { ...item, sourceUrl: "http://unsafe.example" }];
