@@ -364,6 +364,6 @@ test("copies validated support values by index instead of trusting custom iterat
 
   assert.deepEqual(storyboard.sourceLedger[0].supports, ["Supported claim."]);
   const markdown = storyboardToMarkdown(storyboard);
-  assert.ok(markdown.includes("نص الادعاء: Supported claim.\\n    - مراجع المطابقة: 0"));
+  assert.ok(markdown.includes("نص الادعاء: Supported claim.\n    - مراجع المطابقة: 0"));
   assert.doesNotMatch(markdown, /Forged claim/);
 });
