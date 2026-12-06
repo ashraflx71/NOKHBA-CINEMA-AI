@@ -5,6 +5,20 @@ const isText = (value, max) => typeof value === "string" && value.trim().length 
 const MAX_SCENES = 120;
 const MAX_SOURCE_REFS_PER_SCENE = 100;
 const MAX_FACTUAL_CLAIMS_PER_SCENE = 50;
+const MAX_SOURCE_SUPPORTS = 100;
+const MAX_SOURCE_SUPPORT_CHARS = 500;
+
+const isDenseArray = value => {
+  if (!Array.isArray(value)) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, index)) return false;
+  }
+  return true;
+};
+const isValidSupportList = supports => Array.isArray(supports)
+  && supports.length <= MAX_SOURCE_SUPPORTS
+  && isDenseArray(supports)
+  && supports.every(support => isText(support, MAX_SOURCE_SUPPORT_CHARS));
 
 function escapeMarkdownInline(value) {
   return String(value)
@@ -33,6 +47,11 @@ export function validateStoryboard(job, scenes) {
   const sourceLedger = Array.isArray(job?.sourceLedger) ? job.sourceLedger : [];
   const assetLedger = Array.isArray(job?.assetLedger) ? job.assetLedger : [];
   const assets = new Set(assetLedger.map(asset => asset?.assetId));
+  sourceLedger.forEach((source, sourceIndex) => {
+    if (!isValidSupportList(source?.supports)) {
+      errors.push("Job sourceLedger entry " + sourceIndex + " exceeds storyboard support limits or contains sparse support data.");
+    }
+  });
   let totalDuration = 0;
 
   for (let index = 0; index < scenes.length; index += 1) {
@@ -62,10 +81,10 @@ export function validateStoryboard(job, scenes) {
     const sourceRefs = scene.sourceRefs ?? [];
     const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
-    if (!Array.isArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
+    if (!Array.isArray(sourceRefs) || !isDenseArray(sourceRefs) || sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
     }
-    if (!Array.isArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || factualClaims.some(claim => !isText(claim, 500))) {
+    if (!Array.isArray(factualClaims) || !isDenseArray(factualClaims) || factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
@@ -74,7 +93,7 @@ export function validateStoryboard(job, scenes) {
       }
     }
     const assetIds = scene.assetIds ?? [];
-    if (!Array.isArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
+    if (!Array.isArray(assetIds) || !isDenseArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
       errors.push(prefix + "assetIds must reference assets in the job assetLedger.");
     }
   }
@@ -99,6 +118,10 @@ function timecode(seconds) {
 export function createStoryboard(job, scenes, now = new Date()) {
   const errors = validateStoryboard(job, scenes);
   if (errors.length) throw new TypeError(errors.join(" "));
+  const usedSourceRefs = new Set();
+  for (const scene of scenes) {
+    for (const ref of scene.sourceRefs ?? []) usedSourceRefs.add(ref);
+  }
   let cursor = 0;
   const timedScenes = scenes.map(scene => {
     const startSeconds = cursor;
@@ -123,9 +146,9 @@ export function createStoryboard(job, scenes, now = new Date()) {
     targetDurationSeconds: job.targetDurationSeconds,
     aspectRatio: job.aspectRatio,
     locale: job.locale,
-    sourceLedger: (job.sourceLedger ?? []).map(source => ({
+    sourceLedger: (job.sourceLedger ?? []).map((source, index) => ({
       ...source,
-      supports: [...(source.supports ?? [])]
+      supports: usedSourceRefs.has(index) ? [...source.supports] : []
     })),
     scenes: timedScenes,
     reviewRequired: {
@@ -153,10 +176,10 @@ export function storyboardToMarkdown(storyboard) {
   ];
   for (const scene of storyboard.scenes) {
     if (!isRecord(scene)) throw new TypeError("Storyboard scenes must be objects.");
-    if (Array.isArray(scene.sourceRefs) && scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE) throw new TypeError("Scene source references exceed the export limit.");
-    if (Array.isArray(scene.factualClaims) && scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE) throw new TypeError("Scene factual claims exceed the export limit.");
+    if (scene.sourceRefs !== undefined && (!Array.isArray(scene.sourceRefs) || !isDenseArray(scene.sourceRefs) || scene.sourceRefs.length > MAX_SOURCE_REFS_PER_SCENE)) throw new TypeError("Scene source references exceed the export limit.");
+    if (scene.factualClaims !== undefined && (!Array.isArray(scene.factualClaims) || !isDenseArray(scene.factualClaims) || scene.factualClaims.length > MAX_FACTUAL_CLAIMS_PER_SCENE || scene.factualClaims.some(claim => !isText(claim, 500)))) throw new TypeError("Scene factual claims exceed the export limit.");
     const sourceRefs = Array.isArray(scene.sourceRefs) ? [...new Set(scene.sourceRefs.filter(ref => Number.isInteger(ref) && ref >= 0))] : [];
-    const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims.filter(claim => typeof claim === "string") : [];
+    const factualClaims = Array.isArray(scene.factualClaims) ? scene.factualClaims : [];
     lines.push(
       "## " + escapeMarkdownInline(scene.sceneId) + " — " + escapeMarkdownInline(scene.title),
       "",
@@ -170,10 +193,11 @@ export function storyboardToMarkdown(storyboard) {
         ? factualClaims.map(claim => {
             const refs = sourceRefs.filter(ref => {
               const supports = storyboard.sourceLedger?.[ref]?.supports;
-              return Array.isArray(supports) && supports.length <= 100 && supports.every(support => typeof support === "string" && support.length <= 500) && supports.includes(claim);
+              return isValidSupportList(supports) && supports.includes(claim);
             });
-            return escapeMarkdownInline(claim) + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
-          }).join("؛ ")
+            return "  - نص الادعاء: " + escapeMarkdownInline(claim)
+              + "\\n    - مراجع المطابقة: " + (refs.length ? refs.join(", ") : "غير محدد");
+          }).join("\\n")
         : "لا توجد"),
       "- مراجع المصادر: " + escapeMarkdownInline(sourceRefs.length ? sourceRefs.join(", ") : "لا توجد"),
       "- الأصول المرتبطة: " + escapeMarkdownInline(Array.isArray(scene.assetIds) ? scene.assetIds.join(", ") : "لا توجد"),
