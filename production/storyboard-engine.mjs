@@ -212,7 +212,7 @@ export function storyboardToMarkdown(storyboard) {
     if (hasSourceSnapshot) {
       for (const ref of sourceRefs) {
         const supports = storyboard.sourceLedger[ref]?.supports;
-        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(supports));
+        if (isValidSupportList(supports)) supportsByRef.set(ref, new Set(copySupportValuesByIndex(supports)));
       }
     }
     lines.push(
