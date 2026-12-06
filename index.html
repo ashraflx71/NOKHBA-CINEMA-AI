@@ -17,6 +17,38 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نخبة سينما">
+
+<style>
+/* Integrated AI video workspace — homepage-first layout */
+.ai-workspace{width:min(1040px,92%);margin:44px auto 72px;scroll-margin-top:24px}
+.ai-workspace-head{text-align:center;margin:0 auto 24px;max-width:760px}
+.ai-workspace-head h2{font-size:clamp(26px,4vw,39px);color:#ead7b2;margin:10px 0}
+.ai-workspace-head p{color:#bdb2a5;line-height:2;font-size:13px}
+.ai-workspace-panel{background:linear-gradient(145deg,#1b1013,#100b0c 70%);border:1px solid #c9a66b65;border-radius:16px;padding:clamp(16px,3vw,30px);box-shadow:0 18px 50px #0006}
+.ai-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ai-field{min-width:0;margin-bottom:15px}
+.ai-field.full{grid-column:1/-1}
+.ai-field label{display:block;color:#ead7b2;font-weight:700;font-size:13px;margin:0 0 7px}
+.ai-field input,.ai-field textarea,.ai-field select{width:100%;min-height:46px;box-sizing:border-box;background:#090707;color:#f3eee7;border:1px solid #665137;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px}
+.ai-field textarea{min-height:115px;resize:vertical;line-height:1.9}
+.ai-field input:focus,.ai-field textarea:focus,.ai-field select:focus{outline:2px solid #c9a66b;outline-offset:1px}
+.ai-toggles{display:flex;gap:20px;flex-wrap:wrap;margin:3px 0 18px;color:#e4d4bb;font-size:13px}
+.ai-toggles label{display:flex;align-items:center;gap:8px}
+.ai-toggles input{accent-color:#c9a66b;width:18px;height:18px}
+.ai-notice{background:#211a12;border-right:3px solid #b58a49;border-radius:8px;padding:13px;color:#e4d4bb;font-size:12px;line-height:1.9;margin:14px 0}
+.ai-submit{width:100%;border:1px solid #b58a49;border-radius:9px;background:linear-gradient(110deg,#c9a66b,#a77c43);color:#130e0b;padding:14px;font:inherit;font-weight:800;cursor:pointer}
+.ai-submit:disabled{opacity:.55;cursor:wait}
+.ai-result{display:none;margin-top:20px;padding:17px;border:1px solid #665137;border-radius:10px;background:#090707}
+.ai-result.visible{display:block}
+.ai-result h3{color:#ead7b2;margin:0 0 10px}
+.ai-result pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#eee2d1;line-height:1.9;font:inherit;font-size:13px}
+.ai-status{color:#c9bda9;line-height:1.9;font-size:12px;margin:13px 0 0}
+.ai-stage-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.ai-stage{border:1px solid #57432b;border-radius:9px;padding:12px;text-align:center;background:#100b0c}
+.ai-stage b{display:block;color:#c9a66b;font:18px Georgia,serif}
+.ai-stage span{color:#bdb2a5;font-size:11px}
+@media(max-width:620px){.ai-workspace{width:94%;margin:28px auto 48px}.ai-workspace-grid{grid-template-columns:1fr;gap:0}.ai-field.full{grid-column:auto}.ai-stage-list{grid-template-columns:1fr}.ai-workspace-head p{font-size:12px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -43,11 +75,70 @@
       <h1 id="hero-title">عالم السينما<br><em>بين يديك</em></h1>
       <p class="nokhba-hero-description">اكتشف روائع الشاشة، وتأمل وجوه النجوم، وانطلق إلى عوالم الفيديو والخيال العلمي وجمال الطبيعة. أهلاً بك في تجربة نخبة سينما.</p>
       <div class="nokhba-hero-actions">
-        <a class="nokhba-button nokhba-button-gold" href="movies.html">اكتشف عالم الأفلام <span aria-hidden="true">←</span></a>
+        <a class="nokhba-button nokhba-button-gold" href="#ai-video-studio">ابدأ صناعة فيديوك <span aria-hidden="true">↓</span></a>
         <a class="nokhba-button nokhba-button-outline" href="gallery.html">تصفّح معرض النجوم</a>
       </div>
     </div>
     <div class="nokhba-hero-foot"><span>THE ART OF CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span></div>
+  </section>
+
+  <section class="ai-workspace" id="ai-video-studio" aria-labelledby="ai-studio-title">
+    <div class="ai-workspace-head">
+      <span class="nokhba-section-label">NOKHBA AI VIDEO STUDIO</span>
+      <h2 id="ai-studio-title">اصنع فيلمك من <em>مكان واحد</em></h2>
+      <p>اكتب الفكرة، وحدد نوع الفيلم ومدته وأبعاده ولغته. هنا تبدأ رحلة إعداد السيناريو وتقسيم المشاهد دون التنقل بين صفحات متعددة أو رفع صور.</p>
+    </div>
+    <div class="ai-workspace-panel">
+      <div class="ai-workspace-grid">
+        <div class="ai-field">
+          <label for="filmTitle">عنوان الفيلم</label>
+          <input id="filmTitle" maxlength="100" placeholder="مثال: أسرار مدينة الإسكندرية القديمة" required>
+        </div>
+        <div class="ai-field">
+          <label for="filmType">نوع العمل</label>
+          <select id="filmType">
+            <option value="documentary">فيلم وثائقي</option>
+            <option value="cinematic">فيلم سينمائي قصصي</option>
+            <option value="educational">فيلم تعليمي</option>
+            <option value="islamic">فيلم إسلامي / تاريخي</option>
+            <option value="animation">رسوم متحركة</option>
+            <option value="advert">إعلان احترافي</option>
+          </select>
+        </div>
+        <div class="ai-field full">
+          <label for="filmIdea">فكرة الفيلم أو وصفه</label>
+          <textarea id="filmIdea" maxlength="5000" placeholder="اكتب الفكرة التي تريد تحويلها إلى فيلم، بالتفاصيل التي تراها مهمة..." required></textarea>
+        </div>
+        <div class="ai-field">
+          <label for="filmDuration">المدة المستهدفة</label>
+          <select id="filmDuration"><option value="30">30 ثانية</option><option value="60" selected>دقيقة واحدة</option></select>
+        </div>
+        <div class="ai-field">
+          <label for="filmRatio">أبعاد الفيديو</label>
+          <select id="filmRatio"><option value="16:9">أفقي 16:9 — يوتيوب</option><option value="9:16">رأسي 9:16 — Shorts وReels</option><option value="1:1">مربع 1:1</option></select>
+        </div>
+        <div class="ai-field">
+          <label for="filmLanguage">لغة الفيلم</label>
+          <select id="filmLanguage"><option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="ar-en">العربية والإنجليزية</option></select>
+        </div>
+      </div>
+      <div class="ai-toggles">
+        <label><input id="filmNarration" type="checkbox" checked> تعليق صوتي</label>
+        <label><input id="filmCaptions" type="checkbox" checked> ترجمة مكتوبة</label>
+      </div>
+      <div class="ai-notice" role="note"><strong>شفافية حالة المحرك:</strong> الواجهة موحّدة هنا في الصفحة الرئيسية. المسار البرمجي الحالي يجهّز السيناريو ويقسّم المشاهد فقط؛ توليد اللقطات فعلياً وتجميع الفيديو والصوت والترجمة لم تكتمل بعد، كما أن ربط Worker والاتصال الآمن يحتاجان إلى تهيئة منفصلة. لن نعرض مسودة على أنها فيديو مكتمل، ولن نستهلك خدمة مدفوعة دون موافقة.</div>
+      <button class="ai-submit" id="prepareBtn" type="button">إعداد السيناريو وتقسيم المشاهد</button>
+      <p class="ai-status" id="status" aria-live="polite">ابدأ بكتابة عنوان الفيلم وفكرته. ستظهر نتيجة إعداد السيناريو هنا بعد تفعيل خدمة المحرك.</p>
+      <div class="ai-result" id="output" aria-live="polite">
+        <h3>مسودة السيناريو والمشاهد</h3>
+        <pre id="scriptText"></pre>
+      </div>
+      <div class="ai-stage-list" aria-label="مراحل إنتاج الفيديو">
+        <div class="ai-stage"><b>01</b><span>الفكرة والسيناريو</span></div>
+        <div class="ai-stage"><b>02</b><span>توليد اللقطات والصوت</span></div>
+        <div class="ai-stage"><b>03</b><span>التجميع والمراجعة والتصدير</span></div>
+      </div>
+    </div>
   </section>
   <section class="nokhba-intro" aria-label="مقدمة">
     <span class="nokhba-section-label">A WORLD OF STORIES</span>
@@ -63,7 +154,7 @@
       <a class="nokhba-card nokhba-card-movies" href="movies.html"><img src="nokhba-cinema-hero.jpg" alt="" loading="lazy"><span class="nokhba-card-index">01 / CINEMA</span><div><h3>عالم الأفلام</h3><p>حكايات ومغامرات على الشاشة</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
       <a class="nokhba-card" href="gallery.html"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/AudreyKHepburn.jpg" alt="" loading="lazy"><span class="nokhba-card-index">02 / STARS</span><div><h3>معرض النجوم</h3><p>وجوه صنعت ذاكرة السينما</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
       <a class="nokhba-card" href="videos.html"><img src="https://images.pexels.com/photos/36136492/pexels-photo-36136492.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" loading="lazy"><span class="nokhba-card-index">03 / VIDEOS</span><div><h3>عالم الفيديو</h3><p>شاهد واستمتع بالمحتوى المرئي</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="ai-studio.html"><img src="https://images.pexels.com/photos/7991579/pexels-photo-7991579.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" loading="lazy"><span class="nokhba-card-index">04 / AI FILM STUDIO</span><div><h3>استوديو الإنتاج الذكي</h3><p>اكتب الفكرة ودعنا نجهز سيناريو الفيلم</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
+      
       <a class="nokhba-card" href="science-fiction.html"><img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=85" alt="" loading="lazy"><span class="nokhba-card-index">05 / BEYOND</span><div><h3>الخيال العلمي</h3><p>رحلات إلى المستقبل وما وراءه</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
       <a class="nokhba-card" href="nature.html"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85" alt="" loading="lazy"><span class="nokhba-card-index">06 / NATURE</span><div><h3>عالم الطبيعة</h3><p>تأمل جمال الأرض وروائع الخلق</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
       <a class="nokhba-card" href="islamic-heritage.html"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grande_mosqu%C3%A9e_de_Kairouan.jpg?width=900" alt="" loading="lazy" decoding="async"><span class="nokhba-card-index">07 / HERITAGE</span><div><h3>التراث الإسلامي</h3><p>العمارة والفنون وشواهد الحضارة</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
@@ -72,6 +163,71 @@
   <section class="nokhba-signoff"><span class="nokhba-section-label">NOKHBA CINEMA</span><h2>الصورة فن… <em>والحكاية لا تنتهي</em></h2><a href="about.html">تعرّف على رؤيتنا وقيمنا <span aria-hidden="true">←</span></a></section>
 </main>
 <footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">مصادر الصور وتراخيصها</a></footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const button = $("prepareBtn");
+  if (!button) return;
+  const status = $("status");
+  const output = $("output");
+  const scriptText = $("scriptText");
+  button.addEventListener("click", async () => {
+    const title = $("filmTitle").value.trim();
+    const idea = $("filmIdea").value.trim();
+    if (!title || !idea) {
+      status.textContent = "من فضلك اكتب عنوان الفيلم والفكرة أولاً.";
+      (!title ? $("filmTitle") : $("filmIdea")).focus();
+      return;
+    }
+    const payload = {
+      title, idea,
+      type: $("filmType").value,
+      language: $("filmLanguage").value,
+      target_seconds: Number($("filmDuration").value),
+      aspect_ratio: $("filmRatio").value,
+      narration: $("filmNarration").checked,
+      captions: $("filmCaptions").checked
+    };
+    button.disabled = true;
+    status.textContent = "جارٍ الاتصال بمحرك إعداد السيناريو…";
+    output.classList.remove("visible");
+    try {
+      const response = await fetch("./api/video/script", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        status.textContent = response.status === 404
+          ? "مسار محرك الفيديو غير متاح على هذه المعاينة حالياً. لم يبدأ أي إنتاج."
+          : response.status === 503
+            ? "خدمة الذكاء الاصطناعي غير مهيأة حالياً. لم يبدأ أي إنتاج."
+            : (data.error || "تعذر إعداد السيناريو. حاول لاحقاً.");
+        return;
+      }
+      if (typeof data.script !== "string" || !Array.isArray(data.scenes)) {
+        status.textContent = "وصل رد غير مكتمل؛ لم نعرضه كمسودة جاهزة.";
+        return;
+      }
+      scriptText.textContent = data.script + "\n\n" + data.scenes.map(scene =>
+        "المشهد " + scene.scene + " — " + scene.duration_seconds + " ثوانٍ\n" +
+        "التعليق: " + (scene.narration || "—") + "\n" +
+        "وصف الصورة: " + (scene.visual_prompt || "—")
+      ).join("\n\n");
+      output.classList.add("visible");
+      status.textContent = "تم إعداد مسودة السيناريو وتقسيم المشاهد. راجعها؛ لم يتم إنشاء ملف فيديو بعد.";
+      output.scrollIntoView({behavior:"smooth",block:"nearest"});
+    } catch {
+      status.textContent = "تعذر الاتصال بالخادم. تأكد من اتصال الإنترنت وحاول لاحقاً.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
 <script src="i18n.js?v=20261128-heritage"></script>
 <script src="./pwa.js?v=1.0.0" defer></script>
 </body>
