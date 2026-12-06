@@ -370,3 +370,20 @@ test("copies only the allowed metadata for cited source snapshots", () => {
   assert.equal(storyboard.sourceLedger[0].privateNote, undefined);
   assert.equal(storyboard.sourceLedgerSnapshot.length, 1);
 });
+
+
+test("copies validated support values by index instead of trusting custom iterators", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  const supportText = "Supported claim.";
+  const customIteratorSupports = [supportText];
+  customIteratorSupports[Symbol.iterator] = function* () {
+    yield "Forged claim.";
+  };
+  job.sourceLedger = [sourceEntry(customIteratorSupports)];
+  const storyboard = createStoryboard(job, [makeFactualScene(supportText)]);
+  assert.deepEqual(storyboard.sourceLedger[0].supports, [supportText]);
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /مراجع المطابقة: 0/);
+  assert.doesNotMatch(markdown, /Forged claim/);
+});
