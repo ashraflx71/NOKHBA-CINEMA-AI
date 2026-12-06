@@ -52,6 +52,11 @@ test("rejects whitespace-only optional creator metadata while allowing an empty 
   assert.ok(validateAssetLedger([{ ...pending, creator: "   " }]).some(error => error.includes("المنشئ")));
 });
 
+test("accepts empty optional source and evidence URLs like the runtime validator", () => {
+  const pending = { assetId: "asset-empty-urls", kind: "image", origin: "original", rightsStatus: "pending", sourceUrl: "", evidenceUrl: "" };
+  assert.deepEqual(validateAssetLedger([pending]), []);
+});
+
 test("rejects duplicate asset IDs and non-HTTPS evidence links", () => {
   const item = original();
   const invalid = [{ ...item }, { ...item, sourceUrl: "http://unsafe.example" }];
@@ -93,8 +98,10 @@ test("JSON schema restricts provenance source and asset evidence URLs to HTTPS l
   const schema = JSON.parse(readFileSync(new URL("./production-job.schema.json", import.meta.url), "utf8"));
   assert.equal(schema.properties.sourceLedger.items.properties.url.pattern, "^https://\\S+$");
   const assetProperties = schema.properties.assetLedger.items.properties;
-  assert.equal(assetProperties.sourceUrl.pattern, "^https://\\S+$");
-  assert.equal(assetProperties.evidenceUrl.pattern, "^https://\\S+$");
+  assert.deepEqual(assetProperties.sourceUrl.anyOf[0], { const: "" });
+  assert.equal(assetProperties.sourceUrl.anyOf[1].pattern, "^https://\\S+$");
+  assert.deepEqual(assetProperties.evidenceUrl.anyOf[0], { const: "" });
+  assert.equal(assetProperties.evidenceUrl.anyOf[1].pattern, "^https://\\S+$");
   assert.equal(assetProperties.assetId.pattern, "\\S");
   for (const key of ["license", "creator", "evidenceNote", "attribution"]) {
     assert.equal(assetProperties[key].pattern, "^$|\\S");
