@@ -29,7 +29,7 @@ export function validateStoryboard(job, scenes) {
     const prefix = "Scene " + (index + 1) + ": ";
     if (!isRecord(scene)) {
       errors.push(prefix + "must be an object.");
-      return;
+      continue;
     }
     if (!isText(scene.sceneId, 80) || seen.has(scene.sceneId)) errors.push(prefix + "sceneId must be unique and non-empty.");
     else seen.add(scene.sceneId);
