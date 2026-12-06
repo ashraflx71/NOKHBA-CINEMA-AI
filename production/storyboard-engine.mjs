@@ -4,6 +4,15 @@ const isRecord = value => value !== null && typeof value === "object" && !Array.
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const MAX_SCENES = 120;
 
+function escapeMarkdownInline(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/[\\`*_{}\[\]()#+\-.!|]/g, "\\const MAX_SCENES = 120;")
+    .replace(/[\r\n]+/g, " ");
+}
+
 /**
  * Validate a time-coded storyboard against its production job.
  * Factual claims must exactly match a support statement in a cited source.
@@ -157,7 +166,7 @@ export function storyboardToMarkdown(storyboard) {
               const supports = storyboard.sourceLedger?.[ref]?.supports;
               return Array.isArray(supports) && supports.includes(claim);
             });
-            return claim + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
+            return escapeMarkdownInline(claim) + " (المصادر: " + (refs.length ? refs.join(", ") : "غير محدد") + ")";
           }).join("؛ ")
         : "لا توجد"),
       "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
