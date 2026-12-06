@@ -239,7 +239,7 @@ test("snapshots support statements only for sources cited by storyboard scenes",
   const job = baseJob();
   job.sourceLedger = [
     { title: "Used", url: "https://example.org/used", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Used claim."] },
-    { title: "Unused", url: "https://example.org/unused", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Unused claim."] }
+    { title: "Unused", url: "https://example.org/unused", publisher: "Publisher", accessedAt: "2026-12-04", supports: Array.from({ length: 101 }, (_, index) => "Unused claim " + index) }
   ];
   const scene = { ...scenes[0], sourceRefs: [0] };
   const storyboard = createStoryboard(job, [scene, scenes[1]]);
