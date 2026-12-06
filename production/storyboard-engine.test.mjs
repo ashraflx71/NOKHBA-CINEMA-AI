@@ -131,7 +131,7 @@ test("does not attribute factual claims to malformed or partial source support t
   const storyboard = createStoryboard(job, [factualScene]);
   storyboard.sourceLedger[0].supports = "The site opened in 1900. Another unsupported claim.";
   const markdown = storyboardToMarkdown(storyboard);
-  assert.match(markdown, /الادعاءات الواقعية ومراجعها: The site opened in 1900\. \(المصادر: غير محدد\)/);
+  assert.match(markdown, /نص الادعاء: The site opened in 1900\.\n    - مراجع المطابقة: غير محدد/);
 });
 
 
@@ -325,4 +325,20 @@ test("snapshots support statements only for sources cited by storyboard scenes",
   const storyboard = createStoryboard(job, [scene, scenes[1]]);
   assert.deepEqual(storyboard.sourceLedger[0].supports, ["Used claim."]);
   assert.deepEqual(storyboard.sourceLedger[1].supports, []);
+});
+
+
+test("enforces source support count and text limits when creating storyboards", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: Array.from({ length: 101 }, (_, index) => "Claim " + index)
+  }];
+  const scene = { ...scenes[0], sourceRefs: [0] };
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("support limits")));
+  job.sourceLedger[0].supports = ["x".repeat(501)];
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("support limits")));
 });
