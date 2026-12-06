@@ -187,7 +187,7 @@
             ],
             "anyOf": [
               { "const": "" },
-              { "type": "string", "format": "uri", "pattern": "^https://\\\\S+$" }
+              { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
             ]
           },
           "rightsBasis": {
@@ -213,7 +213,7 @@
             ],
             "anyOf": [
               { "const": "" },
-              { "type": "string", "format": "uri", "pattern": "^https://\\\\S+$" }
+              { "type": "string", "format": "uri", "pattern": "^https://\\S+$" }
             ]
           },
           "evidenceNote": {
