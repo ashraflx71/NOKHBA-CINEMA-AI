@@ -178,16 +178,17 @@ function snapshotSourceLedger(sourceLedger, scenes) {
     }
   }
 
-  const snapshot = [];
+  const snapshot = new Array(ledgerLength);
   for (let index = 0; index < ledgerLength; index += 1) {
+    if (!Object.prototype.hasOwnProperty.call(sourceLedger, index)) continue;
     const source = sourceLedger[index];
     if (!isRecord(source)) {
-      snapshot.push(source);
+      snapshot[index] = source;
       continue;
     }
     const isCited = citedSourceIndexes.has(index);
     const supports = isCited ? source.supports : undefined;
-    snapshot.push({
+    snapshot[index] = {
       title: source.title,
       url: source.url,
       publisher: source.publisher,
@@ -198,7 +199,7 @@ function snapshotSourceLedger(sourceLedger, scenes) {
         && isDenseArray(supports)
         ? copySupportValuesByIndex(supports)
         : isCited ? supports : undefined
-    });
+    };
   }
   return snapshot;
 }
@@ -206,7 +207,18 @@ function snapshotSourceLedger(sourceLedger, scenes) {
 export function createStoryboard(job, scenes, now = new Date()) {
   const stableScenes = snapshotScenes(scenes);
   const sourceLedgerSnapshot = isRecord(job) ? snapshotSourceLedger(job.sourceLedger, stableScenes) : undefined;
-  const stableJob = isRecord(job) ? { ...job, sourceLedger: sourceLedgerSnapshot } : job;
+  let stableJob = job;
+  if (isRecord(job)) {
+    const descriptors = Object.getOwnPropertyDescriptors(job);
+    descriptors.sourceLedger = {
+      value: sourceLedgerSnapshot,
+      enumerable: true,
+      writable: true,
+      configurable: true
+    };
+    stableJob = Object.create(Object.getPrototypeOf(job));
+    Object.defineProperties(stableJob, descriptors);
+  }
   const errors = validateStoryboard(stableJob, stableScenes);
   if (errors.length) throw new TypeError(errors.join(" "));
   const usedSourceRefs = new Set();
