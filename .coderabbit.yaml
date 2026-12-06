@@ -1,0 +1,15 @@
+# CodeRabbit review policy for NOKHBA CINEMA AI
+language: ar
+tone_instructions: "Prioritize correctness, security, source attribution, copyright compliance, and regression risks. Report actionable findings only. Do not modify files or approve/merge pull requests."
+reviews:
+  profile: chill
+  high_level_summary: true
+  review_status: true
+  commit_status: true
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 0
+    drafts: true
+    base_branches:
+      - ".*"
