@@ -226,7 +226,14 @@
               "required": [
                 "rightsBasis",
                 "evidenceNote"
-              ]
+              ],
+              "properties": {
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
             }
           },
           {
@@ -246,17 +253,28 @@
             "then": {
               "required": [
                 "evidenceNote"
-              ]
+              ],
+              "properties": {
+                "evidenceNote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                }
+              }
             }
           },
           {
             "if": {
               "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
                 "rightsBasis": {
                   "const": "original-created"
                 }
               },
               "required": [
+                "rightsStatus",
                 "rightsBasis"
               ]
             },
@@ -264,6 +282,11 @@
               "properties": {
                 "origin": {
                   "const": "original"
+                },
+                "creator": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
                 }
               },
               "required": [
@@ -274,11 +297,15 @@
           {
             "if": {
               "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
                 "rightsBasis": {
                   "const": "public-domain-evidence"
                 }
               },
               "required": [
+                "rightsStatus",
                 "rightsBasis"
               ]
             },
@@ -293,11 +320,15 @@
           {
             "if": {
               "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
                 "rightsBasis": {
                   "const": "license-grant"
                 }
               },
               "required": [
+                "rightsStatus",
                 "rightsBasis"
               ]
             },
@@ -308,7 +339,8 @@
                 },
                 "license": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "maxLength": 300
                 }
               },
               "required": [
@@ -318,12 +350,26 @@
                 {
                   "required": [
                     "sourceUrl"
-                  ]
+                  ],
+                  "properties": {
+                    "sourceUrl": {
+                      "type": "string",
+                      "minLength": 1,
+                      "format": "uri"
+                    }
+                  }
                 },
                 {
                   "required": [
                     "evidenceUrl"
-                  ]
+                  ],
+                  "properties": {
+                    "evidenceUrl": {
+                      "type": "string",
+                      "minLength": 1,
+                      "format": "uri"
+                    }
+                  }
                 }
               ]
             }
@@ -331,11 +377,15 @@
           {
             "if": {
               "properties": {
+                "rightsStatus": {
+                  "const": "verified"
+                },
                 "rightsBasis": {
                   "const": "user-ownership"
                 }
               },
               "required": [
+                "rightsStatus",
                 "rightsBasis"
               ]
             },
