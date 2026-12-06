@@ -5,7 +5,7 @@ on:
     branches:
       - "feature/automated-media-production-foundation"
       - "feature/storyboard-production-engine"
-      - "fix/**"
+      - "fix/storyboard-support-index-copy"
   pull_request:
     branches: [main, feature/storyboard-production-engine, fix/storyboard-review-export-validation-v2]
     paths:
