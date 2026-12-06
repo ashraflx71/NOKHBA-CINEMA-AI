@@ -33,6 +33,12 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.match(page, /لا يصدر شهادة قانونية/);
   assert.match(page, /function invalidateExport/);
   assert.match(page, /function resetAssetEditor/);
+  assert.match(page, /function resetSourceEditor/);
+  assert.match(page, /editingSourceIndex/);
+  assert.match(page, /تصحيح المصدر/);
+  assert.match(page, /لا يمكن إنشاء المخطط أثناء تعديل سجل الحقوق أو المصادر/);
+  assert.match(page, /تاريخ الاطلاع: \"\+source\.accessedAt/);
+  assert.match(page, /أساس الحقوق: \"\+\(asset\.rightsBasis/);
   assert.match(page, /editingAssetIndex/);
   assert.match(page, /يجري تعديل سجل الحقوق\. أعد إنشاء المخطط بعد حفظ التعديل/);
   assert.match(page, /else if\(editingAssetIndex>index\)editingAssetIndex--/);
@@ -41,6 +47,7 @@ test("storyboard editor does not add provider calls or secret fields", () => {
   assert.ok(page.includes("split(/\\r?\\n/)"));
   assert.match(page, /lastTitle=title/);
   assert.match(page, /sourceLedger.length=0;assetLedger.length=0/);
+  assert.match(page, /typeof item\.title===\"string\"&&item\.title\.trim\(\)\?item\.title\.trim\(\):\"مسودة بلا عنوان\"/);
   assert.match(page, /الإسناد:/);
   assert.match(page, /ملاحظات الإثبات:/);
 });
