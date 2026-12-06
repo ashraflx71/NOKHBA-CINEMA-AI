@@ -47,8 +47,9 @@ test("requires license name and evidence URL for a verified licensed asset", () 
 });
 
 test("rejects whitespace-only optional creator metadata while allowing an empty draft field", () => {
-  assert.deepEqual(validateAssetLedger([{ ...original(), creator: "" }]), []);
-  assert.ok(validateAssetLedger([{ ...original(), creator: "   " }]).some(error => error.includes("المنشئ")));
+  const pending = { assetId: "asset-pending", kind: "image", origin: "original", rightsStatus: "pending" };
+  assert.deepEqual(validateAssetLedger([{ ...pending, creator: "" }]), []);
+  assert.ok(validateAssetLedger([{ ...pending, creator: "   " }]).some(error => error.includes("المنشئ")));
 });
 
 test("rejects duplicate asset IDs and non-HTTPS evidence links", () => {
