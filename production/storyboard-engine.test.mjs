@@ -245,7 +245,7 @@ test("snapshots support statements only for sources cited by storyboard scenes",
   const scene = { ...scenes[0], sourceRefs: [0] };
   const storyboard = createStoryboard(job, [scene, scenes[1]]);
   assert.deepEqual(storyboard.sourceLedger[0].supports, ["Used claim."]);
-  assert.deepEqual(storyboard.sourceLedger[1].supports, []);
+  assert.equal(storyboard.sourceLedger[1], null);
 });
 
 
