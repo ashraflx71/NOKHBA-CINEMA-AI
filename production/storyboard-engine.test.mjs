@@ -159,3 +159,80 @@ test("renders factual claims as literal single-line Markdown text", () => {
   assert.doesNotMatch(markdown, /\n## forged heading/);
   assert.doesNotMatch(markdown, /\*\*bold\*\*/);
 });
+
+
+test("bounds per-scene source references and factual claims", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = Array.from({ length: 101 }, (_, index) => ({
+    title: "Reference " + index,
+    url: "https://example.org/" + index,
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["Claim"]
+  }));
+  const tooManyRefs = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: Array.from({ length: 101 }, (_, index) => index)
+  };
+  assert.ok(validateStoryboard(job, [tooManyRefs]).some(error => error.includes("sourceRefs")));
+  job.sourceLedger = [job.sourceLedger[0]];
+  const tooManyClaims = {
+    ...tooManyRefs,
+    sourceRefs: [0],
+    factualClaims: Array.from({ length: 51 }, () => "Claim")
+  };
+  assert.ok(validateStoryboard(job, [tooManyClaims]).some(error => error.includes("factualClaims")));
+});
+
+test("escapes every editable scene field in Markdown export", () => {
+  const scene = {
+    ...scenes[0],
+    title: "Title
+## forged heading **bold**",
+    visualDescription: "Visual <script>alert(1)</script>",
+    narration: "Narration
+- forged list item",
+    dialogue: "**forged bold**",
+    onScreenText: "[forged](https://example.org)"
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(baseJob(), [
+    scene,
+    scenes[1]
+  ]));
+  assert.ok(markdown.includes("Title ## forged heading \\*\\*bold\\*\\*"));
+  assert.ok(markdown.includes("Visual &lt;script&gt;alert\\(1\\)&lt;/script&gt;"));
+  assert.ok(markdown.includes("Narration - forged list item"));
+  assert.ok(markdown.includes("\\*\\*forged bold\\*\\*"));
+  assert.ok(markdown.includes("\\[forged\\]\\(https://example.org\\)"));
+  assert.doesNotMatch(markdown, /\n## forged heading/);
+  assert.doesNotMatch(markdown, /\n- forged list item/);
+});
+
+test("deduplicates source references in exported claim attribution", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const storyboard = createStoryboard(job, [factualScene]);
+  storyboard.scenes[0].sourceRefs = [0, 0, 0];
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /The site opened in 1900\\. \\(المصادر: 0\\)/);
+  assert.doesNotMatch(markdown, /المصادر: 0, 0/);
+});
