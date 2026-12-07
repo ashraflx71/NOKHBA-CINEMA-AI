@@ -35,6 +35,15 @@ function normalize(text) {
     .trim();
 }
 
+function matchesKeyword(normalizedIdea, normalizedKeyword) {
+  // English terms must match whole words; Arabic terms allow inflectional
+  // variants because a lightweight stemmer is intentionally not bundled.
+  if (/[a-z]/i.test(normalizedKeyword)) {
+    return (" " + normalizedIdea + " ").includes(" " + normalizedKeyword + " ");
+  }
+  return normalizedIdea.includes(normalizedKeyword);
+}
+
 /**
  * Lightweight, deterministic first-pass classifier. It does not call an AI
  * provider and deliberately asks for clarification when evidence is weak.
@@ -49,7 +58,7 @@ export function classifyProductionIdea(idea) {
     let score = 0;
     for (const keyword of route.keywords) {
       const term = normalize(keyword);
-      if (term && normalized.includes(term)) score += term.includes(" ") ? 3 : 2;
+      if (term && matchesKeyword(normalized, term)) score += term.includes(" ") ? 3 : 2;
     }
     return { contentType: route.contentType, score };
   }).sort((a, b) => b.score - a.score);
