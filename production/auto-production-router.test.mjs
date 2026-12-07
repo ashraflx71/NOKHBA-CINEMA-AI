@@ -26,7 +26,7 @@ test("routes Islamic educational ideas automatically", () => {
 });
 
 test("does not guess when the idea is ambiguous", () => {
-  const result = classifyProductionIdea("قصة جميلة عن رحلة في مدينة قديمة");
+  const result = classifyProductionIdea("مشهد هادئ في مكان بعيد");
   assert.equal(result.contentType, null);
   assert.equal(result.requiresClarification, true);
 });
