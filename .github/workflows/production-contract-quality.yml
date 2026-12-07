@@ -6,7 +6,7 @@ on:
       - "feature/automated-media-production-foundation"
       - "feature/auto-production-router"
   pull_request:
-    branches: [main]
+    branches: [main, "feature/automated-media-production-foundation"]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
