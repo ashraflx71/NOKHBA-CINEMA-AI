@@ -42,3 +42,9 @@ test("rejects empty and oversized ideas", () => {
   assert.throws(() => classifyProductionIdea("  "), TypeError);
   assert.throws(() => classifyProductionIdea("x".repeat(6001)), TypeError);
 });
+
+test("does not mistake an English substring for a standalone ad keyword", () => {
+  const result = classifyProductionIdea("A wholesale market opens at dawn");
+  assert.equal(result.contentType, null);
+  assert.equal(result.requiresClarification, true);
+});
