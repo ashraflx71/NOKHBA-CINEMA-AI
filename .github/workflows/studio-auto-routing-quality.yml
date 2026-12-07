@@ -1,0 +1,35 @@
+name: Studio Automatic Routing Quality
+
+on:
+  push:
+    branches:
+      - "feature/studio-auto-production-routing"
+  pull_request:
+    branches:
+      - main
+      - "feature/ai-video-studio-hardening"
+    paths:
+      - "production/**"
+      - "index.html"
+      - ".github/workflows/studio-auto-routing-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-auto-routing-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check router syntax
+        run: node --check production/auto-production-router.mjs
+      - name: Run routing tests
+        run: node --test production/auto-production-router.test.mjs
