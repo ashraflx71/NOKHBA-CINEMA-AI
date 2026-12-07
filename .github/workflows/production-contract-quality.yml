@@ -4,8 +4,9 @@ on:
   push:
     branches:
       - "feature/automated-media-production-foundation"
+      - "feature/auto-production-router"
   pull_request:
-    branches: [main]
+    branches: [main, "feature/automated-media-production-foundation"]
     paths:
       - "production/**"
       - ".github/workflows/production-contract-quality.yml"
@@ -28,7 +29,9 @@ jobs:
           node-version: "22"
       - name: Validate schema JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('production/production-job.schema.json', 'utf8'))"
-      - name: Check module syntax
-        run: node --check production/production-jobs.mjs
-      - name: Run production contract tests
-        run: node --test production/production-jobs.test.mjs
+      - name: Check production module syntax
+        run: |
+          node --check production/production-jobs.mjs
+          node --check production/auto-production-router.mjs
+      - name: Run production tests
+        run: node --test production/*.test.mjs

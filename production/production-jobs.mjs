@@ -1,5 +1,5 @@
 const APP_IDS = new Set(["nokhba-cinema-ai", "islamiyat"]);
-const CONTENT_TYPES = new Set(["cartoon", "animation", "islamic-education", "documentary", "short-film", "feature-film"]);
+const CONTENT_TYPES = new Set(["advertisement", "cartoon", "animation", "islamic-education", "documentary", "short-film", "feature-film"]);
 const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
 const STATUSES = new Set(["draft", "researching", "scripting", "storyboard", "generating", "assembling", "reviewing", "ready", "blocked", "failed"]);
 const CAPABILITIES = new Set(["text", "image", "video", "speech", "music", "assembly", "subtitles"]);
