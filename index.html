@@ -107,6 +107,7 @@
         <div class="ai-field">
           <label for="filmType">نوع المحتوى</label>
           <select id="filmType">
+            <option value="auto" selected>تحديد تلقائي حسب الفكرة</option>
             <option value="documentary">وثائقي</option>
             <option value="cinematic">قصة سينمائية</option>
             <option value="educational">تعليمي</option>
@@ -188,7 +189,9 @@
 </main>
 <footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">مصادر الصور وتراخيصها</a></footer>
 
-<script>
+<script type="module">
+import { classifyProductionIdea } from "./production/auto-production-router.mjs";
+
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -206,16 +209,41 @@
   });
 
   button.addEventListener("click", async () => {
-    const title = $("filmTitle").value.trim();
+    const enteredTitle = $("filmTitle").value.trim();
     const idea = $("filmIdea").value.trim();
-    if (!title || !idea) {
-      status.textContent = "من فضلك اكتب عنوان العمل والفكرة أولاً.";
-      (!title ? $("filmTitle") : $("filmIdea")).focus();
+    if (!idea) {
+      status.textContent = "اكتب الفكرة أولاً؛ العنوان يمكن إنشاؤه تلقائياً.";
+      $("filmIdea").focus();
       return;
     }
+
+    const typeMap = {
+      advertisement: "advert",
+      cartoon: "animation",
+      documentary: "documentary",
+      "islamic-education": "islamic"
+    };
+    let selectedType = $("filmType").value;
+    if (selectedType === "auto") {
+      const classification = classifyProductionIdea(idea);
+      if (classification.requiresClarification || !typeMap[classification.contentType]) {
+        status.textContent = "لم تتضح فئة الفكرة بما يكفي. اختر نوع المحتوى يدوياً من القائمة، ثم أعد المحاولة.";
+        $("filmType").focus();
+        return;
+      }
+      selectedType = typeMap[classification.contentType];
+      status.textContent = "تم تحديد نوع المحتوى تلقائياً: " + ({
+        advert: "إعلان",
+        animation: "رسوم متحركة",
+        documentary: "وثائقي",
+        islamic: "إسلامي / تعليمي"
+      }[selectedType]) + ". جارٍ إعداد المسودة…";
+    }
+
+    const title = enteredTitle || ("مشروع نخبة: " + idea.slice(0, 65)).slice(0, 100);
     const payload = {
       title, idea,
-      type: $("filmType").value,
+      type: selectedType,
       language: $("filmLanguage").value,
       target_seconds: Number($("filmDuration").value),
       aspect_ratio: $("filmRatio").value,
