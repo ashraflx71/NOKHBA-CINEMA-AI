@@ -9,7 +9,6 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./about.html",
-  "./gallery.html",
   "./islamic-heritage.html",
   "./movies.html",
   "./videos.html",
@@ -63,8 +62,10 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(request);
-          return cachedPage || await caches.match("./index.html") || Response.error();
+          const pageCache = await caches.open(PAGE_CACHE);
+          const staticCache = await caches.open(STATIC_CACHE);
+          const cachedPage = await pageCache.match(request);
+          return cachedPage || await staticCache.match(request) || await staticCache.match("./index.html") || Response.error();
         })
     );
     return;
