@@ -659,9 +659,9 @@ async function createAIScript() {
     }
 
     $("scriptOutput").textContent =
-      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\\n" +
-      "العنوان: " + data.title + "\\n" +
-      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\\n\\n" +
+      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\n" +
+      "العنوان: " + data.title + "\n" +
+      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\n\n" +
       payload.response.trim();
     status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
     status.dataset.state = "success";
