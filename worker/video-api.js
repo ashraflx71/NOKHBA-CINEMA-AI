@@ -49,7 +49,8 @@ function corsFor(request, env) {
 
 async function readBoundedJson(request) {
   const type = request.headers.get("content-type") || "";
-  if (!type.toLowerCase().includes("application/json")) {
+  const mediaType = type.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
     return { error: "Content-Type must be application/json.", status: 415 };
   }
   const declared = Number(request.headers.get("content-length") || 0);
@@ -86,6 +87,42 @@ async function readBoundedJson(request) {
   } catch {
     return { error: "Malformed JSON.", status: 400 };
   }
+}
+
+const MAX_UPSTREAM_RESPONSE_BYTES = 160 * 1024;
+
+async function readBoundedUpstreamJson(response) {
+  const type = response.headers.get("content-type") || "";
+  const mediaType = type.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") throw new Error("invalid_upstream_content_type");
+
+  const declared = Number(response.headers.get("content-length") || 0);
+  if (declared > MAX_UPSTREAM_RESPONSE_BYTES || !response.body) {
+    throw new Error("invalid_upstream_size");
+  }
+
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_UPSTREAM_RESPONSE_BYTES) {
+      await reader.cancel();
+      throw new Error("invalid_upstream_size");
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  return JSON.parse(raw);
 }
 
 function validateInput(body) {
@@ -216,7 +253,7 @@ export async function handleVideoScript(request, env, fetchImpl = fetch) {
         cors,
       );
     }
-    const result = await upstream.json();
+    const result = await readBoundedUpstreamJson(upstream);
     if (typeof result?.response !== "string") {
       return reply({ error: "AI service returned an invalid response." }, 502, cors);
     }
