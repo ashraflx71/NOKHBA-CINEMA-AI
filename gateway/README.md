@@ -12,7 +12,7 @@ Configure these values on the **nokhba-cinema-ai-gateway** Worker:
 - Secret `CINEMA_APP_KEY`: the same application credential configured for the
   `cinema` application in NOKHBA AI CORE. Never paste it into GitHub or the
   website source.
-- Variable `ALLOWED_ORIGINS`: the exact production Workers.dev origin `https://nokhba-cinema-ai.ashrafl71.workers.dev` plus the GitHub Pages fallback origin `https://ashraflx71.github.io`. The repository path `/NOKHBA-CINEMA-AI/` is not part of a web origin.
+- Variable `ALLOWED_ORIGINS`: the exact production Workers.dev origin `https://nokhba-cinema-ai.ashraflx71.workers.dev` plus the GitHub Pages fallback origin `https://ashraflx71.github.io`. The repository path `/NOKHBA-CINEMA-AI/` is not part of a web origin.
 
 The Worker also requires its `IP_RATE_LIMITER` Durable Object binding and the
 SQLite migration declared in `wrangler.toml`.
