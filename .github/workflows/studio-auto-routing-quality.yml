@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - "feature/ai-video-studio-hardening"
+      - "feature/homepage-integrated-video-studio"
     paths:
       - "production/**"
       - "index.html"
