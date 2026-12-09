@@ -2,8 +2,13 @@
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
-.git/
 .github/
+.git/
 .wrangler/
+node_modules/
+gateway/
+worker/
+production/
+scripts/
 wrangler.jsonc
 .assetsignore
