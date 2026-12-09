@@ -11,6 +11,8 @@ on:
       - "feature/homepage-integrated-video-studio"
     paths:
       - "production/**"
+      - "worker/**"
+      - "package.json"
       - "index.html"
       - ".github/workflows/studio-auto-routing-quality.yml"
 
@@ -30,6 +32,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check worker syntax
+        run: |
+          node --check worker/index.js
+          node --check worker/video-api.js
+      - name: Run backend API tests
+        run: npm test
       - name: Check router syntax
         run: node --check production/auto-production-router.mjs
       - name: Run routing tests
