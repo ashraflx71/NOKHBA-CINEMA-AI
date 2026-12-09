@@ -59,7 +59,7 @@
     "أناقة إيطالية معاصرة":"Contemporary Italian elegance",
     "رمز من رموز السينما الفرنسية":"An icon of French cinema",
     "عرض الصورة ↗":"View image ↗",
-    "مجموعة افتتاحية من ستة نجوم. نضيف المزيد بعد مراجعة مصدر كل صورة وشروط استخدامها.":"An opening collection of six stars. More will be added after reviewing each image source and its terms of use.",
+    "مجموعة افتتاحية من خمسة نجوم. نضيف المزيد بعد مراجعة مصدر كل صورة وشروط استخدامها.":"An opening collection of five stars. More will be added after reviewing each image source and its terms of use.",
     "مصادر الصور وتراخيصها":"Image Sources and Licenses",
     "عارض الصور":"Image Viewer",
     "إغلاق":"Close",

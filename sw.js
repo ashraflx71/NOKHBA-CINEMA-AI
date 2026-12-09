@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.0.3";
+const CACHE_VERSION = "v1.0.4";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -63,8 +63,10 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(request);
-          return cachedPage || await caches.match("./index.html") || Response.error();
+          const pageCache = await caches.open(PAGE_CACHE);
+          const staticCache = await caches.open(STATIC_CACHE);
+          const cachedPage = await pageCache.match(request);
+          return cachedPage || await staticCache.match(request) || await staticCache.match("./index.html") || Response.error();
         })
     );
     return;
