@@ -1,0 +1,26 @@
+name = "nokhba-cinema-ai-gateway"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://nokhba-cinema-ai.ashraflx71.workers.dev,https://ashraflx71.github.io"
+AI_CORE_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai"
+
+[[durable_objects.bindings]]
+name = "IP_RATE_LIMITER"
+class_name = "IpRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["IpRateLimiter"]
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+
+[secrets]
+required = ["CINEMA_APP_KEY"]
