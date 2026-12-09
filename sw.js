@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./about.html",
+  "./gallery.html",
   "./islamic-heritage.html",
   "./movies.html",
   "./videos.html",
