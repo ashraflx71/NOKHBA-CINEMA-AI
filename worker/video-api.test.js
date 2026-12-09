@@ -136,3 +136,52 @@ test("rejects unsupported methods without calling AI Core", async () => {
   }, async () => { throw new Error("upstream must not be called"); });
   assert.equal(response.status, 405);
 });
+
+
+test("rejects JSON-like but non-JSON media types", async () => {
+  const request = new Request("https://cinema.example/api/video/script", {
+    method: "POST",
+    headers: { origin: "https://cinema.example", "content-type": "application/jsonp" },
+    body: JSON.stringify(sample),
+  });
+  const response = await handleVideoScript(request, {
+    CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
+    AI_CORE_URL: "https://core.example",
+    CINEMA_APP_KEY: "s".repeat(40),
+  }, async () => { throw new Error("upstream must not be called"); });
+  assert.equal(response.status, 415);
+});
+
+test("rejects upstream responses that are not declared as JSON", async () => {
+  const request = new Request("https://cinema.example/api/video/script", {
+    method: "POST",
+    headers: { origin: "https://cinema.example", "content-type": "application/json" },
+    body: JSON.stringify(sample),
+  });
+  const response = await handleVideoScript(request, {
+    CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
+    AI_CORE_URL: "https://core.example",
+    CINEMA_APP_KEY: "s".repeat(40),
+  }, async () => new Response("{}", {
+    status: 200,
+    headers: { "content-type": "text/plain" },
+  }));
+  assert.equal(response.status, 502);
+});
+
+test("rejects oversized upstream responses before JSON parsing", async () => {
+  const request = new Request("https://cinema.example/api/video/script", {
+    method: "POST",
+    headers: { origin: "https://cinema.example", "content-type": "application/json" },
+    body: JSON.stringify(sample),
+  });
+  const response = await handleVideoScript(request, {
+    CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
+    AI_CORE_URL: "https://core.example",
+    CINEMA_APP_KEY: "s".repeat(40),
+  }, async () => new Response(" ".repeat(160 * 1024 + 1), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  }));
+  assert.equal(response.status, 502);
+});
