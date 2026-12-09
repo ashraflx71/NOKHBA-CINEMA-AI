@@ -1,0 +1,37 @@
+name: Cinema Core Gateway Integration Quality
+
+on:
+  push:
+    branches:
+      - "integration/cinema-core-gateway-mainline-20261210"
+  pull_request:
+    branches: [main]
+    paths:
+      - "studio.html"
+      - "gateway/**"
+      - "scripts/check-studio-inline-scripts.mjs"
+      - ".github/workflows/cinema-core-gateway-integration-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinema-core-gateway-quality-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check gateway syntax
+        run: node --check gateway/src/index.js
+      - name: Run gateway security and routing tests
+        run: node --test gateway/test/*.test.js
+      - name: Check studio inline JavaScript and browser secret boundary
+        run: node scripts/check-studio-inline-scripts.mjs
