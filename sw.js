@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.0.4";
+const CACHE_VERSION = "v1.0.5";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./movies.html",
   "./videos.html",
   "./create-video.html",
+  "./studio.html",
   "./science-fiction.html",
   "./nature.html",
   "./style.css",
@@ -73,16 +74,16 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      const networkUpdate = fetch(request).then(response => {
-        if (response && response.ok && response.type === "basic") {
-          const copy = response.clone();
-          void caches.open(STATIC_CACHE).then(cache => cache.put(request, copy)).catch(() => {});
-        }
-        return response;
-      }).catch(() => cached);
-
-      return cached || networkUpdate;
-    })
+    caches.open(STATIC_CACHE).then(cache =>
+      cache.match(request, { ignoreSearch: true }).then(cached =>
+        fetch(request).then(response => {
+          if (response && response.ok && response.type === "basic") {
+            const copy = response.clone();
+            void cache.put(request, copy).catch(() => {});
+          }
+          return response;
+        }).catch(() => cached || Response.error())
+      )
+    )
   );
 });
