@@ -40,6 +40,21 @@ jobs:
           node --check i18n.js
           node --check pwa.js
 
+      - name: Check inline cinema studio scripts and browser secret boundary
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import vm from "node:vm";
+          const html = fs.readFileSync("studio.html", "utf8");
+          const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error("No inline studio scripts found");
+          scripts.forEach((match, index) => new vm.Script(match[1], { filename: `studio.html:inline-${index + 1}` }));
+          if (/CINEMA_APP_KEY|NOKHBA_API_KEY|Authorization\s*:/i.test(html)) {
+            throw new Error("A server credential or Authorization header must never appear in the browser page");
+          }
+          console.log(`Validated ${scripts.length} inline script(s); no browser credential literals found.`);
+          NODE
+
       - name: Verify essential PWA files
         run: |
           test -f index.html
