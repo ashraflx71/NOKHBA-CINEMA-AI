@@ -214,6 +214,18 @@ button:hover {
   color:var(--muted);
   margin-top:12px;
 }
+.ai-status {
+  margin-top:12px;
+  padding:11px 13px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:#111;
+  color:var(--muted);
+  font-size:12px;
+}
+.ai-status[data-state="success"] { color:#a8dfbd; border-color:#315b42; }
+.ai-status[data-state="error"] { color:#ffc0b8; border-color:#754040; }
+.ai-status[data-state="working"] { color:var(--gold2); border-color:#80633b; }
 .output {
   background:#101010;
   border:1px solid var(--border);
@@ -332,7 +344,7 @@ footer strong {
     ● الاستوديو جاهز للعمل محلياً.
     <br>
     <span style="color:#aaa">
-      خدمة توليد الفيديو بالذكاء الاصطناعي تحتاج إلى ربط واجهة API عبر NOKHBA WORKERS AI.
+      كتابة السيناريو بالذكاء الاصطناعي تمر عبر بوابة آمنة مستقلة؛ إنتاج ملف فيديو فعلي مرحلة منفصلة.
     </span>
   </div>
 
@@ -343,11 +355,11 @@ footer strong {
     <section class="panel">
 
       <label for="videoTitle">عنوان الفيديو</label>
-      <input id="videoTitle" type="text"
+      <input id="videoTitle" type="text" maxlength="100"
         placeholder="مثال: أسرار الكون وعظمة الخلق">
 
       <label for="videoTopic">فكرة الفيديو</label>
-      <textarea id="videoTopic"
+      <textarea id="videoTopic" maxlength="1600"
         placeholder="اكتب الفكرة التي تريد تحويلها إلى فيديو قصير..."></textarea>
 
       <label for="videoType">نوع المحتوى</label>
@@ -402,6 +414,14 @@ footer strong {
           نسخ وصف الفيديو
         </button>
       </div>
+      <div class="actions">
+        <button class="primary" id="aiScriptButton" type="button" onclick="createAIScript()">
+          كتابة سيناريو بالذكاء الاصطناعي
+        </button>
+      </div>
+      <p class="ai-status" id="aiScriptStatus" data-state="idle" role="status" aria-live="polite">
+        اتصال العقل المركزي قيد التجهيز؛ لا تُرسل أي مفاتيح سرية من المتصفح.
+      </p>
 
     </section>
 
@@ -569,6 +589,100 @@ ${data.topic}
 
 NOKHBA CINEMA
   `.trim();
+}
+
+const AI_GATEWAY_URL = "https://nokhba-cinema-ai-gateway.ashraflx71.workers.dev/api/ai";
+
+async function createAIScript() {
+  const data = getProjectData();
+  const button = $("aiScriptButton");
+  const status = $("aiScriptStatus");
+
+  if (!data.title || !data.topic) {
+    status.textContent = "يرجى كتابة عنوان الفيديو وفكرته أولاً.";
+    status.dataset.state = "error";
+    return;
+  }
+
+  const prompt = buildPrompt(data) + `
+
+المطلوب سيناريو قابل للمراجعة والتنفيذ:
+- مقدمة جذابة ومشاهد مرقمة بترتيب زمني.
+- لكل مشهد: المدة، الصورة والحدث، حركة الكاميرا، والإضاءة.
+- نص تعليق صوتي باللغة المحددة وخاتمة واضحة.
+- لا تختلق حقائق أو مراجع؛ ضع [يحتاج إلى تحقق] بجانب أي معلومة غير مؤكدة.
+- احترم حقوق النشر والصورة والخصوصية، ولا تقترح مواد غير مرخصة.
+- اجعل الخطة متناسبة مع المدة والأبعاد المحددة.
+- أعد نص السيناريو فقط، مع عناوين واضحة للمشاهد.`;
+
+  if (prompt.length > 3000) {
+    status.textContent = "الفكرة طويلة جداً لطلب واحد. اختصر وصف الفكرة ثم أعد المحاولة.";
+    status.dataset.state = "error";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "جارٍ الاتصال بالعقل المركزي لكتابة السيناريو...";
+  status.dataset.state = "working";
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    let response;
+    try {
+      response = await fetch(AI_GATEWAY_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("invalid-response");
+    }
+
+    if (!response.ok) {
+      if (response.status === 429) throw new Error("quota");
+      if (response.status === 503) throw new Error("unavailable");
+      if (response.status === 403) throw new Error("origin");
+      if (response.status === 401) throw new Error("auth");
+      throw new Error("request");
+    }
+    if (typeof payload.response !== "string" || !payload.response.trim()) {
+      throw new Error("empty");
+    }
+
+    $("scriptOutput").textContent =
+      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\n" +
+      "العنوان: " + data.title + "\n" +
+      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\n\n" +
+      payload.response.trim();
+    status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
+    status.dataset.state = "success";
+    $("scriptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (error) {
+    const messages = {
+      quota: "تم بلوغ حد الطلبات مؤقتاً. انتظر دقيقة ثم حاول مجدداً.",
+      unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
+      origin: "تم رفض مصدر الصفحة لأسباب أمنية. يحتاج إعداد النطاق إلى مراجعة.",
+      auth: "تعذر التحقق من اعتماد تطبيق السينما لدى المحرك المركزي.",
+      "invalid-response": "وصل رد غير صالح من الخدمة. حاول لاحقاً.",
+      empty: "لم تُرجع الخدمة نصاً. حاول بصياغة أقصر.",
+      request: "تعذر إكمال الطلب. تحقق من إعداد البوابة وحاول لاحقاً."
+    };
+    status.textContent = error.name === "AbortError"
+      ? "انتهت مهلة الاتصال. حاول مرة أخرى لاحقاً."
+      : (messages[error.message] || "تعذر الاتصال بالبوابة.");
+    status.dataset.state = "error";
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function createScript() {

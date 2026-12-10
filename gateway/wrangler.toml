@@ -5,8 +5,8 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-ALLOWED_ORIGIN = "https://ashraflx71.github.io"
-# Set AI_CORE_URL in the Cloudflare dashboard to the exact NOKHBA AI CORE /api/ai endpoint.
+ALLOWED_ORIGINS = "https://nokhba-cinema-ai.netlify.app,https://nokhba-cinema-ai.ashraflx71.workers.dev,https://ashraflx71.github.io"
+AI_CORE_URL = "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai"
 
 [[durable_objects.bindings]]
 name = "IP_RATE_LIMITER"
