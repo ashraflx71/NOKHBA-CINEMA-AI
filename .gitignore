@@ -1,0 +1,19 @@
+# Local dependencies and tooling
+node_modules/
+.netlify/
+.wrangler/
+.cache/
+dist/
+coverage/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

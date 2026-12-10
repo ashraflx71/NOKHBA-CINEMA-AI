@@ -1,8 +1,9 @@
 const MAX_BODY_BYTES = 16 *  1024;
-const MAX_MESSAGES = 10;
+const MAX_MESSAGES = 1;
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_TOTAL_CHARS = 6000;
 const DEFAULT_ORIGINS = Object.freeze([
+  "https://nokhba-cinema-ai.netlify.app",
   "https://nokhba-cinema-ai.ashraflx71.workers.dev",
   "https://ashraflx71.github.io",
 ]);
@@ -80,7 +81,7 @@ function validateMessages(body) {
   let total = 0;
   const messages = [];
   for (const item of body.messages) {
-    if (!item || !["user", "assistant"].includes(item.role) ||
+    if (!item || item.role !== "user" ||
         typeof item.content !== "string" || !item.content.trim()) {
       return { error: "Each message needs a valid role and non-empty text.", status: 400 };
     }
