@@ -2,8 +2,12 @@
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
+worker/
 .git/
 .github/
 .wrangler/
 wrangler.jsonc
 .assetsignore
+package.json
+package-lock.json
+.gitignore

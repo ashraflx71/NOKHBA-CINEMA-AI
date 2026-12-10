@@ -1,0 +1,26 @@
+name: Cinema video API tests
+
+on:
+  push:
+    branches:
+      - feature/ai-video-generator
+  pull_request:
+    branches:
+      - main
+      - feature/ai-video-generator
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run video API tests
+        run: npm test
