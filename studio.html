@@ -635,24 +635,23 @@ async function createAIScript() {
   status.textContent = "جارٍ الاتصال بالعقل المركزي لكتابة السيناريو...";
   status.dataset.state = "working";
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
-    try {
-      const response = await fetch(AI_GATEWAY_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
-        signal: controller.signal
-      });
+    const response = await fetch(AI_GATEWAY_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+      signal: controller.signal
+    });
 
-      let payload;
-      try {
-        payload = await response.json();
-      } catch (error) {
-        if (error && error.name === "AbortError") throw error;
-        throw new Error("invalid-response");
-      }
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      if (error && error.name === "AbortError") throw error;
+      throw new Error("invalid-response");
+    }
 
     if (!response.ok) {
       if (response.status === 429) throw new Error("quota");
@@ -672,18 +671,19 @@ async function createAIScript() {
     }
 
     $("scriptOutput").textContent =
-      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\n" +
-      "العنوان: " + data.title + "\n" +
-      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\n\n" +
+      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\\n" +
+      "العنوان: " + data.title + "\\n" +
+      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\\n\\n" +
       payload.response.trim();
     status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
     status.dataset.state = "success";
     $("scriptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
-    } finally {
-      clearTimeout(timeout);
-    }
   } catch (error) {
-    if (requestOutputVersion !== scriptOutputVersion) return;
+    if (requestOutputVersion !== scriptOutputVersion) {
+      status.textContent = "تم تجاهل خطأ الطلب السابق لأنك اخترت سيناريو أحدث.";
+      status.dataset.state = "idle";
+      return;
+    }
     const messages = {
       quota: "تم بلوغ حد الطلبات مؤقتاً. انتظر دقيقة ثم حاول مجدداً.",
       unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
@@ -698,6 +698,7 @@ async function createAIScript() {
       : (messages[error.message] || "تعذر الاتصال بالبوابة.");
     status.dataset.state = "error";
   } finally {
+    clearTimeout(timeout);
     button.disabled = false;
   }
 }
