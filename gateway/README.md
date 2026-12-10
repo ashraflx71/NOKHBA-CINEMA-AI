@@ -1,6 +1,6 @@
 # NOKHBA CINEMA AI Gateway
 
-This is a separate server-side gateway for the GitHub Pages frontend. It keeps the
+This is a separate server-side gateway for the Netlify production frontend. It keeps the
 Cinema application credential out of browser JavaScript and forwards validated
 text requests to NOKHBA AI CORE.
 
@@ -8,13 +8,11 @@ text requests to NOKHBA AI CORE.
 
 Configure these values on the **nokhba-cinema-ai-gateway** Worker:
 
-- Variable `AI_CORE_URL`: the exact HTTPS NOKHBA AI CORE endpoint ending in
-  `/api/ai`.
+- Variable `AI_CORE_URL`: pinned in `wrangler.toml` to the exact HTTPS NOKHBA AI CORE endpoint ending in `/api/ai`.
 - Secret `CINEMA_APP_KEY`: the same application credential configured for the
   `cinema` application in NOKHBA AI CORE. Never paste it into GitHub or the
   website source.
-- Variable `ALLOWED_ORIGIN`: `https://ashraflx71.github.io`. The repository
-  path `/NOKHBA-CINEMA-AI/` is not part of a web origin.
+- Variable `ALLOWED_ORIGINS`: the exact Netlify production origin `https://nokhba-cinema-ai.netlify.app`, the legacy Workers.dev frontend origin `https://nokhba-cinema-ai.ashraflx71.workers.dev`, and the GitHub Pages fallback origin `https://ashraflx71.github.io`. The repository path `/NOKHBA-CINEMA-AI/` is not part of a web origin.
 
 The Worker also requires its `IP_RATE_LIMITER` Durable Object binding and the
 SQLite migration declared in `wrangler.toml`.
@@ -23,7 +21,7 @@ SQLite migration declared in `wrangler.toml`.
 
 - `GET /health`: basic gateway health response.
 - `POST /api/ai`: accepts JSON `{ "messages": [{ "role": "user", "content": "..." }] }`.
-- `OPTIONS /api/ai`: browser preflight for the single configured frontend origin.
+- `OPTIONS /api/ai`: browser preflight for the configured frontend origins.
 
 The gateway requires an exact Origin match, JSON content type, bounded message
 count and size, a Cloudflare client IP, and a per-IP limit of 5 requests per
