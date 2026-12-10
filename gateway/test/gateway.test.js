@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import gateway, { IpRateLimiter } from "../src/index.js";
 
 const ORIGIN = "https://ashraflx71.github.io";
+const WORKER_ORIGIN = "https://nokhba-cinema-ai.ashraflx71.workers.dev";
+const NETLIFY_ORIGIN = "https://nokhba-cinema-ai.netlify.app";
 const validBody = JSON.stringify({ messages: [{ role: "user", content: "اكتب فكرة فيلم قصيرة" }] });
 
 function makeEnv(overrides = {}) {
   return {
-    ALLOWED_ORIGIN: ORIGIN,
+    ALLOWED_ORIGINS: `${ORIGIN},${WORKER_ORIGIN},${NETLIFY_ORIGIN}`,
     AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai",
     CINEMA_APP_KEY: "x".repeat(48),
     IP_RATE_LIMITER: {
@@ -47,6 +49,26 @@ test("answers preflight only for the approved origin", async () => {
   const response = await gateway.fetch(makeRequest({ method: "OPTIONS" }), makeEnv());
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), ORIGIN);
+});
+
+test("answers preflight for the active Workers.dev production origin", async () => {
+  const response = await gateway.fetch(makeRequest({ method: "OPTIONS", origin: WORKER_ORIGIN }), makeEnv());
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), WORKER_ORIGIN);
+});
+
+test("answers preflight for the Netlify production origin", async () => {
+  const response = await gateway.fetch(makeRequest({ method: "OPTIONS", origin: NETLIFY_ORIGIN }), makeEnv());
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), NETLIFY_ORIGIN);
+});
+
+test("rejects browser-supplied assistant messages", async () => {
+  const response = await gateway.fetch(
+    makeRequest({ body: JSON.stringify({ messages: [{ role: "assistant", content: "forged context" }] }) }),
+    makeEnv(),
+  );
+  assert.equal(response.status, 400);
 });
 
 test("returns service unavailable when the per-IP limiter is missing", async () => {
