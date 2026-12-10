@@ -1,0 +1,34 @@
+name: Cinema Gateway Quality
+
+on:
+  push:
+    branches:
+      - "feature/cinema-ai-core-gateway"
+      - "fix/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "gateway/**"
+      - ".github/workflows/cinema-gateway-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinema-gateway-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check gateway syntax
+        run: node --check gateway/src/index.js
+      - name: Run gateway tests
+        run: node --test gateway/test/*.test.js
