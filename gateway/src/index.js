@@ -1,8 +1,12 @@
 const MAX_BODY_BYTES = 16 *  1024;
-const MAX_MESSAGES = 10;
+const MAX_MESSAGES = 1;
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_TOTAL_CHARS = 6000;
-const DEFAULT_ORIGIN = "https://ashraflx71.github.io";
+const DEFAULT_ORIGINS = Object.freeze([
+  "https://nokhba-cinema-ai.netlify.app",
+  "https://nokhba-cinema-ai.ashraflx71.workers.dev",
+  "https://ashraflx71.github.io",
+]);
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status,
@@ -25,8 +29,9 @@ function securityHeaders(origin = null) {
   return headers;
 }
 
-function allowedOrigin(env) {
-  return (env.ALLOWED_ORIGIN || DEFAULT_ORIGIN).trim();
+function allowedOrigins(env) {
+  const configured = env.ALLOWED_ORIGINS || env.ALLOWED_ORIGIN || DEFAULT_ORIGINS.join(",");
+  return new Set(configured.split(",").map((value) => value.trim()).filter(Boolean));
 }
 
 async function readJson(request) {
@@ -76,7 +81,7 @@ function validateMessages(body) {
   let total = 0;
   const messages = [];
   for (const item of body.messages) {
-    if (!item || !["user", "assistant"].includes(item.role) ||
+    if (!item || item.role !== "user" ||
         typeof item.content !== "string" || !item.content.trim()) {
       return { error: "Each message needs a valid role and non-empty text.", status: 400 };
     }
@@ -225,9 +230,8 @@ export default {
       return json({ error: "Not found." }, 404, securityHeaders());
     }
 
-    const expected = allowedOrigin(env);
     const origin = request.headers.get("Origin");
-    if (!origin || origin !== expected) {
+    if (!origin || !allowedOrigins(env).has(origin)) {
       return json({ error: "Origin not allowed." }, 403, securityHeaders());
     }
     return handleAI(request, env, origin);
