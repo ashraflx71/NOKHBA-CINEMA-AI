@@ -104,28 +104,34 @@ async function checkIpLimit(request, env) {
   }
 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
-  if (!stub || typeof stub.fetch !== "function") {
-    throw new Error("Rate limiter binding is unavailable.");
-  }
-  const response = await stub.fetch("https://cinema-rate-limiter.internal/check", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ limit: 5, windowMs: 60_000 }),
-  });
-  if (!response.ok) throw new Error("Rate limiter request failed.");
+  const ipKey = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const checkBucket = async (key, limit) => {
+    const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
+    if (!stub || typeof stub.fetch !== "function") {
+      throw new Error("Rate limiter binding is unavailable.");
+    }
+    const response = await stub.fetch("https://cinema-rate-limiter.internal/check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ limit, windowMs: 60_000 }),
+    });
+    if (!response.ok) throw new Error("Rate limiter request failed.");
+    let decision;
+    try {
+      decision = await response.json();
+    } catch {
+      throw new Error("Rate limiter returned invalid JSON.");
+    }
+    if (typeof decision?.success !== "boolean") {
+      throw new Error("Rate limiter returned an invalid decision.");
+    }
+    return decision.success;
+  };
 
-  let decision;
-  try {
-    decision = await response.json();
-  } catch {
-    throw new Error("Rate limiter returned invalid JSON.");
-  }
-  if (typeof decision?.success !== "boolean") {
-    throw new Error("Rate limiter returned an invalid decision.");
-  }
-  return decision.success ? "allowed" : "limited";
+  // Per-IP protection is not a shared application budget. Enforce both buckets.
+  if (!await checkBucket(ipKey, 5)) return "limited";
+  if (!await checkBucket("cinema-global-budget", 5)) return "limited";
+  return "allowed";
 }
 
 function validCoreUrl(value) {
@@ -190,7 +196,13 @@ async function handleAI(request, env, origin) {
       },
       body: JSON.stringify({ messages: validated.messages }),
       signal: AbortSignal.timeout(20_000),
+      redirect: "manual",
     });
+
+    // Never forward the server-side credential through an upstream redirect.
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return json({ error: "AI service returned an unexpected redirect." }, 502, securityHeaders(origin));
+    }
 
     let payload;
     try {
