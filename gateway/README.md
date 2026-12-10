@@ -24,9 +24,18 @@ SQLite migration declared in `wrangler.toml`.
 - `OPTIONS /api/ai`: browser preflight for the configured frontend origins.
 
 The gateway requires an exact Origin match, JSON content type, bounded message
-count and size, a Cloudflare client IP, and a per-IP limit of 5 requests per
-minute. It fails closed if the rate limiter or required runtime configuration
-is unavailable. NOKHBA AI CORE applies its own application credential quota too.
+count and size, a Cloudflare client IP, and both a per-IP limit of 5 requests per
+minute and a shared Cinema-wide limit of 5 requests per minute. The shared limit
+contains aggregate gateway use across distinct IP addresses; it can also be
+exhausted by public traffic, so it is a safety ceiling rather than caller
+authentication. Browser Origin checks do not authenticate non-browser clients.
+The gateway fails closed if the rate limiter or required runtime configuration
+is unavailable. The production scope and enforcement of NOKHBA AI CORE's
+separate application quota must be verified independently; do not assume it is
+active based on this repository documentation alone.
+
+The gateway uses manual redirect handling and rejects upstream 3xx responses so
+the server-side Cinema credential is never forwarded through a redirect.
 
 ## Deployment boundary
 
