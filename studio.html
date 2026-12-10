@@ -555,6 +555,14 @@ let scriptOutputVersion = 0;
 
 const $ = id => document.getElementById(id);
 
+const invalidatePendingScript = () => { scriptOutputVersion += 1; };
+["videoTitle", "videoTopic", "videoType", "videoDuration", "videoRatio", "videoStyle", "videoLanguage"]
+  .forEach(id => {
+    const field = $(id);
+    field.addEventListener("input", invalidatePendingScript);
+    field.addEventListener("change", invalidatePendingScript);
+  });
+
 function getProjectData() {
   return {
     title: $("videoTitle").value.trim(),
