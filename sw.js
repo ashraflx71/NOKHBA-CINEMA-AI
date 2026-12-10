@@ -77,6 +77,9 @@ self.addEventListener("fetch", event => {
     caches.open(STATIC_CACHE).then(cache =>
       cache.match(request, { ignoreSearch: true }).then(cached =>
         fetch(request).then(response => {
+          if (response && response.status >= 500 && cached) {
+            return cached;
+          }
           if (response && response.ok && response.type === "basic") {
             const copy = response.clone();
             void cache.put(request, copy).catch(() => {});
