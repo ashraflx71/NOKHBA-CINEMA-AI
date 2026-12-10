@@ -11,7 +11,9 @@ on:
       - "security/**"
       - "repair/**"
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - "integration/**"
   schedule:
     - cron: "40 6 * * *"
   workflow_dispatch:
