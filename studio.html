@@ -671,10 +671,6 @@ async function createAIScript() {
     status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
     status.dataset.state = "success";
     $("scriptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch (error) {
-      if (error && error.name === "AbortError") throw error;
-      throw error;
-    }
     } finally {
       clearTimeout(timeout);
     }
