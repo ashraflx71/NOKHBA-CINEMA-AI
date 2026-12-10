@@ -132,16 +132,35 @@ test("forwards valid messages with the server-side Cinema credential", async () 
   }
 });
 
-test("returns 429 only when the IP quota is genuinely exhausted", async () => {
+test("returns 429 when the shared Cinema budget is exhausted across IPs", async () => {
   const env = makeEnv({
     IP_RATE_LIMITER: {
       idFromName: (name) => name,
-      get: () => ({ fetch: async () => Response.json({ success: false }) }),
+      get: (id) => ({
+        fetch: async () => Response.json({ success: id !== "cinema-global-budget" }),
+      }),
     },
   });
   const response = await gateway.fetch(makeRequest(), env);
   assert.equal(response.status, 429);
   assert.equal(response.headers.get("retry-after"), "60");
+});
+
+test("does not follow redirects from the pinned AI CORE endpoint", async () => {
+  const originalFetch = globalThis.fetch;
+  let receivedInit;
+  globalThis.fetch = async (_url, init) => {
+    receivedInit = init;
+    return new Response(null, { status: 302, headers: { location: "https://attacker.example/collect" } });
+  };
+  try {
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(receivedInit.redirect, "manual");
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error, "AI service returned an unexpected redirect.");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("Durable Object enforces a fixed-window request limit", async () => {
