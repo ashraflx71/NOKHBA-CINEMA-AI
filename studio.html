@@ -656,7 +656,9 @@ async function createAIScript() {
     if (!response.ok) {
       if (response.status === 429) throw new Error("quota");
       if (response.status === 503) throw new Error("unavailable");
-      if (response.status === 403) throw new Error("origin");
+      if (response.status === 403) {
+        throw new Error(payload.code === "ORIGIN_NOT_ALLOWED" ? "origin" : "upstream-forbidden");
+      }
       if (response.status === 401) throw new Error("auth");
       throw new Error("request");
     }
@@ -688,6 +690,7 @@ async function createAIScript() {
       quota: "تم بلوغ حد الطلبات مؤقتاً. انتظر دقيقة ثم حاول مجدداً.",
       unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
       origin: "تم رفض مصدر الصفحة لأسباب أمنية. يحتاج إعداد النطاق إلى مراجعة.",
+      "upstream-forbidden": "رفض المحرك المركزي الطلب. تحقق من اعتماد تطبيق السينما وصلاحياته.",
       auth: "تعذر التحقق من اعتماد تطبيق السينما لدى المحرك المركزي.",
       "invalid-response": "وصل رد غير صالح من الخدمة. حاول لاحقاً.",
       empty: "لم تُرجع الخدمة نصاً. حاول بصياغة أقصر.",
