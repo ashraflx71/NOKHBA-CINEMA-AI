@@ -153,6 +153,43 @@ test("rejects sparse scene reference lists and ambiguous duplicate asset IDs", (
   assert.ok(validateStoryboard(job, [duplicateAssetScene]).some(error => error.includes("unique assetLedger records")));
 });
 
+test("resolves asset evidence safely when the ledger contains empty slots", () => {
+  const job = baseJob();
+  job.assetLedger = new Array(2);
+  job.assetLedger[1] = {
+    assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified"
+  };
+  const scene = { ...scenes[0], durationSeconds: 60, assetIds: ["asset-1"] };
+  const storyboard = createStoryboard(job, [scene]);
+  assert.equal(storyboard.scenes[0].assetEvidence[0].assetId, "asset-1");
+  assert.equal(storyboard.scenes[0].assetEvidence[0].rightsStatus, "verified");
+});
+
+test("escapes untrusted scene and source text in Markdown export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Source\n# forged heading",
+    url: "https://example.org/a_(b)",
+    publisher: "Publisher **bold**",
+    accessedAt: "2026-12-04",
+    supports: ["A supported fact."]
+  }];
+  const scene = {
+    sceneId: "scene-01",
+    title: "Title\n# injected heading",
+    durationSeconds: 60,
+    visualDescription: "Description\n- injected list",
+    sourceRefs: [0],
+    factualClaims: ["A supported fact."]
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(job, [scene]));
+  assert.equal(markdown.includes("\n# injected heading"), false);
+  assert.equal(markdown.includes("\n- injected list"), false);
+  assert.match(markdown, /Publisher \\\*\\\*bold\\\*\\\*/);
+  assert.match(markdown, /Source # forged heading/);
+});
+
 test("preserves validated source and asset evidence in the review handoff", () => {
   const job = baseJob();
   job.sourceLedger = [{
