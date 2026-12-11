@@ -255,3 +255,33 @@ test("escapes ampersands so literal HTML entity notation is preserved", () => {
   }]));
   assert.ok(markdown.includes("\\&copy;"));
 });
+
+
+test("normalizes source URLs with embedded line breaks before snapshot and export", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Reference", url: "https://example.org/a\\r\\nb", publisher: "Example Publisher",
+    accessedAt: "2026-12-11", supports: []
+  }];
+  const expectedUrl = new URL(job.sourceLedger[0].url).href;
+  const storyboard = createStoryboard(job, [{
+    ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: []
+  }]);
+  assert.equal(storyboard.scenes[0].sourceEvidence[0].url, expectedUrl);
+  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl));
+});
+
+test("recomputes exported timecodes from edited scene durations", () => {
+  const storyboard = createStoryboard(baseJob(), scenes);
+  storyboard.scenes[0].durationSeconds = 20;
+  storyboard.scenes[1].durationSeconds = 40;
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /التوقيت: 00:00:00 → 00:00:20/);
+  assert.match(markdown, /التوقيت: 00:00:20 → 00:01:00/);
+});
+
+test("rejects exported timelines whose scene durations no longer match the target", () => {
+  const storyboard = createStoryboard(baseJob(), scenes);
+  storyboard.scenes[0].durationSeconds = 20;
+  assert.throws(() => storyboardToMarkdown(storyboard), /must match the storyboard target duration/);
+});
