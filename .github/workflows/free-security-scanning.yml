@@ -80,7 +80,7 @@ jobs:
       - name: Run JavaScript security-focused lint rules
         shell: bash
         run: |
-          git ls-files -z -- '*.js' '*.mjs' | xargs -0 -r npx --yes eslint@9 \
+          git ls-files -z -- '*.js' '*.mjs' | xargs -0 -r npx --yes eslint@10.16.0 \
             --no-config-lookup \
             --rule 'no-eval:error' \
             --rule 'no-implied-eval:error' \
