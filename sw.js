@@ -73,6 +73,25 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  if (url.pathname === "/app.js" || url.pathname === "/style.css") {
+    event.respondWith((async () => {
+      const cache = await caches.open(STATIC_CACHE);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      const refresh = fetch(request).then(response => {
+        if (response && response.ok && response.type === "basic") {
+          return cache.put(request, response.clone()).then(() => response);
+        }
+        return response;
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(() => {}));
+        return cached;
+      }
+      return refresh.catch(() => Response.error());
+    })());
+    return;
+  }
+
   event.respondWith(
     caches.open(STATIC_CACHE).then(cache =>
       cache.match(request, { ignoreSearch: true }).then(cached =>
