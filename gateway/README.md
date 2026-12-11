@@ -16,6 +16,40 @@ containment settings. Do not re-enable a public Workers.dev endpoint until a
 real identity layer is deployed and tested. The studio AI button remains
 disabled until that work is complete.
 
+## Preferred private-user deployment path (decision)
+
+For this project, the first release is a private, owner-operated studio rather than a
+public multi-user API. Prefer **Cloudflare Access protecting the gateway Worker itself**
+with an explicit allow policy for the owner's verified email address. Do not use an
+"Everyone" or "all valid emails" allow rule.
+
+Cloudflare's Worker-level Access integration exposes the authenticated identity through
+the third `ctx` argument (`ctx.access` and `await ctx.access.getIdentity()`). The
+gateway should fail closed when Access did not authenticate the request, and should
+derive any per-user quota key from a verified identity rather than a browser-supplied
+email or header. Keep the existing per-IP limiter as an additional abuse-control layer.
+Only use identity fields returned by Access; never trust client-supplied identity data.
+
+Before enabling the Worker hostname, create and verify the Access application and its
+allow policy in Zero Trust. Then enable the required Worker hostname while Access is
+already protecting that Worker. Test both an unauthenticated request (must be denied)
+and the owner's authenticated request (may proceed). Do not expose an unprotected
+Workers.dev URL or preview URL during setup.
+
+**Frontend constraint:** the current studio is a separate static-site origin. Browser
+fetches to an Access-protected gateway need a deliberately tested login/session and
+CORS flow; do not assume an Access login redirect from an API fetch will work. Prefer
+serving the studio and gateway behind a compatible Access-protected same-site flow,
+or implement and test a deliberate browser login hand-off before enabling the AI button.
+Do not add reusable Access service tokens or application secrets to browser code.
+
+Turnstile may be added as bot mitigation, but it is not a user identity provider.
+Its token must be checked server-side through Siteverify and it does not replace Access
+identity verification.
+
+The initial Access policy should be owner-only. A future public-user product needs a
+separate account, authorization, abuse, and quota design before the policy is widened.
+
 ## Required future authentication design
 
 Use a protected Cloudflare Access application or another server-verified
