@@ -82,7 +82,13 @@ test("rejects quoted containment keys inside nested inline environment tables", 
     ), /Inline-table access settings are not allowed/);
   }
 });
-test("does not treat braces inside a quoted string as an inline table", () => {\n  assert.equal(validateWranglerContainment(\n    safeConfig + "HELP = '{ \\\"workers_dev\\\" = true }'\\n"\n  ), true);\n});\n\ntest("accepts a connect-src policy limited to self in the global block", () => {
+test("does not treat braces inside a quoted string as an inline table", () => {
+  assert.equal(validateWranglerContainment(
+    safeConfig + "HELP = '{ \"workers_dev\" = true }'\n"
+  ), true);
+});
+
+test("accepts a connect-src policy limited to self in the global block", () => {
   assert.equal(validateConnectSrc("/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n"), true);
 });
 
