@@ -8,7 +8,6 @@
 /node_modules/*               /404.html 302
 /README.md                    /404.html 302
 /wrangler.jsonc               /404.html 302
-/netlify.toml                 /404.html 302
 /.assetsignore                /404.html 302
 /.gitignore                   /404.html 302
 /UPLOAD-INSTRUCTIONS.txt      /404.html 302
