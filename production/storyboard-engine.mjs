@@ -51,7 +51,7 @@ export function validateStoryboard(job, scenes) {
     const sourceRefs = scene.sourceRefs ?? [];
     const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
-    if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length)) {
+    if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length || !isRecord(sourceLedger[ref]))) {
       errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
     }
     if (!Array.isArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
