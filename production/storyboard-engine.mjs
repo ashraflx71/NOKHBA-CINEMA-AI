@@ -102,7 +102,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
       sourceEvidence: (scene.sourceRefs ?? []).map(sourceRef => ({
         sourceRef,
         title: job.sourceLedger[sourceRef].title,
-        url: String(job.sourceLedger[sourceRef].url),
+        url: new URL(job.sourceLedger[sourceRef].url).href,
         publisher: job.sourceLedger[sourceRef].publisher,
         accessedAt: job.sourceLedger[sourceRef].accessedAt,
         supports: [...job.sourceLedger[sourceRef].supports]
@@ -155,7 +155,14 @@ export function storyboardToMarkdown(storyboard) {
     "- تنبيه: هذا مخطط إنتاج، وليس ملف فيديو مولّدًا.",
     ""
   ];
+  let exportCursor = 0;
   for (const scene of storyboard.scenes) {
+    if (!isRecord(scene) || !Number.isInteger(scene.durationSeconds) || scene.durationSeconds < 1) {
+      throw new TypeError("Every exported scene must have a positive integer duration.");
+    }
+    const startTimecode = timecode(exportCursor);
+    exportCursor += scene.durationSeconds;
+    const endTimecode = timecode(exportCursor);
     lines.push(
       "## " + escapeMarkdownText(scene.sceneId) + " — " + escapeMarkdownText(scene.title),
       "",
@@ -170,6 +177,9 @@ export function storyboardToMarkdown(storyboard) {
       "- الأصول المرتبطة: " + (scene.assetEvidence?.length ? scene.assetEvidence.map(asset => escapeMarkdownText(asset.assetId) + " (" + escapeMarkdownText(asset.kind) + ", " + escapeMarkdownText(asset.origin) + ", حالة الحقوق: " + escapeMarkdownText(asset.rightsStatus) + ")").join("؛ ") : "لا توجد"), 
       ""
     );
+  }
+  if (!Number.isInteger(storyboard.targetDurationSeconds) || exportCursor !== storyboard.targetDurationSeconds) {
+    throw new TypeError("Exported scene durations must match the storyboard target duration.");
   }
   lines.push("## مراجعات لازمة قبل الإنتاج", "", "- التحقق من المصادر والادعاءات الواقعية.", "- مراجعة حقوق كل صورة وصوت ومقطع.", "- مراجعة السلامة والملاءمة.", "- موافقة بشرية قبل التوليد أو النشر.", "");
   return lines.join("\n");
