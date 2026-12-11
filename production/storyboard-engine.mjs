@@ -24,9 +24,10 @@ export function validateStoryboard(job, scenes) {
   const assets = new Set(assetLedger.map(asset => asset?.assetId));
   let totalDuration = 0;
 
-  scenes.forEach((scene, index) => {
+  for (let index = 0; index < scenes.length; index += 1) {
+    const scene = scenes[index];
     const prefix = "Scene " + (index + 1) + ": ";
-    if (!isRecord(scene)) {
+    if (!Object.prototype.hasOwnProperty.call(scenes, index) || !isRecord(scene)) {
       errors.push(prefix + "must be an object.");
       return;
     }
@@ -145,6 +146,7 @@ export function storyboardToMarkdown(storyboard) {
       "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
       "- الحوار: " + (scene.dialogue || "لا يوجد"),
       "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
+      "- الادعاءات الواقعية: " + (scene.factualClaims?.length ? scene.factualClaims.join("؛ ") : "لا توجد"),
       "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
       "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
       ""
