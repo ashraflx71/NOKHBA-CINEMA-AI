@@ -61,9 +61,15 @@ test("requires a verified Access identity before consuming any request quota", a
   assert.equal(wrongUser.status, 403);
   assert.equal(limiterCalls, 0);
 
-  const validUser = await gateway.fetch(makeRequest(), env, makeAccessContext(" OWNER@example.com "));
-  assert.equal(validUser.status, 200);
-  assert.equal(limiterCalls, 1);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ response: "authorized" });
+  try {
+    const validUser = await gateway.fetch(makeRequest(), env, makeAccessContext(" OWNER@example.com "));
+    assert.equal(validUser.status, 200);
+    assert.equal(limiterCalls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("fails closed when the Access identity lookup throws or the allowlisted email is unset", async () => {
