@@ -211,7 +211,7 @@ async function handleAI(request, env, origin) {
         : status === 503 ? "AI service is temporarily unavailable."
           : "AI request could not be completed.";
       const retryAfter = upstream.headers.get("retry-after") || "";
-      const retryAfterSeconds = /^[0-9]{1,4}$/.test(retryAfter)
+      const retryAfterSeconds = /^[0-9]+$/.test(retryAfter)
         ? Math.min(3600, Math.max(1, Number(retryAfter)))
         : 60;
       const code = status === 403 ? "AI_CORE_FORBIDDEN"
