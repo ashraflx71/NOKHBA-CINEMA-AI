@@ -3,9 +3,6 @@ name: Free Security Scanning
 on:
   pull_request:
     branches: [main]
-  push:
-    branches:
-      - "security/gateway-containment-mainline-20261211"
   schedule:
     - cron: "23 2 * * *"
   workflow_dispatch:
