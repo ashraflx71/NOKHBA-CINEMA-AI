@@ -24,6 +24,7 @@ function securityHeaders(origin = null) {
     headers["access-control-allow-methods"] = "POST, OPTIONS";
     headers["access-control-allow-headers"] = "content-type";
     headers["access-control-max-age"] = "600";
+    headers["access-control-expose-headers"] = "Retry-After";
     headers.vary = "Origin";
   }
   return headers;
