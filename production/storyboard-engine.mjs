@@ -58,7 +58,7 @@ export function validateStoryboard(job, scenes) {
     if (!isDenseArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length || !isRecord(sourceLedger[ref]))) {
       errors.push(prefix + "sourceRefs must be a dense list pointing to existing sourceLedger entries.");
     }
-    if (!Array.isArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
+    if (!isDenseArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
     } else {
       for (const claim of factualClaims) {
@@ -102,7 +102,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
       sourceEvidence: (scene.sourceRefs ?? []).map(sourceRef => ({
         sourceRef,
         title: job.sourceLedger[sourceRef].title,
-        url: job.sourceLedger[sourceRef].url,
+        url: String(job.sourceLedger[sourceRef].url),
         publisher: job.sourceLedger[sourceRef].publisher,
         accessedAt: job.sourceLedger[sourceRef].accessedAt,
         supports: [...job.sourceLedger[sourceRef].supports]
@@ -137,7 +137,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
 
 function escapeMarkdownText(value) {
   const text = String(value ?? "").replaceAll("\r", " ").replaceAll("\n", " ");
-  const special = "\\\\`*_{}[]()#+.!|<>~-";
+  const special = "\\\\`*_{}[]()#+.!|<>~-&";
   return [...text].map(character => special.includes(character) ? "\\" + character : character).join("");
 }
 
