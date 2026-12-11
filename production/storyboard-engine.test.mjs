@@ -179,13 +179,14 @@ test("escapes untrusted scene and source text in Markdown export", () => {
     sceneId: "scene-01",
     title: "Title\n# injected heading",
     durationSeconds: 60,
-    visualDescription: "Description\n- injected list",
+    visualDescription: "Description\n- injected list <img src=x onerror=alert(1)>",
     sourceRefs: [0],
     factualClaims: ["A supported fact."]
   };
   const markdown = storyboardToMarkdown(createStoryboard(job, [scene]));
   assert.equal(markdown.includes("\n# injected heading"), false);
   assert.equal(markdown.includes("\n- injected list"), false);
+  assert.equal(markdown.includes("\\<img"), true);
   assert.match(markdown, /Publisher \\\*\\\*bold\\\*\\\*/);
   assert.equal(markdown.includes("Source \\# forged heading"), true);
 });
