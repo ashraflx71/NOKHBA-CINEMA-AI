@@ -1,0 +1,94 @@
+name: Free Security Scanning
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "security/gateway-containment-mainline-20261211"
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: free-security-scanning-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-scans:
+    name: Semgrep, Gitleaks, OSV and JavaScript checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out full history for secret scanning
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install pinned Semgrep Community Edition
+        shell: bash
+        run: |
+          python3 -m venv /tmp/semgrep-venv
+          /tmp/semgrep-venv/bin/python -m pip install --disable-pip-version-check semgrep==1.189.0
+
+      - name: Run Semgrep security audit and OWASP rules
+        shell: bash
+        run: |
+          /tmp/semgrep-venv/bin/semgrep scan \
+            --config p/security-audit \
+            --config p/owasp-top-ten \
+            --metrics=off \
+            --error .
+
+      - name: Scan repository history for exposed secrets with Gitleaks
+        shell: bash
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo" \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --redact --log-opts="--all" /repo
+
+      - name: Scan dependency lockfiles with OSV-Scanner
+        shell: bash
+        run: |
+          mapfile -t lockfiles < <(find . -type f \
+            \( -name package-lock.json -o -name npm-shrinkwrap.json -o -name pnpm-lock.yaml \
+            -o -name yarn.lock -o -name bun.lock -o -name bun.lockb -o -name Cargo.lock \
+            -o -name go.sum -o -name requirements.txt -o -name poetry.lock \
+            -o -name Pipfile.lock -o -name composer.lock -o -name Gemfile.lock \) \
+            -not -path './.git/*' -print)
+          if [ "${#lockfiles[@]}" -eq 0 ]; then
+            echo "::warning::No supported dependency lockfiles were found. OSV-Scanner cannot provide dependency coverage until lockfiles are committed."
+          else
+            printf 'Scanning %s dependency lockfile(s).\n' "${#lockfiles[@]}"
+            docker run --rm \
+              -v "${{ github.workspace }}:/repo:ro" \
+              ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde \
+              scan source -r /repo
+          fi
+
+      - name: Run npm audit when an npm lockfile exists
+        shell: bash
+        run: |
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
+            npm audit --audit-level=high
+          else
+            echo "::warning::npm audit skipped: no root npm lockfile is committed."
+          fi
+
+      - name: Run JavaScript security-focused lint rules
+        shell: bash
+        run: |
+          git ls-files -z -- '*.js' '*.mjs' | xargs -0 -r npx --yes eslint@9 \
+            --no-config-lookup \
+            --rule 'no-eval:error' \
+            --rule 'no-implied-eval:error' \
+            --rule 'no-new-func:error' \
+            --rule 'no-debugger:error' \
+            --rule 'no-unreachable:error' \
+            --rule 'no-duplicate-imports:error' \
+            --rule 'no-var:error'
