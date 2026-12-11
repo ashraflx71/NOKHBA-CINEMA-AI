@@ -12,3 +12,7 @@ production/
 scripts/
 wrangler.jsonc
 .assetsignore
+.netlify/
+.gitignore
+netlify.toml
+1795220101330(2)-1.jpg
