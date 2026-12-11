@@ -166,7 +166,7 @@ export function storyboardToMarkdown(storyboard) {
     lines.push(
       "## " + escapeMarkdownText(scene.sceneId) + " — " + escapeMarkdownText(scene.title),
       "",
-      " - التوقيت: " + startTimecode + " → " + endTimecode,
+      "- التوقيت: " + startTimecode + " → " + endTimecode,
       "- المدة: " + scene.durationSeconds + " ثانية",
       "- الوصف البصري: " + escapeMarkdownText(scene.visualDescription),
       "- التعليق الصوتي: " + escapeMarkdownText(scene.narration || "غير محدد"),
