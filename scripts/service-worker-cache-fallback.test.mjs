@@ -8,7 +8,7 @@ const STATIC_CACHE = "nokhba-cinema-static-v1.0.5";
 const PAGE_CACHE = "nokhba-cinema-pages-v1.0.5";
 const ORIGIN = "https://site.test";
 
-function makeHarness({ networkResponse, networkError, seeded = [] } = {}) {
+function makeHarness({ networkResponse, networkPromise, networkError, seeded = [] } = {}) {
   const listeners = new Map();
   const store = new Map();
   const keyOf = key => typeof key === "string" ? key : key.url;
@@ -47,7 +47,7 @@ function makeHarness({ networkResponse, networkError, seeded = [] } = {}) {
     Promise,
     fetch: async () => {
       if (networkError) throw networkError;
-      return networkResponse;
+      return networkPromise ?? networkResponse;
     },
   }, { filename: "sw.js" });
 
@@ -112,9 +112,11 @@ test("navigation continues to serve a healthy network response", async () => {
 });
 
 
-test("cached static assets return immediately and register background refresh synchronously", async () => {
+test("cached static assets return before a delayed background refresh completes", async () => {
+  let releaseNetwork;
+  const networkPromise = new Promise(resolve => { releaseNetwork = resolve; });
   const dispatch = makeHarness({
-    networkResponse: new Response("fresh stylesheet", { status: 200 }),
+    networkPromise,
     seeded: [[STATIC_CACHE, ORIGIN + "/style.css", new Response("cached stylesheet")]],
   });
   const responsePromise = dispatch({
@@ -126,6 +128,7 @@ test("cached static assets return immediately and register background refresh sy
   assert.equal(dispatch.lastWaitUntilCalls, 1, "background refresh must extend the event before it returns");
   const response = await responsePromise;
   assert.equal(await response.text(), "cached stylesheet");
+  releaseNetwork(new Response("fresh stylesheet", { status: 200 }));
 });
 
 test("a healthy network asset is returned when no cached copy exists", async () => {
