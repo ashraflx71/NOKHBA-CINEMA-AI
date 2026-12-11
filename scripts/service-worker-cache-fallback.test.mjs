@@ -128,7 +128,7 @@ test("cached static assets return immediately and register background refresh sy
   assert.equal(await response.text(), "cached stylesheet");
 });
 
-test("a healthy network asset is returned even when cache storage rejects the write", async () => {
+test("a healthy network asset is returned when no cached copy exists", async () => {
   const dispatch = makeHarness({
     networkResponse: new Response("fresh script", { status: 200 }),
   });
