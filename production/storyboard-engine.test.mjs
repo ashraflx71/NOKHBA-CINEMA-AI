@@ -260,7 +260,7 @@ test("escapes ampersands so literal HTML entity notation is preserved", () => {
 test("normalizes source URLs with embedded line breaks before snapshot and export", () => {
   const job = baseJob();
   job.sourceLedger = [{
-    title: "Reference", url: "https://example.org/a\\r\\nb", publisher: "Example Publisher",
+    title: "Reference", url: "https://example.org/a\r\nb", publisher: "Example Publisher",
     accessedAt: "2026-12-11", supports: []
   }];
   const expectedUrl = new URL(job.sourceLedger[0].url).href;
@@ -268,7 +268,7 @@ test("normalizes source URLs with embedded line breaks before snapshot and expor
     ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: []
   }]);
   assert.equal(storyboard.scenes[0].sourceEvidence[0].url, expectedUrl);
-  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl.replaceAll(".", "\\\\.")));
+  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl.replaceAll(".", "\\.")));
 });
 
 test("recomputes exported timecodes from edited scene durations", () => {
