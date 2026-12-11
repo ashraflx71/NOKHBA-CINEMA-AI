@@ -214,3 +214,44 @@ test("preserves validated source and asset evidence in the review handoff", () =
   assert.match(markdown, /Original source title/);
   assert.match(markdown, /حالة الحقوق: verified/);
 });
+
+
+test("rejects sparse factual claim arrays", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference", url: "https://example.org/reference", publisher: "Example Publisher",
+    accessedAt: "2026-12-11", supports: new Array(1)
+  }];
+  const sparseClaims = new Array(1);
+  assert.ok(validateStoryboard(job, [{
+    ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: sparseClaims
+  }]).some(error => error.includes("factualClaims must contain")));
+});
+
+test("snapshots source URLs as immutable text", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Reference", url: new URL("https://example.org/original"), publisher: "Example Publisher",
+    accessedAt: "2026-12-11", supports: []
+  }];
+  const storyboard = createStoryboard(job, [{
+    ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: []
+  }]);
+  job.sourceLedger[0].url.pathname = "/changed";
+  assert.equal(storyboard.scenes[0].sourceEvidence[0].url, "https://example.org/original");
+});
+
+test("escapes ampersands so literal HTML entity notation is preserved", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference", url: "https://example.org/reference", publisher: "Example Publisher",
+    accessedAt: "2026-12-11", supports: ["The HTML entity &copy; denotes copyright."]
+  }];
+  const markdown = storyboardToMarkdown(createStoryboard(job, [{
+    ...scenes[0], durationSeconds: 60, sourceRefs: [0],
+    factualClaims: ["The HTML entity &copy; denotes copyright."]
+  }]));
+  assert.ok(markdown.includes("\\&copy;"));
+});
