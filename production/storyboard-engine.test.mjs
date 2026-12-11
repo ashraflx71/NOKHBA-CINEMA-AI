@@ -107,7 +107,7 @@ test("includes factual claims in the Arabic Markdown review export", () => {
     factualClaims: ["The site opened in 1900."]
   };
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
-  assert.match(markdown, /الادعاءات الواقعية: The site opened in 1900\./);
+  assert.match(markdown, /الادعاءات الواقعية: The site opened in 1900\\\./);
   assert.match(markdown, /مراجع المصادر: \[0\] Reference/);
 });
 
