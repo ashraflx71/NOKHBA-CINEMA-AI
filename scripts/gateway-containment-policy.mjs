@@ -51,7 +51,7 @@ export function validateWranglerContainment(config) {
     if (key.includes(".") && ["workers_dev", "preview_urls"].includes(finalDottedSegment)) {
       throw new Error(`Dotted ${finalDottedSegment} settings are not allowed at line ${index + 1}.`);
     }
-    if (/[{]/.test(rawValue) && /(?:^|[,\s{])(?:workers_dev|preview_urls)\s*=/.test(rawValue)) {
+    if (/[{]/.test(rawValue) && /(?:^|[,\s{])(?:[A-Za-z0-9_-]+\.)*(?:workers_dev|preview_urls)\s*=/.test(rawValue)) {
       throw new Error(`Inline-table access settings are not allowed at line ${index + 1}.`);
     }
 
