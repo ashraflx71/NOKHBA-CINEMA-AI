@@ -129,9 +129,9 @@ async function checkIpLimit(request, env) {
     return decision.success;
   };
 
-  // Per-IP protection is not a shared application budget. Enforce both buckets.
+  // Origin is not authentication. Keep anonymous quota isolated per source IP;
+  // never let one caller drain a shared bucket for every visitor.
   if (!await checkBucket(ipKey, 5)) return "limited";
-  if (!await checkBucket("cinema-global-budget", 5)) return "limited";
   return "allowed";
 }
 
