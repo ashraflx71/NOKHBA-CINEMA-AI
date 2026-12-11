@@ -60,6 +60,21 @@ test("rejects duplicate access settings in the same TOML table", () => {
   ), /Duplicate workers_dev/);
 });
 
+test("rejects dotted environment overrides", () => {
+  assert.throws(() => validateWranglerContainment(
+    safeConfig + "env.production.workers_dev = true\n"
+  ), /Dotted workers_dev settings are not allowed/);
+  assert.throws(() => validateWranglerContainment(
+    safeConfig + "env.production.preview_urls = true\n"
+  ), /Dotted preview_urls settings are not allowed/);
+});
+
+test("rejects inline-table environment overrides", () => {
+  assert.throws(() => validateWranglerContainment(
+    safeConfig + "env = { production = { workers_dev = true } }\n"
+  ), /Inline-table access settings are not allowed/);
+});
+
 test("accepts a connect-src policy limited to self in the global block", () => {
   assert.equal(validateConnectSrc("/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n"), true);
 });
