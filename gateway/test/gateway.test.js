@@ -244,6 +244,7 @@ test("preserves Retry-After for empty or non-JSON AI CORE 429 responses", async 
     const response = await gateway.fetch(makeRequest(), makeEnv());
     assert.equal(response.status, 429);
     assert.equal(response.headers.get("retry-after"), "17");
+    assert.equal(response.headers.get("access-control-expose-headers"), "Retry-After");
     assert.equal((await response.json()).code, "AI_CORE_RATE_LIMITED");
   } finally {
     globalThis.fetch = originalFetch;
