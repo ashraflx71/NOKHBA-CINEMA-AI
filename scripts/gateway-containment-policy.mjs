@@ -1,52 +1,111 @@
-export function validateWranglerContainment(config) {
-  let section = "";
-  const root = new Map();
-  const scoped = [];
-  for (const [index, rawLine] of config.split(/\r?\n/).entries()) {
-    const line = rawLine.replace(/\s+#.*$/, "").trim();
-    if (!line || line.startsWith("#")) continue;
-    const table = line.match(/^\[([^\]]+)\]$/);
-    if (table) {
-      section = table[1].trim();
+function stripTomlComment(line) {
+  let quote = null;
+  let escaped = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const char = line[i];
+    if (quote === '"' && char === "\\" && !escaped) {
+      escaped = true;
       continue;
     }
-    const assignment = line.match(/^(workers_dev|preview_urls)\s*=\s*(.+)$/);
-    if (!assignment) continue;
-    const value = assignment[2].trim();
-    if (value !== "true" && value !== "false") {
-      throw new Error(`Invalid ${assignment[1]} boolean at line ${index + 1}.`);
+    if ((char === '"' || char === "'") && !escaped) {
+      if (quote === char) quote = null;
+      else if (quote === null) quote = char;
     }
-    const entry = { key: assignment[1], value: value === "true", section };
-    if (!section) root.set(entry.key, entry.value);
-    else scoped.push(entry);
+    if (char === "#" && quote === null) return line.slice(0, i);
+    escaped = false;
   }
+  return line;
+}
+
+export function validateWranglerContainment(config) {
+  let section = "";
+  const values = new Map();
+  for (const [index, rawLine] of config.split(/\r?\n/).entries()) {
+    const line = stripTomlComment(rawLine).trim();
+    if (!line) continue;
+
+    const table = line.match(/^\[\[?([^\]]+)\]\]?$/);
+    if (table) {
+      section = table[1].trim();
+      if (!section || line.startsWith("[[") !== line.endsWith("]]")) {
+        throw new Error(`Invalid TOML table declaration at line ${index + 1}.`);
+      }
+      continue;
+    }
+    if (/^\[/.test(line)) throw new Error(`Invalid TOML table declaration at line ${index + 1}.`);
+
+    const assignment = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.*?)\s*$/);
+    if (!assignment) {
+      if (/^(?:workers_dev|preview_urls)\b/.test(line)) {
+        throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
+      }
+      continue;
+    }
+    const [, key, rawValue] = assignment;
+    if (!["workers_dev", "preview_urls"].includes(key)) continue;
+    if (rawValue !== "true" && rawValue !== "false") {
+      throw new Error(`Invalid ${key} boolean at line ${index + 1}.`);
+    }
+    const scopedKey = `${section}::${key}`;
+    if (values.has(scopedKey)) {
+      throw new Error(`Duplicate ${key} setting in ${section || "the top-level table"}.`);
+    }
+    values.set(scopedKey, rawValue === "true");
+  }
+
   for (const key of ["workers_dev", "preview_urls"]) {
-    if (root.get(key) !== false) {
+    if (values.get(`::${key}`) !== false) {
       throw new Error(`Top-level ${key} must be explicitly false.`);
     }
   }
-  const unsafeOverride = scoped.find(({ value }) => value === true);
-  if (unsafeOverride) {
-    throw new Error(`${unsafeOverride.key} must not be enabled in [${unsafeOverride.section}].`);
+  for (const [scopedKey, value] of values) {
+    const separator = scopedKey.lastIndexOf("::");
+    const sectionName = scopedKey.slice(0, separator);
+    const key = scopedKey.slice(separator + 2);
+    if (sectionName && value === true) {
+      throw new Error(`${key} must not be enabled in [${sectionName}].`);
+    }
   }
   return true;
 }
 
 export function validateConnectSrc(headersFile) {
-  const policies = headersFile.split(/\r?\n/)
-    .map((line) => line.match(/^\s*Content-Security-Policy:\s*(.+)$/i)?.[1])
-    .filter(Boolean);
-  if (!policies.length) throw new Error("A Content-Security-Policy header is required.");
-  for (const policy of policies) {
-    const directives = policy.split(";").map((part) => part.trim()).filter(Boolean);
-    const connectDirectives = directives.filter((part) => /^connect-src(?:\s|$)/i.test(part));
-    if (connectDirectives.length !== 1) {
-      throw new Error("CSP must contain exactly one explicit connect-src directive.");
+  let currentPath = null;
+  let wildcardBlocks = 0;
+  const policies = [];
+
+  for (const rawLine of headersFile.split(/\r?\n/)) {
+    if (!rawLine.trim() || /^\s*#/.test(rawLine)) continue;
+    if (!/^\s/.test(rawLine)) {
+      currentPath = rawLine.trim();
+      if (currentPath === "/*") wildcardBlocks += 1;
+      continue;
     }
-    const sources = connectDirectives[0].split(/\s+/).slice(1);
-    if (sources.length !== 1 || sources[0] !== "'self'") {
-      throw new Error("CSP connect-src must allow only 'self' while the gateway is contained.");
+
+    const header = rawLine.trim();
+    if (/^!\s*Content-Security-Policy\b/i.test(header)) {
+      throw new Error("Content-Security-Policy removal is not allowed while gateway containment is required.");
     }
+    const match = header.match(/^Content-Security-Policy:\s*(.+)$/i);
+    if (match) {
+      if (currentPath !== "/*") {
+        throw new Error("Content-Security-Policy must be defined only in the global /* header block.");
+      }
+      policies.push(match[1]);
+    }
+  }
+
+  if (wildcardBlocks !== 1 || policies.length !== 1) {
+    throw new Error("Exactly one global /* block with one Content-Security-Policy header is required.");
+  }
+  const directives = policies[0].split(";").map((part) => part.trim()).filter(Boolean);
+  const connectDirectives = directives.filter((part) => /^connect-src(?:\s|$)/i.test(part));
+  if (connectDirectives.length !== 1) {
+    throw new Error("CSP must contain exactly one explicit connect-src directive.");
+  }
+  const sources = connectDirectives[0].split(/\s+/).slice(1);
+  if (sources.length !== 1 || sources[0] !== "'self'") {
+    throw new Error("CSP connect-src must allow only 'self' while the gateway is contained.");
   }
   return true;
 }
