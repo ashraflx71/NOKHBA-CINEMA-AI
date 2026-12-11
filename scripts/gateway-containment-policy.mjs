@@ -34,14 +34,21 @@ export function validateWranglerContainment(config) {
     }
     if (/^\[/.test(line)) throw new Error(`Invalid TOML table declaration at line ${index + 1}.`);
 
-    const assignment = line.match(/^([A-Za-z0-9_-]+)\s*=\s*(.*?)\s*$/);
-    if (!assignment) {
-      if (/^(?:workers_dev|preview_urls)\b/.test(line)) {
+    const separator = line.indexOf("=");
+    if (separator < 0) {
+      if (line.startsWith("workers_dev") || line.startsWith("preview_urls")) {
         throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
       }
       continue;
     }
-    const [, key, rawValue] = assignment;
+    const key = line.slice(0, separator).trim();
+    const rawValue = line.slice(separator + 1).trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(key)) {
+      if (key === "workers_dev" || key === "preview_urls") {
+        throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
+      }
+      continue;
+    }
     if (!["workers_dev", "preview_urls"].includes(key)) continue;
     if (rawValue !== "true" && rawValue !== "false") {
       throw new Error(`Invalid ${key} boolean at line ${index + 1}.`);
@@ -86,12 +93,14 @@ export function validateConnectSrc(headersFile) {
     if (/^!\s*Content-Security-Policy\b/i.test(header)) {
       throw new Error("Content-Security-Policy removal is not allowed while gateway containment is required.");
     }
-    const match = header.match(/^Content-Security-Policy:\s*(.+)$/i);
-    if (match) {
+    const cspPrefix = "Content-Security-Policy:";
+    if (header.slice(0, cspPrefix.length).toLowerCase() === cspPrefix.toLowerCase()) {
       if (currentPath !== "/*") {
         throw new Error("Content-Security-Policy must be defined only in the global /* header block.");
       }
-      policies.push(match[1]);
+      const policy = header.slice(cspPrefix.length).trim();
+      if (!policy) throw new Error("Content-Security-Policy must not be empty.");
+      policies.push(policy);
     }
   }
 
