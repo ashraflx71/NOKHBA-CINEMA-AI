@@ -6,10 +6,12 @@ NOKHBA AI CORE.
 
 ## Security status: intentionally not publicly deployed
 
-The gateway is **not ready for public use**. The current request handler checks
-browser Origin and rate limits, but neither is user authentication. A non-browser
-client can forge an Origin header. The server-side `CINEMA_APP_KEY` authenticates
-the gateway to AI CORE; it does not authenticate a person calling this gateway.
+The gateway is **not ready for public use**. The Worker now fails closed unless
+Cloudflare Access supplied `ctx.access`, `getIdentity()` returned an email, and
+that email matches the server-side `ACCESS_ALLOWED_EMAIL` allowlist. Browser
+Origin checks and rate limits remain defense-in-depth, not authentication. The
+server-side `CINEMA_APP_KEY` authenticates the gateway to AI CORE; it does not
+authenticate a person calling this gateway.
 
 For that reason, `workers_dev = false` and `preview_urls = false` are mandatory
 containment settings. Do not re-enable a public Workers.dev endpoint until a
@@ -53,11 +55,13 @@ separate account, authorization, abuse, and quota design before the policy is wi
 ## Required future authentication design
 
 Use a protected Cloudflare Access application or another server-verified
-identity provider. The gateway must validate the signed identity assertion
-(server-side, including issuer, audience, signature, and expiry) before any
-quota reservation or AI CORE request. CORS/Origin checks remain defense-in-depth
-only. Do not put Access service tokens, application keys, or other secrets in
-the browser. A static site must not receive a reusable secret.
+identity provider. The gateway must receive a Worker invocation authenticated by Cloudflare Access
+and validate the identity through `ctx.access.getIdentity()` against the exact
+server-side `ACCESS_ALLOWED_EMAIL` allowlist before any quota reservation or AI
+CORE request. Cloudflare documents this Worker-level integration and its
+`ctx.access` contract. Do not replace it with a browser-supplied email, Origin,
+service token, or reusable secret. Do not put Access service tokens, application
+keys, or other secrets in the browser.
 
 Before activation, add tests for missing identity, malformed/invalid signature,
 wrong issuer/audience, expired identity, valid identity, rate-limit behavior,
@@ -71,6 +75,9 @@ Policy together, then test the deployed flow end-to-end.
 - `CINEMA_APP_KEY`: server-side secret matching the Cinema application
   credential configured in NOKHBA AI CORE. Never paste it into GitHub or
   website source.
+- `ACCESS_ALLOWED_EMAIL`: exact email address permitted to use the private
+  gateway. Configure it as a Worker variable; the Worker compares it with the
+  authenticated identity returned by Cloudflare Access. Do not use a wildcard.
 - `IP_RATE_LIMITER`: Durable Object binding and SQLite migration declared in
   `wrangler.toml`.
 
