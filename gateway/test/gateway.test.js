@@ -251,6 +251,21 @@ test("preserves Retry-After for empty or non-JSON AI CORE 429 responses", async 
   }
 });
 
+test("caps very large numeric Retry-After values at one hour", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("rate limited", {
+    status: 429,
+    headers: { "retry-after": "10000", "content-type": "text/plain" },
+  });
+  try {
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("retry-after"), "3600");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("identifies an AI CORE upstream 403 separately from an origin rejection", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => Response.json({ error: "forbidden" }, { status: 403 });
