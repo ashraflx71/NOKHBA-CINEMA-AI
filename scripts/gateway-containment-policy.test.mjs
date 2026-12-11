@@ -17,7 +17,7 @@ test("rejects a production table that overrides workers_dev to true", () => {
 for (const key of ["workers_dev", "'workers_dev'", '"workers_dev"']) {
   test(`rejects an enabled production workers_dev key written as ${key}`, () => {
     assert.throws(() => validateWranglerContainment(
-      safeConfig + `[env.production]\\n${key} = true\\n`
+      safeConfig + "[env.production]\n" + key + " = true\n"
     ), /workers_dev must not be enabled/);
   });
 }
@@ -25,7 +25,7 @@ for (const key of ["workers_dev", "'workers_dev'", '"workers_dev"']) {
 for (const key of ["preview_urls", "'preview_urls'", '"preview_urls"']) {
   test(`rejects an enabled production preview_urls key written as ${key}`, () => {
     assert.throws(() => validateWranglerContainment(
-      safeConfig + `[env.production]\\n${key} = true\\n`
+      safeConfig + "[env.production]\n" + key + " = true\n"
     ), /preview_urls must not be enabled/);
   });
 }
