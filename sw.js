@@ -83,34 +83,27 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Start refresh and register its lifetime synchronously while the fetch
+  // event is dispatching. Cache writes are best-effort and never replace a
+  // successful network response with an error.
+  const cachePromise = caches.open(STATIC_CACHE);
+  const networkPromise = fetch(request);
+  event.waitUntil(Promise.all([cachePromise, networkPromise]).then(async ([cache, response]) => {
+    if (response && response.ok && response.type === "basic") {
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+  }).catch(() => {}));
+
   event.respondWith((async () => {
-    const cache = await caches.open(STATIC_CACHE);
+    const cache = await cachePromise;
     // Prefer the exact versioned URL; fall back to the shell asset only when
     // no exact entry exists, so a refreshed query-string asset can take effect.
     const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
-
-    if (cached) {
-      // Return an available asset immediately. Refresh in the background and
-      // keep the update alive without making page rendering wait for the network.
-      event.waitUntil((async () => {
-        try {
-          const response = await fetch(request);
-          if (response && response.ok && response.type === "basic") {
-            await cache.put(request, response.clone()).catch(() => {});
-          }
-        } catch {
-          // The cached response remains usable when the network is unavailable.
-        }
-      })());
-      return cached;
-    }
+    if (cached) return cached;
 
     try {
-      const response = await fetch(request);
-      if (response && response.ok && response.type === "basic") {
-        await cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
+      // Reuse the already-started request when no cached copy is available.
+      return await networkPromise;
     } catch {
       return Response.error();
     }
