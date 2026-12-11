@@ -1,6 +1,6 @@
 # NOKHBA CINEMA AI Gateway
 
-This is a separate server-side gateway for the Netlify production frontend. It keeps the
+This is a separate server-side gateway for the NOKHBA CINEMA frontend. It keeps the
 Cinema application credential out of browser JavaScript and forwards validated
 text requests to NOKHBA AI CORE.
 
@@ -12,7 +12,7 @@ Configure these values on the **nokhba-cinema-ai-gateway** Worker:
 - Secret `CINEMA_APP_KEY`: the same application credential configured for the
   `cinema` application in NOKHBA AI CORE. Never paste it into GitHub or the
   website source.
-- Variable `ALLOWED_ORIGINS`: the exact Netlify production origin `https://nokhba-cinema-ai.netlify.app`, the legacy Workers.dev frontend origin `https://nokhba-cinema-ai.ashraflx71.workers.dev`, and the GitHub Pages fallback origin `https://ashraflx71.github.io`. The repository path `/NOKHBA-CINEMA-AI/` is not part of a web origin.
+- Variable `ALLOWED_ORIGINS`: the exact Workers.dev frontend origin `https://nokhba-cinema-ai.ashraflx71.workers.dev` and the GitHub Pages fallback origin `https://ashraflx71.github.io`. The repository path `/NOKHBA-CINEMA-AI/` is not part of a web origin. Netlify is intentionally excluded.
 
 The Worker also requires its `IP_RATE_LIMITER` Durable Object binding and the
 SQLite migration declared in `wrangler.toml`.
