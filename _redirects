@@ -5,7 +5,6 @@
 /docs/*                       /404.html   302
 /.github/*                    /404.html   302
 /.wrangler/*                  /404.html   302
-/.netlify/*                   /404.html   302
 /node_modules/*               /404.html   302
 /README.md                    /404.html   302
 /wrangler.jsonc               /404.html   302
