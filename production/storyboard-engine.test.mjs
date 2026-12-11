@@ -223,6 +223,61 @@ test("preserves validated source and asset evidence in the review handoff", () =
 });
 
 
+test("rejects storyboard exports when claims, source references, asset IDs or evidence become stale", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [
+    {
+      title: "Primary source", url: "https://example.org/primary", publisher: "Publisher A",
+      accessedAt: "2026-12-11", supports: ["The site opened in 1900."]
+    },
+    {
+      title: "Alternate source", url: "https://example.org/alternate", publisher: "Publisher B",
+      accessedAt: "2026-12-11", supports: ["The site opened in 1900."]
+    }
+  ];
+  job.assetLedger = [
+    { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified" },
+    { assetId: "asset-2", kind: "image", origin: "original", rightsStatus: "verified" }
+  ];
+  const scene = {
+    ...scenes[0],
+    durationSeconds: 60,
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."],
+    assetIds: ["asset-1"]
+  };
+  const storyboard = createStoryboard(job, [scene]);
+
+  const changedClaim = structuredClone(storyboard);
+  changedClaim.scenes[0].factualClaims[0] = "An unsupported replacement claim.";
+  assert.throws(
+    () => storyboardToMarkdown(changedClaim, job),
+    /factual claim has no exact supporting source statement/
+  );
+
+  const changedSource = structuredClone(storyboard);
+  changedSource.scenes[0].sourceRefs = [1];
+  assert.throws(
+    () => storyboardToMarkdown(changedSource, job),
+    /Scene evidence no longer matches the validated production job/
+  );
+
+  const changedAsset = structuredClone(storyboard);
+  changedAsset.scenes[0].assetIds = ["asset-2"];
+  assert.throws(
+    () => storyboardToMarkdown(changedAsset, job),
+    /Scene evidence no longer matches the validated production job/
+  );
+
+  const changedEvidence = structuredClone(storyboard);
+  changedEvidence.scenes[0].sourceEvidence[0].title = "Tampered evidence";
+  assert.throws(
+    () => storyboardToMarkdown(changedEvidence, job),
+    /Scene evidence no longer matches the validated production job/
+  );
+});
+
 test("rejects sparse factual claim arrays", () => {
   const job = baseJob();
   job.contentType = "documentary";
