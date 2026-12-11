@@ -24,6 +24,7 @@ function securityHeaders(origin = null) {
     headers["access-control-allow-methods"] = "POST, OPTIONS";
     headers["access-control-allow-headers"] = "content-type";
     headers["access-control-max-age"] = "600";
+    headers["access-control-expose-headers"] = "Retry-After";
     headers.vary = "Origin";
   }
   return headers;
@@ -104,28 +105,34 @@ async function checkIpLimit(request, env) {
   }
 
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-  const key = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
-  if (!stub || typeof stub.fetch !== "function") {
-    throw new Error("Rate limiter binding is unavailable.");
-  }
-  const response = await stub.fetch("https://cinema-rate-limiter.internal/check", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ limit: 5, windowMs: 60_000 }),
-  });
-  if (!response.ok) throw new Error("Rate limiter request failed.");
+  const ipKey = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const checkBucket = async (key, limit) => {
+    const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
+    if (!stub || typeof stub.fetch !== "function") {
+      throw new Error("Rate limiter binding is unavailable.");
+    }
+    const response = await stub.fetch("https://cinema-rate-limiter.internal/check", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ limit, windowMs: 60_000 }),
+    });
+    if (!response.ok) throw new Error("Rate limiter request failed.");
+    let decision;
+    try {
+      decision = await response.json();
+    } catch {
+      throw new Error("Rate limiter returned invalid JSON.");
+    }
+    if (typeof decision?.success !== "boolean") {
+      throw new Error("Rate limiter returned an invalid decision.");
+    }
+    return decision.success;
+  };
 
-  let decision;
-  try {
-    decision = await response.json();
-  } catch {
-    throw new Error("Rate limiter returned invalid JSON.");
-  }
-  if (typeof decision?.success !== "boolean") {
-    throw new Error("Rate limiter returned an invalid decision.");
-  }
-  return decision.success ? "allowed" : "limited";
+  // Per-IP protection is not a shared application budget. Enforce both buckets.
+  if (!await checkBucket(ipKey, 5)) return "limited";
+  if (!await checkBucket("cinema-global-budget", 5)) return "limited";
+  return "allowed";
 }
 
 function validCoreUrl(value) {
@@ -190,13 +197,12 @@ async function handleAI(request, env, origin) {
       },
       body: JSON.stringify({ messages: validated.messages }),
       signal: AbortSignal.timeout(20_000),
+      redirect: "manual",
     });
 
-    let payload;
-    try {
-      payload = await upstream.json();
-    } catch {
-      return json({ error: "AI service returned an invalid response." }, 502, securityHeaders(origin));
+    // Never forward the server-side credential through an upstream redirect.
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return json({ error: "AI service returned an unexpected redirect." }, 502, securityHeaders(origin));
     }
 
     if (!upstream.ok) {
@@ -204,10 +210,24 @@ async function handleAI(request, env, origin) {
       const message = status === 429 ? "AI request limit reached. Please try again shortly."
         : status === 503 ? "AI service is temporarily unavailable."
           : "AI request could not be completed.";
-      return json({ error: message }, status, {
+      const retryAfter = upstream.headers.get("retry-after") || "";
+      const retryAfterSeconds = /^[0-9]{1,4}$/.test(retryAfter)
+        ? Math.min(3600, Math.max(1, Number(retryAfter)))
+        : 60;
+      const code = status === 403 ? "AI_CORE_FORBIDDEN"
+        : status === 429 ? "AI_CORE_RATE_LIMITED"
+          : "AI_CORE_UPSTREAM_ERROR";
+      return json({ error: message, code }, status, {
         ...securityHeaders(origin),
-        ...(status === 429 ? { "retry-after": "60" } : {}),
+        ...(status === 429 ? { "retry-after": String(retryAfterSeconds) } : {}),
       });
+    }
+
+    let payload;
+    try {
+      payload = await upstream.json();
+    } catch {
+      return json({ error: "AI service returned an invalid response." }, 502, securityHeaders(origin));
     }
     if (typeof payload?.response !== "string" || !payload.response.trim()) {
       return json({ error: "AI service returned no text." }, 502, securityHeaders(origin));
@@ -232,7 +252,7 @@ export default {
 
     const origin = request.headers.get("Origin");
     if (!origin || !allowedOrigins(env).has(origin)) {
-      return json({ error: "Origin not allowed." }, 403, securityHeaders());
+      return json({ error: "Origin not allowed.", code: "ORIGIN_NOT_ALLOWED" }, 403, securityHeaders());
     }
     return handleAI(request, env, origin);
   },
