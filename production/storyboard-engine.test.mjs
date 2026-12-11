@@ -108,7 +108,7 @@ test("includes factual claims in the Arabic Markdown review export", () => {
   };
   const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
   assert.match(markdown, /الادعاءات الواقعية: The site opened in 1900\./);
-  assert.match(markdown, /مراجع المصادر: 0/);
+  assert.match(markdown, /مراجع المصادر: \\[0\\] Reference/);
 });
 
 test("rejects source references that point to empty ledger slots", () => {
@@ -121,7 +121,7 @@ test("rejects source references that point to empty ledger slots", () => {
     factualClaims: []
   };
   const errors = validateStoryboard(job, [candidate]);
-  assert.ok(errors.some(error => error.includes("sourceRefs must point to existing sourceLedger entries")));
+  assert.ok(errors.some(error => error.includes("sourceRefs must be a dense list pointing to existing sourceLedger entries")));
   assert.throws(() => createStoryboard(job, [candidate]), TypeError);
 });
 
