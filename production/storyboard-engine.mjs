@@ -109,7 +109,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
       })),
       factualClaims: [...(scene.factualClaims ?? [])],
       assetIds: [...(scene.assetIds ?? [])],
-      assetEvidence: (scene.assetIds ?? []).map(assetId => ({ ...job.assetLedger.find(asset => asset.assetId === assetId) })), 
+      assetEvidence: (scene.assetIds ?? []).map(assetId => ({ ...job.assetLedger.find(asset => asset?.assetId === assetId) })), 
       startSeconds,
       endSeconds: cursor,
       startTimecode: timecode(startSeconds),
@@ -135,33 +135,39 @@ export function createStoryboard(job, scenes, now = new Date()) {
   };
 }
 
+function escapeMarkdownText(value) {
+  return String(value ?? "")
+    .replace(/[\\r\\n]+/g, " ")
+    .replace(/([\\\\`*_{}\\[\\]()#+.!|>~-])/g, "\\\\$1");
+}
+
 export function storyboardToMarkdown(storyboard) {
   if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
     throw new TypeError("A valid storyboard object is required.");
   }
   const lines = [
-    "# مخطط المشاهد — " + storyboard.jobId,
+    "# مخطط المشاهد — " + escapeMarkdownText(storyboard.jobId),
     "",
     "- الحالة: مسودة قابلة للمراجعة",
     "- المدة المستهدفة: " + storyboard.targetDurationSeconds + " ثانية",
-    "- الأبعاد: " + storyboard.aspectRatio,
-    "- اللغة: " + storyboard.locale,
+    "- الأبعاد: " + escapeMarkdownText(storyboard.aspectRatio),
+    "- اللغة: " + escapeMarkdownText(storyboard.locale),
     "- تنبيه: هذا مخطط إنتاج، وليس ملف فيديو مولّدًا.",
     ""
   ];
   for (const scene of storyboard.scenes) {
     lines.push(
-      "## " + scene.sceneId + " — " + scene.title,
+      "## " + escapeMarkdownText(scene.sceneId) + " — " + escapeMarkdownText(scene.title),
       "",
       "- التوقيت: " + scene.startTimecode + " → " + scene.endTimecode,
       "- المدة: " + scene.durationSeconds + " ثانية",
-      "- الوصف البصري: " + scene.visualDescription,
-      "- التعليق الصوتي: " + (scene.narration || "غير محدد"),
-      "- الحوار: " + (scene.dialogue || "لا يوجد"),
-      "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
-      "- الادعاءات الواقعية: " + (scene.factualClaims?.length ? scene.factualClaims.join("؛ ") : "لا توجد"),
-      "- مراجع المصادر: " + (scene.sourceEvidence?.length ? scene.sourceEvidence.map(source => "[" + source.sourceRef + "] " + source.title + " — " + source.publisher + " — " + source.url + " (اطلاع: " + source.accessedAt + ")").join("؛ ") : "لا توجد"),
-      "- الأصول المرتبطة: " + (scene.assetEvidence?.length ? scene.assetEvidence.map(asset => asset.assetId + " (" + asset.kind + ", " + asset.origin + ", حالة الحقوق: " + asset.rightsStatus + ")").join("؛ ") : "لا توجد"), 
+      "- الوصف البصري: " + escapeMarkdownText(scene.visualDescription),
+      "- التعليق الصوتي: " + escapeMarkdownText(scene.narration || "غير محدد"),
+      "- الحوار: " + escapeMarkdownText(scene.dialogue || "لا يوجد"),
+      "- النص الظاهر: " + escapeMarkdownText(scene.onScreenText || "لا يوجد"),
+      "- الادعاءات الواقعية: " + (scene.factualClaims?.length ? scene.factualClaims.map(escapeMarkdownText).join("؛ ") : "لا توجد"),
+      "- مراجع المصادر: " + (scene.sourceEvidence?.length ? scene.sourceEvidence.map(source => "[" + source.sourceRef + "] " + escapeMarkdownText(source.title) + " — " + escapeMarkdownText(source.publisher) + " — " + escapeMarkdownText(source.url) + " (اطلاع: " + escapeMarkdownText(source.accessedAt) + ")").join("؛ ") : "لا توجد"),
+      "- الأصول المرتبطة: " + (scene.assetEvidence?.length ? scene.assetEvidence.map(asset => escapeMarkdownText(asset.assetId) + " (" + escapeMarkdownText(asset.kind) + ", " + escapeMarkdownText(asset.origin) + ", حالة الحقوق: " + escapeMarkdownText(asset.rightsStatus) + ")").join("؛ ") : "لا توجد"), 
       ""
     );
   }
