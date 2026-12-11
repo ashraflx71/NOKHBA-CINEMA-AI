@@ -31,6 +31,9 @@ def main() -> None:
     require(parsed.scheme == "https"
             and parsed.hostname == "nokhba-ai-core.ashraflx71.workers.dev"
             and parsed.path == "/api/ai"
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
             and not parsed.query
             and not parsed.fragment,
             "AI_CORE_URL must be the exact HTTPS NOKHBA AI CORE /api/ai endpoint")
