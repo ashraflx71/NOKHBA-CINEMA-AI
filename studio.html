@@ -637,6 +637,7 @@ async function createAIScript() {
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
+  let retryAfterSeconds = 60;
   try {
     const response = await fetch(AI_GATEWAY_URL, {
       method: "POST",
@@ -654,7 +655,13 @@ async function createAIScript() {
     }
 
     if (!response.ok) {
-      if (response.status === 429) throw new Error("quota");
+      if (response.status === 429) {
+        const retryAfter = Number(response.headers.get("retry-after"));
+        if (Number.isInteger(retryAfter) && retryAfter > 0) {
+          retryAfterSeconds = Math.min(3600, retryAfter);
+        }
+        throw new Error("quota");
+      }
       if (response.status === 503) throw new Error("unavailable");
       if (response.status === 403) {
         throw new Error(payload.code === "ORIGIN_NOT_ALLOWED" ? "origin" : "upstream-forbidden");
@@ -687,7 +694,6 @@ async function createAIScript() {
       return;
     }
     const messages = {
-      quota: "تم بلوغ حد الطلبات مؤقتاً. انتظر دقيقة ثم حاول مجدداً.",
       unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
       origin: "تم رفض مصدر الصفحة لأسباب أمنية. يحتاج إعداد النطاق إلى مراجعة.",
       "upstream-forbidden": "رفض المحرك المركزي الطلب. تحقق من اعتماد تطبيق السينما وصلاحياته.",
@@ -698,7 +704,9 @@ async function createAIScript() {
     };
     status.textContent = error.name === "AbortError"
       ? "انتهت مهلة الاتصال. حاول مرة أخرى لاحقاً."
-      : (messages[error.message] || "تعذر الاتصال بالبوابة.");
+      : error.message === "quota"
+        ? `تم بلوغ حد الطلبات مؤقتاً. انتظر ${retryAfterSeconds} ثانية قبل إعادة المحاولة.`
+        : (messages[error.message] || "تعذر الاتصال بالبوابة.");
     status.dataset.state = "error";
   } finally {
     clearTimeout(timeout);
