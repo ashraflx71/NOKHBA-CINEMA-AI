@@ -17,7 +17,7 @@ The sum of all scene durations must exactly match `job.targetDurationSeconds`. A
 
 ## Output and safeguards
 
-The output contains ordered start/end timecodes, the target aspect ratio and locale, and explicit draft status. It also flags factual, rights, and safety review requirements. `storyboardToMarkdown()` exports a review document in Arabic.
+The output contains ordered start/end timecodes, the target aspect ratio and locale, and explicit draft status. It also flags factual, rights, and safety review requirements. `storyboardToMarkdown(storyboard, job)` exports a review document in Arabic only after revalidating the draft against the supplied production job. It rejects changed claims, source references, asset IDs, or evidence snapshots that no longer match the validated job; callers must rebuild and revalidate the draft before exporting stale evidence.
 
 The engine does not decide whether a religious narration, historical claim, image, voice, or soundtrack is appropriate. Human source, rights, safety, and editorial review remain mandatory. No generation or public release is authorized by creating a storyboard.
 
