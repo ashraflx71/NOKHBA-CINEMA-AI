@@ -51,16 +51,20 @@ function makeHarness({ networkResponse, networkError, seeded = [] } = {}) {
     },
   }, { filename: "sw.js" });
 
-  return async request => {
+  const dispatch = request => {
     let responsePromise;
+    let waitUntilCalls = 0;
     listeners.get("fetch")({
       request,
       respondWith: promise => { responsePromise = promise; },
-      waitUntil: () => {},
+      waitUntil: promise => { waitUntilCalls += 1; Promise.resolve(promise).catch(() => {}); },
     });
     assert.ok(responsePromise, "service worker should handle same-origin GET");
+    dispatch.lastWaitUntilCalls = waitUntilCalls;
     return responsePromise;
   };
+  dispatch.lastWaitUntilCalls = 0;
+  return dispatch;
 }
 
 test("navigation uses the cached page when the server returns 5xx", async () => {
@@ -105,4 +109,35 @@ test("navigation continues to serve a healthy network response", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(await response.text(), "fresh page");
+});
+
+
+test("cached static assets return immediately and register background refresh synchronously", async () => {
+  const dispatch = makeHarness({
+    networkResponse: new Response("fresh stylesheet", { status: 200 }),
+    seeded: [[STATIC_CACHE, ORIGIN + "/style.css", new Response("cached stylesheet")]],
+  });
+  const responsePromise = dispatch({
+    method: "GET",
+    mode: "cors",
+    url: ORIGIN + "/style.css",
+  });
+
+  assert.equal(dispatch.lastWaitUntilCalls, 1, "background refresh must extend the event before it returns");
+  const response = await responsePromise;
+  assert.equal(await response.text(), "cached stylesheet");
+});
+
+test("a healthy network asset is returned even when cache storage rejects the write", async () => {
+  const dispatch = makeHarness({
+    networkResponse: new Response("fresh script", { status: 200 }),
+  });
+  const response = await dispatch({
+    method: "GET",
+    mode: "cors",
+    url: ORIGIN + "/app.js",
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "fresh script");
 });
