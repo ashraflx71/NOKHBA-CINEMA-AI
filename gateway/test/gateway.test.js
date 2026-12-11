@@ -38,6 +38,7 @@ function makeRequest({ origin = ORIGIN, body = validBody, headers = {}, method =
 test("rejects an unapproved browser origin", async () => {
   const response = await gateway.fetch(makeRequest({ origin: "https://evil.example" }), makeEnv());
   assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, "ORIGIN_NOT_ALLOWED");
 });
 
 test("rejects requests without an Origin header", async () => {
@@ -231,6 +232,34 @@ test("rejects AI CORE URLs outside the pinned HTTPS service", async () => {
   assert.equal(badPath.status, 503);
   assert.equal(query.status, 503);
   assert.equal(insecure.status, 503);
+});
+
+test("preserves Retry-After for empty or non-JSON AI CORE 429 responses", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("rate limited", {
+    status: 429,
+    headers: { "retry-after": "17", "content-type": "text/plain" },
+  });
+  try {
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get("retry-after"), "17");
+    assert.equal((await response.json()).code, "AI_CORE_RATE_LIMITED");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("identifies an AI CORE upstream 403 separately from an origin rejection", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ error: "forbidden" }, { status: 403 });
+  try {
+    const response = await gateway.fetch(makeRequest(), makeEnv());
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).code, "AI_CORE_FORBIDDEN");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("maps AI CORE authentication, quota, and availability errors safely", async () => {
