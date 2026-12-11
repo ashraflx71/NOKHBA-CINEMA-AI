@@ -129,9 +129,30 @@ async function checkIpLimit(request, env) {
     return decision.success;
   };
 
-  // Per-IP protection is not a shared application budget. Enforce both buckets.
-  if (!await checkBucket(ipKey, 5)) return "limited";
-  if (!await checkBucket("cinema-global-budget", 5)) return "limited";
+  const releaseBucket = async (key) => {
+    const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
+    if (!stub || typeof stub.fetch !== "function") {
+      throw new Error("Rate limiter binding is unavailable.");
+    }
+    const response = await stub.fetch("https://cinema-rate-limiter.internal/release", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ operation: "release", limit: 5, windowMs: 60_000 }),
+    });
+    if (!response.ok) throw new Error("Rate limiter release failed.");
+  };
+
+  // A single IP may use at most 3 of the 5 shared application requests per minute.
+  if (!await checkBucket(ipKey, 3)) return "limited";
+  try {
+    if (!await checkBucket("cinema-global-budget", 5)) {
+      await releaseBucket(ipKey);
+      return "limited";
+    }
+  } catch (error) {
+    try { await releaseBucket(ipKey); } catch { /* Fail closed; the next window resets the bucket. */ }
+    throw error;
+  }
   return "allowed";
 }
 
@@ -278,6 +299,16 @@ export class IpRateLimiter {
     }
 
     const now = Date.now();
+    if (input.operation === "release") {
+      await this.state.storage.transaction(async (txn) => {
+        const bucket = await txn.get("bucket");
+        if (bucket && now - bucket.startedAt < windowMs && bucket.count > 0) {
+          bucket.count -= 1;
+          await txn.put("bucket", bucket);
+        }
+      });
+      return json({ success: true });
+    }
     const success = await this.state.storage.transaction(async (txn) => {
       let bucket = await txn.get("bucket");
       if (!bucket || now - bucket.startedAt >= windowMs) {
