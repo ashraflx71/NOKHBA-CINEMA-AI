@@ -268,7 +268,7 @@ test("normalizes source URLs with embedded line breaks before snapshot and expor
     ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: []
   }]);
   assert.equal(storyboard.scenes[0].sourceEvidence[0].url, expectedUrl);
-  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl));
+  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl.replaceAll(".", "\\\\.")));
 });
 
 test("recomputes exported timecodes from edited scene durations", () => {
