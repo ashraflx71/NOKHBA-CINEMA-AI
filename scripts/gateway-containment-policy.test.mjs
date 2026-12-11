@@ -107,3 +107,19 @@ test("rejects a missing global header block", () => {
     "/studio.html\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n"
   ), /global/);
 });
+
+test("rejects dotted access keys inside inline environment tables", () => {
+  for (const key of ["workers_dev", "preview_urls"]) {
+    assert.throws(() => validateWranglerContainment(
+      safeConfig + `env = { production.${key} = true }\\n`
+    ), /Inline-table access settings are not allowed/);
+  }
+});
+
+test("rejects nested access keys inside inline environment tables", () => {
+  for (const key of ["workers_dev", "preview_urls"]) {
+    assert.throws(() => validateWranglerContainment(
+      safeConfig + `env = { production = { ${key} = true } }\\n`
+    ), /Inline-table access settings are not allowed/);
+  }
+});
