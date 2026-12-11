@@ -11,6 +11,7 @@ on:
       - "gateway/**"
       - "scripts/check-studio-inline-scripts.mjs"
       - "scripts/check-gateway-public-access.mjs"
+      - "scripts/check-wrangler-config.py"
       - "scripts/gateway-containment-policy.mjs"
       - "scripts/gateway-containment-policy.test.mjs"
       - "_headers"
@@ -37,10 +38,8 @@ jobs:
           node-version: "22"
       - name: Check gateway syntax
         run: node --check gateway/src/index.js
-      - name: Install Wrangler without running package lifecycle scripts
-        run: npm install --prefix /tmp/nokhba-wrangler --ignore-scripts --no-audit --no-fund --save-exact wrangler@4.172.1
-      - name: Validate gateway Wrangler configuration without deploying
-        run: /tmp/nokhba-wrangler/node_modules/.bin/wrangler deploy --dry-run --outdir /tmp/nokhba-cinema-gateway-dry-run --config gateway/wrangler.toml
+      - name: Validate Wrangler TOML and gateway safety settings without external dependencies
+        run: python3 scripts/check-wrangler-config.py gateway/wrangler.toml
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
       - name: Check studio inline JavaScript and browser secret boundary
