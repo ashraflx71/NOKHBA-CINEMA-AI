@@ -78,6 +78,23 @@ export function validateStoryboard(job, scenes) {
   return errors;
 }
 
+function buildSourceEvidence(job, sourceRefs) {
+  return sourceRefs.map(sourceRef => ({
+    sourceRef,
+    title: job.sourceLedger[sourceRef].title,
+    url: new URL(job.sourceLedger[sourceRef].url).href,
+    publisher: job.sourceLedger[sourceRef].publisher,
+    accessedAt: job.sourceLedger[sourceRef].accessedAt,
+    supports: [...job.sourceLedger[sourceRef].supports]
+  }));
+}
+
+function buildAssetEvidence(job, assetIds) {
+  return assetIds.map(assetId => ({
+    ...job.assetLedger.find(asset => asset?.assetId === assetId)
+  }));
+}
+
 function timecode(seconds) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -96,20 +113,16 @@ export function createStoryboard(job, scenes, now = new Date()) {
   const timedScenes = scenes.map(scene => {
     const startSeconds = cursor;
     cursor += scene.durationSeconds;
+    const sourceRefs = [...(scene.sourceRefs ?? [])];
+    const factualClaims = [...(scene.factualClaims ?? [])];
+    const assetIds = [...(scene.assetIds ?? [])];
     return {
       ...scene,
-      sourceRefs: [...(scene.sourceRefs ?? [])],
-      sourceEvidence: (scene.sourceRefs ?? []).map(sourceRef => ({
-        sourceRef,
-        title: job.sourceLedger[sourceRef].title,
-        url: new URL(job.sourceLedger[sourceRef].url).href,
-        publisher: job.sourceLedger[sourceRef].publisher,
-        accessedAt: job.sourceLedger[sourceRef].accessedAt,
-        supports: [...job.sourceLedger[sourceRef].supports]
-      })),
-      factualClaims: [...(scene.factualClaims ?? [])],
-      assetIds: [...(scene.assetIds ?? [])],
-      assetEvidence: (scene.assetIds ?? []).map(assetId => ({ ...job.assetLedger.find(asset => asset?.assetId === assetId) })), 
+      sourceRefs,
+      sourceEvidence: buildSourceEvidence(job, sourceRefs),
+      factualClaims,
+      assetIds,
+      assetEvidence: buildAssetEvidence(job, assetIds),
       startSeconds,
       endSeconds: cursor,
       startTimecode: timecode(startSeconds),
@@ -141,10 +154,37 @@ function escapeMarkdownText(value) {
   return [...text].map(character => special.includes(character) ? "\\" + character : character).join("");
 }
 
-export function storyboardToMarkdown(storyboard) {
+export function storyboardToMarkdown(storyboard, job) {
   if (!isRecord(storyboard) || !Array.isArray(storyboard.scenes)) {
     throw new TypeError("A valid storyboard object is required.");
   }
+  if (!isRecord(job)) {
+    throw new TypeError("The validated production job is required to export this storyboard.");
+  }
+  if (
+    storyboard.jobId !== job.jobId ||
+    storyboard.targetDurationSeconds !== job.targetDurationSeconds ||
+    storyboard.aspectRatio !== job.aspectRatio ||
+    storyboard.locale !== job.locale
+  ) {
+    throw new TypeError("Storyboard metadata no longer matches its validated production job.");
+  }
+
+  const validationErrors = validateStoryboard(job, storyboard.scenes);
+  if (validationErrors.length) {
+    throw new TypeError("Storyboard evidence is stale or invalid: " + validationErrors.join(" "));
+  }
+  for (const scene of storyboard.scenes) {
+    const expectedSourceEvidence = buildSourceEvidence(job, scene.sourceRefs ?? []);
+    const expectedAssetEvidence = buildAssetEvidence(job, scene.assetIds ?? []);
+    if (
+      JSON.stringify(scene.sourceEvidence ?? []) !== JSON.stringify(expectedSourceEvidence) ||
+      JSON.stringify(scene.assetEvidence ?? []) !== JSON.stringify(expectedAssetEvidence)
+    ) {
+      throw new TypeError("Scene evidence no longer matches the validated production job; rebuild the storyboard before export.");
+    }
+  }
+
   const lines = [
     "# مخطط المشاهد — " + escapeMarkdownText(storyboard.jobId),
     "",
