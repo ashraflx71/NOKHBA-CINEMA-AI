@@ -138,6 +138,14 @@ test("rejects sparse scene reference lists and ambiguous duplicate asset IDs", (
   assert.ok(validateStoryboard(job, [sparseSourceScene]).some(error => error.includes("dense list")));
 
   job.assetLedger = [
+    { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified" }
+  ];
+  const sparseAssetIds = new Array(2);
+  sparseAssetIds[1] = "asset-1";
+  const sparseAssetScene = { ...scenes[0], durationSeconds: 60, assetIds: sparseAssetIds };
+  assert.ok(validateStoryboard(job, [sparseAssetScene]).some(error => error.includes("dense list")));
+
+  job.assetLedger = [
     { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified" },
     { assetId: "asset-1", kind: "image", origin: "original", rightsStatus: "pending" }
   ];
