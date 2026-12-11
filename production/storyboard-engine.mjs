@@ -136,9 +136,9 @@ export function createStoryboard(job, scenes, now = new Date()) {
 }
 
 function escapeMarkdownText(value) {
-  return String(value ?? "")
-    .replace(/[\\r\\n]+/g, " ")
-    .replace(/([\\\\`*_{}\\[\\]()#+.!|>~-])/g, "\\\\$1");
+  const text = String(value ?? "").replaceAll("\r", " ").replaceAll("\n", " ");
+  const special = "\\\\`*_{}[]()#+.!|>~-";
+  return [...text].map(character => special.includes(character) ? "\\" + character : character).join("");
 }
 
 export function storyboardToMarkdown(storyboard) {
