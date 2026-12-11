@@ -28,8 +28,12 @@ def main() -> None:
     variables = config.get("vars", {})
     core_url = variables.get("AI_CORE_URL")
     parsed = urlparse(core_url or "")
-    require(parsed.scheme == "https" and parsed.path.endswith("/api/ai"),
-            "AI_CORE_URL must be an HTTPS NOKHBA AI CORE /api/ai endpoint")
+    require(parsed.scheme == "https"
+            and parsed.hostname == "nokhba-ai-core.ashraflx71.workers.dev"
+            and parsed.path == "/api/ai"
+            and not parsed.query
+            and not parsed.fragment,
+            "AI_CORE_URL must be the exact HTTPS NOKHBA AI CORE /api/ai endpoint")
 
     bindings = config.get("durable_objects", {}).get("bindings", [])
     require(any(binding.get("name") == "IP_RATE_LIMITER"
