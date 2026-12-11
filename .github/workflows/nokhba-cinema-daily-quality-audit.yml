@@ -55,6 +55,9 @@ jobs:
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
 
+      - name: Test PWA cached fallback on server errors
+        run: node --test scripts/service-worker-cache-fallback.test.mjs
+
       - name: Verify essential PWA files
         run: |
           test -f index.html

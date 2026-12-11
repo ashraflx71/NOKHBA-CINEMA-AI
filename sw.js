@@ -56,34 +56,49 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then(response => {
+        .then(async response => {
           if (response && response.ok) {
             const copy = response.clone();
             void caches.open(PAGE_CACHE).then(cache => cache.put(request, copy)).catch(() => {});
           }
+
+          if (response && response.status >= 500) {
+            const pageCache = await caches.open(PAGE_CACHE);
+            const staticCache = await caches.open(STATIC_CACHE);
+            const cachedPage = await pageCache.match(request);
+            return cachedPage || await staticCache.match(request) ||
+              await staticCache.match("./index.html") || response;
+          }
+
           return response;
         })
         .catch(async () => {
           const pageCache = await caches.open(PAGE_CACHE);
           const staticCache = await caches.open(STATIC_CACHE);
           const cachedPage = await pageCache.match(request);
-          return cachedPage || await staticCache.match(request) || await staticCache.match("./index.html") || Response.error();
+          return cachedPage || await staticCache.match(request) ||
+            await staticCache.match("./index.html") || Response.error();
         })
     );
     return;
   }
 
   event.respondWith(
-    caches.open(STATIC_CACHE).then(cache =>
-      cache.match(request, { ignoreSearch: true }).then(cached =>
-        fetch(request).then(response => {
-          if (response && response.ok && response.type === "basic") {
-            const copy = response.clone();
-            void cache.put(request, copy).catch(() => {});
-          }
-          return response;
-        }).catch(() => cached || Response.error())
-      )
-    )
+    caches.open(STATIC_CACHE).then(async cache => {
+      const cached = await cache.match(request, { ignoreSearch: true });
+
+      try {
+        const response = await fetch(request);
+        if (response && response.status >= 500 && cached) return cached;
+
+        if (response && response.ok && response.type === "basic") {
+          void cache.put(request, response.clone()).catch(() => {});
+        }
+
+        return response;
+      } catch {
+        return cached || Response.error();
+      }
+    })
   );
 });
