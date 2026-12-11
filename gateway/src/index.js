@@ -204,22 +204,29 @@ async function handleAI(request, env, origin) {
       return json({ error: "AI service returned an unexpected redirect." }, 502, securityHeaders(origin));
     }
 
-    let payload;
-    try {
-      payload = await upstream.json();
-    } catch {
-      return json({ error: "AI service returned an invalid response." }, 502, securityHeaders(origin));
-    }
-
     if (!upstream.ok) {
       const status = [401, 403, 429, 503].includes(upstream.status) ? upstream.status : 502;
       const message = status === 429 ? "AI request limit reached. Please try again shortly."
         : status === 503 ? "AI service is temporarily unavailable."
           : "AI request could not be completed.";
-      return json({ error: message }, status, {
+      const retryAfter = upstream.headers.get("retry-after") || "";
+      const retryAfterSeconds = /^[0-9]{1,4}$/.test(retryAfter)
+        ? Math.min(3600, Math.max(1, Number(retryAfter)))
+        : 60;
+      const code = status === 403 ? "AI_CORE_FORBIDDEN"
+        : status === 429 ? "AI_CORE_RATE_LIMITED"
+          : "AI_CORE_UPSTREAM_ERROR";
+      return json({ error: message, code }, status, {
         ...securityHeaders(origin),
-        ...(status === 429 ? { "retry-after": "60" } : {}),
+        ...(status === 429 ? { "retry-after": String(retryAfterSeconds) } : {}),
       });
+    }
+
+    let payload;
+    try {
+      payload = await upstream.json();
+    } catch {
+      return json({ error: "AI service returned an invalid response." }, 502, securityHeaders(origin));
     }
     if (typeof payload?.response !== "string" || !payload.response.trim()) {
       return json({ error: "AI service returned no text." }, 502, securityHeaders(origin));
@@ -244,7 +251,7 @@ export default {
 
     const origin = request.headers.get("Origin");
     if (!origin || !allowedOrigins(env).has(origin)) {
-      return json({ error: "Origin not allowed." }, 403, securityHeaders());
+      return json({ error: "Origin not allowed.", code: "ORIGIN_NOT_ALLOWED" }, 403, securityHeaders());
     }
     return handleAI(request, env, origin);
   },
