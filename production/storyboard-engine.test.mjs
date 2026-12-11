@@ -21,7 +21,8 @@ const scenes = [
 ];
 
 test("creates sequential timecodes and an explicitly draft storyboard", () => {
-  const storyboard = createStoryboard(baseJob(), scenes, new Date("2026-12-04T12:00:00.000Z"));
+  const job = baseJob();
+  const storyboard = createStoryboard(job, scenes, new Date("2026-12-04T12:00:00.000Z"));
   assert.equal(storyboard.status, "draft");
   assert.equal(storyboard.scenes[0].startTimecode, "00:00:00");
   assert.equal(storyboard.scenes[0].endTimecode, "00:00:25");
@@ -74,7 +75,8 @@ test("malformed source ledgers fail validation without crashing", () => {
 });
 
 test("exports an Arabic Markdown review document and labels it as a plan, not a video", () => {
-  const markdown = storyboardToMarkdown(createStoryboard(baseJob(), scenes));
+  const job = baseJob();
+  const markdown = storyboardToMarkdown(createStoryboard(job, scenes), job);
   assert.match(markdown, /مخطط المشاهد/);
   assert.match(markdown, /ليس ملف فيديو مولّدًا/);
   assert.match(markdown, /موافقة بشرية/);
@@ -106,7 +108,7 @@ test("includes factual claims in the Arabic Markdown review export", () => {
     sourceRefs: [0],
     factualClaims: ["The site opened in 1900."]
   };
-  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]), job);
   assert.match(markdown, /الادعاءات الواقعية: The site opened in 1900\\\./);
   assert.match(markdown, /مراجع المصادر: \[0\] Reference/);
 });
@@ -183,7 +185,7 @@ test("escapes untrusted scene and source text in Markdown export", () => {
     sourceRefs: [0],
     factualClaims: ["A supported fact."]
   };
-  const markdown = storyboardToMarkdown(createStoryboard(job, [scene]));
+  const markdown = storyboardToMarkdown(createStoryboard(job, [scene]), job);
   assert.equal(markdown.includes("\n# injected heading"), false);
   assert.equal(markdown.includes("\n- injected list"), false);
   assert.equal(markdown.includes("\\<img"), true);
@@ -204,15 +206,20 @@ test("preserves validated source and asset evidence in the review handoff", () =
     ...scenes[0], durationSeconds: 60, sourceRefs: [0],
     factualClaims: ["The site opened in 1900."], assetIds: ["asset-1"]
   };
+  const originalJob = structuredClone(job);
   const storyboard = createStoryboard(job, [scene]);
   job.sourceLedger[0].title = "Replaced source title";
   job.sourceLedger.reverse();
   job.assetLedger[0].rightsStatus = "rejected";
   assert.equal(storyboard.scenes[0].sourceEvidence[0].title, "Original source title");
   assert.equal(storyboard.scenes[0].assetEvidence[0].rightsStatus, "verified");
-  const markdown = storyboardToMarkdown(storyboard);
+  const markdown = storyboardToMarkdown(storyboard, originalJob);
   assert.match(markdown, /Original source title/);
   assert.match(markdown, /حالة الحقوق: verified/);
+  assert.throws(
+    () => storyboardToMarkdown(storyboard, job),
+    /Scene evidence no longer matches the validated production job/
+  );
 });
 
 
@@ -252,7 +259,7 @@ test("escapes ampersands so literal HTML entity notation is preserved", () => {
   const markdown = storyboardToMarkdown(createStoryboard(job, [{
     ...scenes[0], durationSeconds: 60, sourceRefs: [0],
     factualClaims: ["The HTML entity &copy; denotes copyright."]
-  }]));
+  }]), job);
   assert.ok(markdown.includes("\\&copy;"));
 });
 
@@ -268,20 +275,22 @@ test("normalizes source URLs with embedded line breaks before snapshot and expor
     ...scenes[0], durationSeconds: 60, sourceRefs: [0], factualClaims: []
   }]);
   assert.equal(storyboard.scenes[0].sourceEvidence[0].url, expectedUrl);
-  assert.ok(storyboardToMarkdown(storyboard).includes(expectedUrl.replaceAll(".", "\\.")));
+  assert.ok(storyboardToMarkdown(storyboard, job).includes(expectedUrl.replaceAll(".", "\\.")));
 });
 
 test("recomputes exported timecodes from edited scene durations", () => {
-  const storyboard = createStoryboard(baseJob(), scenes);
+  const job = baseJob();
+  const storyboard = createStoryboard(job, scenes);
   storyboard.scenes[0].durationSeconds = 20;
   storyboard.scenes[1].durationSeconds = 40;
-  const markdown = storyboardToMarkdown(storyboard);
+  const markdown = storyboardToMarkdown(storyboard, job);
   assert.match(markdown, /التوقيت: 00:00:00 → 00:00:20/);
   assert.match(markdown, /التوقيت: 00:00:20 → 00:01:00/);
 });
 
 test("rejects exported timelines whose scene durations no longer match the target", () => {
-  const storyboard = createStoryboard(baseJob(), scenes);
+  const job = baseJob();
+  const storyboard = createStoryboard(job, scenes);
   storyboard.scenes[0].durationSeconds = 20;
-  assert.throws(() => storyboardToMarkdown(storyboard), /must match the storyboard target duration/);
+  assert.throws(() => storyboardToMarkdown(storyboard, job), /Scene durations total 55 seconds; job target is 60 seconds/);
 });
