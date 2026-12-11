@@ -43,14 +43,14 @@ export function validateWranglerContainment(config) {
     }
     const key = line.slice(0, separator).trim();
     const rawValue = line.slice(separator + 1).trim();
-    const quotedContainmentKey = key.match(/^(['"])(workers_dev|preview_urls)\\1$/);
+    const quotedContainmentKey = key.match(/^(?:'(workers_dev|preview_urls)'|"(workers_dev|preview_urls)")$/);
     if (!/^[A-Za-z0-9_-]+$/.test(key) && !quotedContainmentKey) {
       if (key === "workers_dev" || key === "preview_urls") {
         throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
       }
       continue;
     }
-    const normalizedKey = quotedContainmentKey ? quotedContainmentKey[2] : key;
+    const normalizedKey = quotedContainmentKey ? (quotedContainmentKey[1] || quotedContainmentKey[2]) : key;
     if (!["workers_dev", "preview_urls"].includes(normalizedKey)) continue;
     if (rawValue !== "true" && rawValue !== "false") {
       throw new Error(`Invalid ${normalizedKey} boolean at line ${index + 1}.`);
