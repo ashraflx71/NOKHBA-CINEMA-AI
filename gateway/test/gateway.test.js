@@ -40,6 +40,15 @@ test("rejects an unapproved browser origin", async () => {
   assert.equal((await response.json()).code, "ORIGIN_NOT_ALLOWED");
 });
 
+test("does not allow the retired Netlify origin through fallback defaults", async () => {
+  const response = await gateway.fetch(
+    makeRequest({ origin: "https://nokhba-cinema-ai.netlify.app" }),
+    makeEnv({ ALLOWED_ORIGINS: undefined }),
+  );
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, "ORIGIN_NOT_ALLOWED");
+});
+
 test("rejects requests without an Origin header", async () => {
   const response = await gateway.fetch(makeRequest({ origin: null }), makeEnv());
   assert.equal(response.status, 403);
