@@ -43,7 +43,19 @@ export function validateWranglerContainment(config) {
     }
     const key = line.slice(0, separator).trim();
     const rawValue = line.slice(separator + 1).trim();
-    const quotedContainmentKey = key.match(/^(?:'(workers_dev|preview_urls)'|"(workers_dev|preview_urls)")$/);
+
+    // Dotted TOML keys and inline tables can express environment overrides
+    // without appearing as a simple assignment in the current table. Fail
+    // closed rather than attempting to partially interpret those structures.
+    const finalDottedSegment = key.split(".").at(-1)?.trim().replace(/^['"]|['"]$/g, "");
+    if (key.includes(".") && ["workers_dev", "preview_urls"].includes(finalDottedSegment)) {
+      throw new Error(`Dotted ${finalDottedSegment} settings are not allowed at line ${index + 1}.`);
+    }
+    if (/[{]/.test(rawValue) && /(?:^|[,\s{])(?:workers_dev|preview_urls)\s*=/.test(rawValue)) {
+      throw new Error(`Inline-table access settings are not allowed at line ${index + 1}.`);
+    }
+
+    const quotedContainmentKey = key.match(/^(?:'(workers_dev|preview_urls)'|"((?:workers_dev|preview_urls))")$/);
     if (!/^[A-Za-z0-9_-]+$/.test(key) && !quotedContainmentKey) {
       if (key === "workers_dev" || key === "preview_urls") {
         throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
