@@ -187,7 +187,7 @@ test("escapes untrusted scene and source text in Markdown export", () => {
   assert.equal(markdown.includes("\n# injected heading"), false);
   assert.equal(markdown.includes("\n- injected list"), false);
   assert.match(markdown, /Publisher \\\*\\\*bold\\\*\\\*/);
-  assert.match(markdown, /Source # forged heading/);
+  assert.equal(markdown.includes("Source \\# forged heading"), true);
 });
 
 test("preserves validated source and asset evidence in the review handoff", () => {
