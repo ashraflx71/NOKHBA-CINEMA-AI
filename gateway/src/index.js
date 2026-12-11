@@ -3,7 +3,6 @@ const MAX_MESSAGES = 1;
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_TOTAL_CHARS = 6000;
 const DEFAULT_ORIGINS = Object.freeze([
-  "https://nokhba-cinema-ai.netlify.app",
   "https://nokhba-cinema-ai.ashraflx71.workers.dev",
   "https://ashraflx71.github.io",
 ]);
