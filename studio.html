@@ -551,8 +551,17 @@ footer strong {
 "use strict";
 
 let currentVideoURL = null;
+let scriptOutputVersion = 0;
 
 const $ = id => document.getElementById(id);
+
+const invalidatePendingScript = () => { scriptOutputVersion += 1; };
+["videoTitle", "videoTopic", "videoType", "videoDuration", "videoRatio", "videoStyle", "videoLanguage"]
+  .forEach(id => {
+    const field = $(id);
+    field.addEventListener("input", invalidatePendingScript);
+    field.addEventListener("change", invalidatePendingScript);
+  });
 
 function getProjectData() {
   return {
@@ -622,40 +631,52 @@ async function createAIScript() {
   }
 
   button.disabled = true;
+  const requestOutputVersion = scriptOutputVersion;
   status.textContent = "جارٍ الاتصال بالعقل المركزي لكتابة السيناريو...";
   status.dataset.state = "working";
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  let retryAfterSeconds = 60;
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25000);
-    let response;
-    try {
-      response = await fetch(AI_GATEWAY_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
-        signal: controller.signal
-      });
-    } finally {
-      clearTimeout(timeout);
-    }
+    const response = await fetch(AI_GATEWAY_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+      signal: controller.signal
+    });
 
     let payload;
     try {
       payload = await response.json();
-    } catch {
+    } catch (error) {
+      if (error && error.name === "AbortError") throw error;
       throw new Error("invalid-response");
     }
 
     if (!response.ok) {
-      if (response.status === 429) throw new Error("quota");
+      if (response.status === 429) {
+        const retryAfter = Number(response.headers.get("retry-after"));
+        if (Number.isInteger(retryAfter) && retryAfter > 0) {
+          retryAfterSeconds = Math.min(3600, retryAfter);
+        }
+        throw new Error("quota");
+      }
       if (response.status === 503) throw new Error("unavailable");
-      if (response.status === 403) throw new Error("origin");
+      if (response.status === 403) {
+        throw new Error(payload.code === "ORIGIN_NOT_ALLOWED" ? "origin" : "upstream-forbidden");
+      }
       if (response.status === 401) throw new Error("auth");
       throw new Error("request");
     }
     if (typeof payload.response !== "string" || !payload.response.trim()) {
       throw new Error("empty");
+    }
+
+    if (requestOutputVersion !== scriptOutputVersion) {
+      status.textContent = "تم تجاهل نتيجة الطلب السابق لأنك اخترت سيناريو أحدث.";
+      status.dataset.state = "idle";
+      return;
     }
 
     $("scriptOutput").textContent =
@@ -667,10 +688,15 @@ async function createAIScript() {
     status.dataset.state = "success";
     $("scriptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (error) {
+    if (requestOutputVersion !== scriptOutputVersion) {
+      status.textContent = "تم تجاهل خطأ الطلب السابق لأنك اخترت سيناريو أحدث.";
+      status.dataset.state = "idle";
+      return;
+    }
     const messages = {
-      quota: "تم بلوغ حد الطلبات مؤقتاً. انتظر دقيقة ثم حاول مجدداً.",
       unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
       origin: "تم رفض مصدر الصفحة لأسباب أمنية. يحتاج إعداد النطاق إلى مراجعة.",
+      "upstream-forbidden": "رفض المحرك المركزي الطلب. تحقق من اعتماد تطبيق السينما وصلاحياته.",
       auth: "تعذر التحقق من اعتماد تطبيق السينما لدى المحرك المركزي.",
       "invalid-response": "وصل رد غير صالح من الخدمة. حاول لاحقاً.",
       empty: "لم تُرجع الخدمة نصاً. حاول بصياغة أقصر.",
@@ -678,9 +704,12 @@ async function createAIScript() {
     };
     status.textContent = error.name === "AbortError"
       ? "انتهت مهلة الاتصال. حاول مرة أخرى لاحقاً."
-      : (messages[error.message] || "تعذر الاتصال بالبوابة.");
+      : error.message === "quota"
+        ? `تم بلوغ حد الطلبات مؤقتاً. انتظر ${retryAfterSeconds} ثانية قبل إعادة المحاولة.`
+        : (messages[error.message] || "تعذر الاتصال بالبوابة.");
     status.dataset.state = "error";
   } finally {
+    clearTimeout(timeout);
     button.disabled = false;
   }
 }
@@ -770,6 +799,7 @@ ${prompt}
 ━━━━━━━━━━━━━━━━━━━━
 `;
 
+  scriptOutputVersion += 1;
   $("scriptOutput").textContent = script;
 
   $("scriptOutput").scrollIntoView({
@@ -950,6 +980,7 @@ function renderLibrary() {
     load.textContent = "فتح السيناريو";
 
     load.addEventListener("click", () => {
+      scriptOutputVersion += 1;
       $("scriptOutput").textContent = project.script;
       $("scriptOutput").scrollIntoView({
         behavior:"smooth"
