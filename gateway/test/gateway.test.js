@@ -128,16 +128,22 @@ test("forwards valid messages with the server-side Cinema credential", async () 
 
 test("uses only an IP-scoped quota and never touches a shared global bucket", async () => {
   const bucketNames = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ response: "ok" });
   const env = makeEnv({
     IP_RATE_LIMITER: {
       idFromName: (name) => { bucketNames.push(name); return name; },
       get: () => ({ fetch: async () => Response.json({ success: true }) }),
     },
   });
-  const response = await gateway.fetch(makeRequest(), env);
-  assert.equal(response.status, 200);
-  assert.equal(bucketNames.length, 1);
-  assert.notEqual(bucketNames[0], "cinema-global-budget");
+  try {
+    const response = await gateway.fetch(makeRequest(), env);
+    assert.equal(response.status, 200);
+    assert.equal(bucketNames.length, 1);
+    assert.notEqual(bucketNames[0], "cinema-global-budget");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("does not follow redirects from the pinned AI CORE endpoint", async () => {
