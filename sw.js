@@ -74,19 +74,20 @@ self.addEventListener("fetch", event => {
   }
 
   if (url.pathname === "/app.js" || url.pathname === "/style.css") {
+    // Register background work synchronously while the fetch event is active.
+    const refresh = caches.open(STATIC_CACHE).then(async cache => {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === "basic") {
+        // A cache quota/write failure must not discard a valid network response.
+        try { await cache.put(request, response.clone()); } catch {}
+      }
+      return response;
+    });
+    event.waitUntil(refresh.then(() => undefined).catch(() => {}));
     event.respondWith((async () => {
       const cache = await caches.open(STATIC_CACHE);
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const refresh = fetch(request).then(response => {
-        if (response && response.ok && response.type === "basic") {
-          return cache.put(request, response.clone()).then(() => response);
-        }
-        return response;
-      });
-      if (cached) {
-        event.waitUntil(refresh.catch(() => {}));
-        return cached;
-      }
+      const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
       return refresh.catch(() => Response.error());
     })());
     return;
