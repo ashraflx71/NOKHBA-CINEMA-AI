@@ -3,6 +3,7 @@ import { validateProductionJob } from "./production-jobs.mjs";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const MAX_SCENES = 120;
+const isDenseArray = value => Array.isArray(value) && value.every((_, index) => Object.prototype.hasOwnProperty.call(value, index));
 
 /**
  * Validate a time-coded storyboard against its production job.
@@ -21,7 +22,10 @@ export function validateStoryboard(job, scenes) {
   const seen = new Set();
   const sourceLedger = Array.isArray(job?.sourceLedger) ? job.sourceLedger : [];
   const assetLedger = Array.isArray(job?.assetLedger) ? job.assetLedger : [];
-  const assets = new Set(assetLedger.map(asset => asset?.assetId));
+  const assetCounts = new Map();
+  for (const asset of assetLedger) {
+    if (isRecord(asset) && isText(asset.assetId, 100)) assetCounts.set(asset.assetId, (assetCounts.get(asset.assetId) || 0) + 1);
+  }
   let totalDuration = 0;
 
   for (let index = 0; index < scenes.length; index += 1) {
@@ -51,8 +55,8 @@ export function validateStoryboard(job, scenes) {
     const sourceRefs = scene.sourceRefs ?? [];
     const validSourceRefs = Array.isArray(sourceRefs) ? sourceRefs : [];
     const factualClaims = scene.factualClaims ?? [];
-    if (!Array.isArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length || !isRecord(sourceLedger[ref]))) {
-      errors.push(prefix + "sourceRefs must point to existing sourceLedger entries.");
+    if (!isDenseArray(sourceRefs) || sourceRefs.some(ref => !Number.isInteger(ref) || ref < 0 || ref >= sourceLedger.length || !isRecord(sourceLedger[ref]))) {
+      errors.push(prefix + "sourceRefs must be a dense list pointing to existing sourceLedger entries.");
     }
     if (!Array.isArray(factualClaims) || factualClaims.some(claim => !isText(claim, 500))) {
       errors.push(prefix + "factualClaims must contain non-empty statements up to 500 characters.");
@@ -63,8 +67,8 @@ export function validateStoryboard(job, scenes) {
       }
     }
     const assetIds = scene.assetIds ?? [];
-    if (!Array.isArray(assetIds) || assetIds.some(id => !isText(id, 100) || !assets.has(id))) {
-      errors.push(prefix + "assetIds must reference assets in the job assetLedger.");
+    if (!isDenseArray(assetIds) || assetIds.some(id => !isText(id, 100) || assetCounts.get(id) !== 1)) {
+      errors.push(prefix + "assetIds must be a dense list referencing unique assetLedger records.");
     }
   }
 
@@ -95,8 +99,17 @@ export function createStoryboard(job, scenes, now = new Date()) {
     return {
       ...scene,
       sourceRefs: [...(scene.sourceRefs ?? [])],
+      sourceEvidence: (scene.sourceRefs ?? []).map(sourceRef => ({
+        sourceRef,
+        title: job.sourceLedger[sourceRef].title,
+        url: job.sourceLedger[sourceRef].url,
+        publisher: job.sourceLedger[sourceRef].publisher,
+        accessedAt: job.sourceLedger[sourceRef].accessedAt,
+        supports: [...job.sourceLedger[sourceRef].supports]
+      })),
       factualClaims: [...(scene.factualClaims ?? [])],
       assetIds: [...(scene.assetIds ?? [])],
+      assetEvidence: (scene.assetIds ?? []).map(assetId => ({ ...job.assetLedger.find(asset => asset.assetId === assetId) })), 
       startSeconds,
       endSeconds: cursor,
       startTimecode: timecode(startSeconds),
@@ -147,8 +160,8 @@ export function storyboardToMarkdown(storyboard) {
       "- الحوار: " + (scene.dialogue || "لا يوجد"),
       "- النص الظاهر: " + (scene.onScreenText || "لا يوجد"),
       "- الادعاءات الواقعية: " + (scene.factualClaims?.length ? scene.factualClaims.join("؛ ") : "لا توجد"),
-      "- مراجع المصادر: " + (scene.sourceRefs?.length ? scene.sourceRefs.join(", ") : "لا توجد"),
-      "- الأصول المرتبطة: " + (scene.assetIds?.length ? scene.assetIds.join(", ") : "لا توجد"),
+      "- مراجع المصادر: " + (scene.sourceEvidence?.length ? scene.sourceEvidence.map(source => "[" + source.sourceRef + "] " + source.title + " — " + source.publisher + " — " + source.url + " (اطلاع: " + source.accessedAt + ")").join("؛ ") : "لا توجد"),
+      "- الأصول المرتبطة: " + (scene.assetEvidence?.length ? scene.assetEvidence.map(asset => asset.assetId + " (" + asset.kind + ", " + asset.origin + ", حالة الحقوق: " + asset.rightsStatus + ")").join("؛ ") : "لا توجد"), 
       ""
     );
   }
