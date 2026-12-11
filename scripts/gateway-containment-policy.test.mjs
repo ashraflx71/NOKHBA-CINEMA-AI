@@ -75,6 +75,13 @@ test("rejects inline-table environment overrides", () => {
   ), /Inline-table access settings are not allowed/);
 });
 
+test("rejects quoted containment keys inside nested inline environment tables", () => {
+  for (const key of ['"workers_dev"', "'workers_dev'", '"preview_urls"', "'preview_urls'"]) {
+    assert.throws(() => validateWranglerContainment(
+      safeConfig + `env = { production = { ${key} = true } }\\n`
+    ), /Inline-table access settings are not allowed/);
+  }
+});
 test("accepts a connect-src policy limited to self in the global block", () => {
   assert.equal(validateConnectSrc("/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n"), true);
 });
