@@ -83,22 +83,36 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  event.respondWith(
-    caches.open(STATIC_CACHE).then(async cache => {
-      const cached = await cache.match(request, { ignoreSearch: true });
+  event.respondWith((async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    // Prefer the exact versioned URL; fall back to the shell asset only when
+    // no exact entry exists, so a refreshed query-string asset can take effect.
+    const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
 
-      try {
-        const response = await fetch(request);
-        if (response && response.status >= 500 && cached) return cached;
-
-        if (response && response.ok && response.type === "basic") {
-          void cache.put(request, response.clone()).catch(() => {});
+    if (cached) {
+      // Return an available asset immediately. Refresh in the background and
+      // keep the update alive without making page rendering wait for the network.
+      event.waitUntil((async () => {
+        try {
+          const response = await fetch(request);
+          if (response && response.ok && response.type === "basic") {
+            await cache.put(request, response.clone()).catch(() => {});
+          }
+        } catch {
+          // The cached response remains usable when the network is unavailable.
         }
+      })());
+      return cached;
+    }
 
-        return response;
-      } catch {
-        return cached || Response.error();
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === "basic") {
+        await cache.put(request, response.clone()).catch(() => {});
       }
-    })
-  );
+      return response;
+    } catch {
+      return Response.error();
+    }
+  })());
 });
