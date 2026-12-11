@@ -37,8 +37,10 @@ jobs:
           node-version: "22"
       - name: Check gateway syntax
         run: node --check gateway/src/index.js
+      - name: Install Wrangler without running package lifecycle scripts
+        run: npm install --prefix /tmp/nokhba-wrangler --ignore-scripts --no-audit --no-fund --save-exact wrangler@4
       - name: Validate gateway Wrangler configuration without deploying
-        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/nokhba-cinema-gateway-dry-run --config gateway/wrangler.toml
+        run: /tmp/nokhba-wrangler/node_modules/.bin/wrangler deploy --dry-run --outdir /tmp/nokhba-cinema-gateway-dry-run --config gateway/wrangler.toml
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
       - name: Check studio inline JavaScript and browser secret boundary
