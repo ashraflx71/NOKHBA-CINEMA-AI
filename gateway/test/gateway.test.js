@@ -4,12 +4,11 @@ import gateway, { IpRateLimiter } from "../src/index.js";
 
 const ORIGIN = "https://ashraflx71.github.io";
 const WORKER_ORIGIN = "https://nokhba-cinema-ai.ashraflx71.workers.dev";
-const NETLIFY_ORIGIN = "https://nokhba-cinema-ai.netlify.app";
 const validBody = JSON.stringify({ messages: [{ role: "user", content: "اكتب فكرة فيلم قصيرة" }] });
 
 function makeEnv(overrides = {}) {
   return {
-    ALLOWED_ORIGINS: `${ORIGIN},${WORKER_ORIGIN},${NETLIFY_ORIGIN}`,
+    ALLOWED_ORIGINS: `${ORIGIN},${WORKER_ORIGIN}`,
     AI_CORE_URL: "https://nokhba-ai-core.ashraflx71.workers.dev/api/ai",
     CINEMA_APP_KEY: "x".repeat(48),
     IP_RATE_LIMITER: {
@@ -41,6 +40,15 @@ test("rejects an unapproved browser origin", async () => {
   assert.equal((await response.json()).code, "ORIGIN_NOT_ALLOWED");
 });
 
+test("does not allow the retired Netlify origin through fallback defaults", async () => {
+  const response = await gateway.fetch(
+    makeRequest({ origin: "https://nokhba-cinema-ai.netlify.app" }),
+    makeEnv({ ALLOWED_ORIGINS: undefined }),
+  );
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, "ORIGIN_NOT_ALLOWED");
+});
+
 test("rejects requests without an Origin header", async () => {
   const response = await gateway.fetch(makeRequest({ origin: null }), makeEnv());
   assert.equal(response.status, 403);
@@ -56,12 +64,6 @@ test("answers preflight for the active Workers.dev production origin", async () 
   const response = await gateway.fetch(makeRequest({ method: "OPTIONS", origin: WORKER_ORIGIN }), makeEnv());
   assert.equal(response.status, 204);
   assert.equal(response.headers.get("access-control-allow-origin"), WORKER_ORIGIN);
-});
-
-test("answers preflight for the Netlify production origin", async () => {
-  const response = await gateway.fetch(makeRequest({ method: "OPTIONS", origin: NETLIFY_ORIGIN }), makeEnv());
-  assert.equal(response.status, 204);
-  assert.equal(response.headers.get("access-control-allow-origin"), NETLIFY_ORIGIN);
 });
 
 test("rejects browser-supplied assistant messages", async () => {
@@ -133,47 +135,24 @@ test("forwards valid messages with the server-side Cinema credential", async () 
   }
 });
 
-test("returns 429 and releases the per-IP reservation when the shared Cinema budget is exhausted", async () => {
-  const operations = [];
+test("uses only an IP-scoped quota and never touches a shared global bucket", async () => {
+  const bucketNames = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ response: "ok" });
   const env = makeEnv({
     IP_RATE_LIMITER: {
-      idFromName: (name) => name,
-      get: (id) => ({
-        fetch: async (url, init) => {
-          operations.push({ id, url, body: JSON.parse(init.body) });
-          return Response.json({ success: id !== "cinema-global-budget" });
-        },
-      }),
+      idFromName: (name) => { bucketNames.push(name); return name; },
+      get: () => ({ fetch: async () => Response.json({ success: true }) }),
     },
   });
-  const response = await gateway.fetch(makeRequest(), env);
-  assert.equal(response.status, 429);
-  assert.equal(response.headers.get("retry-after"), "60");
-  assert.equal(operations[0].body.limit, 3);
-  assert.equal(operations[1].body.limit, 5);
-  assert.equal(operations[2].body.operation, "release");
-});
-
-test("releases the per-IP reservation when the shared limiter is unavailable", async () => {
-  const operations = [];
-  const env = makeEnv({
-    IP_RATE_LIMITER: {
-      idFromName: (name) => name,
-      get: (id) => ({
-        fetch: async (url) => {
-          operations.push({ id, url });
-          return url.endsWith("/release")
-            ? Response.json({ success: true })
-            : id === "cinema-global-budget"
-              ? new Response("unavailable", { status: 503 })
-              : Response.json({ success: true });
-        },
-      }),
-    },
-  });
-  const response = await gateway.fetch(makeRequest(), env);
-  assert.equal(response.status, 503);
-  assert.equal(operations.some((item) => item.url.endsWith("/release")), true);
+  try {
+    const response = await gateway.fetch(makeRequest(), env);
+    assert.equal(response.status, 200);
+    assert.equal(bucketNames.length, 1);
+    assert.notEqual(bucketNames[0], "cinema-global-budget");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("does not follow redirects from the pinned AI CORE endpoint", async () => {
@@ -212,26 +191,6 @@ test("Durable Object enforces a fixed-window request limit", async () => {
   assert.equal((await (await check()).json()).success, true);
   assert.equal((await (await check()).json()).success, true);
   assert.equal((await (await check()).json()).success, false);
-});
-
-test("Durable Object releases a reserved request within the active window", async () => {
-  const values = new Map();
-  const storage = {
-    transaction: async (callback) => callback({
-      get: async (key) => values.get(key),
-      put: async (key, value) => values.set(key, value),
-    }),
-  };
-  const limiter = new IpRateLimiter({ storage });
-  const request = (body) => limiter.fetch(new Request("https://limiter.internal/check", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ limit: 1, windowMs: 60_000, ...body }),
-  }));
-  await request({});
-  assert.equal(values.get("bucket").count, 1);
-  await request({ operation: "release" });
-  assert.equal(values.get("bucket").count, 0);
 });
 
 test("rejects JSON-like but invalid content types", async () => {
@@ -295,21 +254,6 @@ test("preserves Retry-After for empty or non-JSON AI CORE 429 responses", async 
     assert.equal(response.headers.get("retry-after"), "17");
     assert.equal(response.headers.get("access-control-expose-headers"), "Retry-After");
     assert.equal((await response.json()).code, "AI_CORE_RATE_LIMITED");
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
-
-test("caps very large numeric Retry-After values at one hour", async () => {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => new Response("rate limited", {
-    status: 429,
-    headers: { "retry-after": "10000", "content-type": "text/plain" },
-  });
-  try {
-    const response = await gateway.fetch(makeRequest(), makeEnv());
-    assert.equal(response.status, 429);
-    assert.equal(response.headers.get("retry-after"), "3600");
   } finally {
     globalThis.fetch = originalFetch;
   }

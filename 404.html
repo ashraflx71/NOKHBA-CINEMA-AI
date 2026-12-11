@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090707">
   <meta name="robots" content="noindex">
   <title>الصفحة غير موجودة | NOKHBA CINEMA</title>
-  <link rel="stylesheet" href="/style.css">
+  <link id="siteStyles" rel="stylesheet" href="/style.css">
   <style>
     body{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
     main{max-width:620px;padding:48px 28px;border:1px solid #c9a66b66;background:#120d0e}
@@ -23,11 +23,20 @@
     <h1>هذه الصفحة خارج إطار الحكاية</h1>
     <p>عذراً، لم نتمكن من العثور على الصفحة المطلوبة. يمكنك العودة إلى عالم نخبة سينما ومتابعة رحلتك.</p>
     <nav aria-label="روابط أساسية">
-      <a href="/">الرئيسية</a>
-      <a href="/movies.html">الأفلام</a>
-      <a href="/gallery.html">معرض النجوم</a>
-      <a href="/videos.html">الفيديوهات</a>
+      <a data-page="index.html" href="/">الرئيسية</a>
+      <a data-page="movies.html" href="/movies.html">الأفلام</a>
+      <a data-page="gallery.html" href="/gallery.html">معرض النجوم</a>
+      <a data-page="videos.html" href="/videos.html">الفيديوهات</a>
     </nav>
   </main>
+  <script>
+    const siteBase = location.pathname.startsWith("/NOKHBA-CINEMA-AI/")
+      ? "/NOKHBA-CINEMA-AI/"
+      : "/";
+    document.getElementById("siteStyles").href = siteBase + "style.css";
+    document.querySelectorAll("nav a[data-page]").forEach(link => {
+      link.href = siteBase + link.dataset.page;
+    });
+  </script>
 </body>
 </html>
