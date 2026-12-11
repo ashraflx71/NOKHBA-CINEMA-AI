@@ -144,14 +144,16 @@ async function checkIpLimit(request, env) {
 
   // A single IP may use at most 3 of the 5 shared application requests per minute.
   if (!await checkBucket(ipKey, 3)) return "limited";
+  let globalAllowed;
   try {
-    if (!await checkBucket("cinema-global-budget", 5)) {
-      await releaseBucket(ipKey);
-      return "limited";
-    }
+    globalAllowed = await checkBucket("cinema-global-budget", 5);
   } catch (error) {
     try { await releaseBucket(ipKey); } catch { /* Fail closed; the next window resets the bucket. */ }
     throw error;
+  }
+  if (!globalAllowed) {
+    await releaseBucket(ipKey);
+    return "limited";
   }
   return "allowed";
 }
