@@ -133,18 +133,47 @@ test("forwards valid messages with the server-side Cinema credential", async () 
   }
 });
 
-test("returns 429 when the shared Cinema budget is exhausted across IPs", async () => {
+test("returns 429 and releases the per-IP reservation when the shared Cinema budget is exhausted", async () => {
+  const operations = [];
   const env = makeEnv({
     IP_RATE_LIMITER: {
       idFromName: (name) => name,
       get: (id) => ({
-        fetch: async () => Response.json({ success: id !== "cinema-global-budget" }),
+        fetch: async (url, init) => {
+          operations.push({ id, url, body: JSON.parse(init.body) });
+          return Response.json({ success: id !== "cinema-global-budget" });
+        },
       }),
     },
   });
   const response = await gateway.fetch(makeRequest(), env);
   assert.equal(response.status, 429);
   assert.equal(response.headers.get("retry-after"), "60");
+  assert.equal(operations[0].body.limit, 3);
+  assert.equal(operations[1].body.limit, 5);
+  assert.equal(operations[2].body.operation, "release");
+});
+
+test("releases the per-IP reservation when the shared limiter is unavailable", async () => {
+  const operations = [];
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: (id) => ({
+        fetch: async (url) => {
+          operations.push({ id, url });
+          return url.endsWith("/release")
+            ? Response.json({ success: true })
+            : id === "cinema-global-budget"
+              ? new Response("unavailable", { status: 503 })
+              : Response.json({ success: true });
+        },
+      }),
+    },
+  });
+  const response = await gateway.fetch(makeRequest(), env);
+  assert.equal(response.status, 503);
+  assert.equal(operations.some((item) => item.url.endsWith("/release")), true);
 });
 
 test("does not follow redirects from the pinned AI CORE endpoint", async () => {
@@ -183,6 +212,26 @@ test("Durable Object enforces a fixed-window request limit", async () => {
   assert.equal((await (await check()).json()).success, true);
   assert.equal((await (await check()).json()).success, true);
   assert.equal((await (await check()).json()).success, false);
+});
+
+test("Durable Object releases a reserved request within the active window", async () => {
+  const values = new Map();
+  const storage = {
+    transaction: async (callback) => callback({
+      get: async (key) => values.get(key),
+      put: async (key, value) => values.set(key, value),
+    }),
+  };
+  const limiter = new IpRateLimiter({ storage });
+  const request = (body) => limiter.fetch(new Request("https://limiter.internal/check", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ limit: 1, windowMs: 60_000, ...body }),
+  }));
+  await request({});
+  assert.equal(values.get("bucket").count, 1);
+  await request({ operation: "release" });
+  assert.equal(values.get("bucket").count, 0);
 });
 
 test("rejects JSON-like but invalid content types", async () => {
