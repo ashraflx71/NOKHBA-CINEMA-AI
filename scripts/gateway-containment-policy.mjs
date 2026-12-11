@@ -43,17 +43,19 @@ export function validateWranglerContainment(config) {
     }
     const key = line.slice(0, separator).trim();
     const rawValue = line.slice(separator + 1).trim();
-    if (!/^[A-Za-z0-9_-]+$/.test(key)) {
+    const quotedContainmentKey = key.match(/^(['"])(workers_dev|preview_urls)\\1$/);
+    if (!/^[A-Za-z0-9_-]+$/.test(key) && !quotedContainmentKey) {
       if (key === "workers_dev" || key === "preview_urls") {
         throw new Error(`Invalid TOML assignment at line ${index + 1}.`);
       }
       continue;
     }
-    if (!["workers_dev", "preview_urls"].includes(key)) continue;
+    const normalizedKey = quotedContainmentKey ? quotedContainmentKey[2] : key;
+    if (!["workers_dev", "preview_urls"].includes(normalizedKey)) continue;
     if (rawValue !== "true" && rawValue !== "false") {
-      throw new Error(`Invalid ${key} boolean at line ${index + 1}.`);
+      throw new Error(`Invalid ${normalizedKey} boolean at line ${index + 1}.`);
     }
-    const scopedKey = `${section}::${key}`;
+    const scopedKey = `${section}::${normalizedKey}`;
     if (values.has(scopedKey)) {
       throw new Error(`Duplicate ${key} setting in ${section || "the top-level table"}.`);
     }
