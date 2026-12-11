@@ -96,9 +96,9 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await cachePromise;
-    // Prefer the exact versioned URL; fall back to the shell asset only when
-    // no exact entry exists, so a refreshed query-string asset can take effect.
-    const cached = await cache.match(request) || await cache.match(request, { ignoreSearch: true });
+    // Query strings can identify a new asset version. Never satisfy a
+    // versioned request with an older cache entry that has a different URL.
+    const cached = await cache.match(request);
     if (cached) return cached;
 
     try {
