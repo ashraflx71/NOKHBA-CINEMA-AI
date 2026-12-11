@@ -124,3 +124,47 @@ test("rejects source references that point to empty ledger slots", () => {
   assert.ok(errors.some(error => error.includes("sourceRefs must point to existing sourceLedger entries")));
   assert.throws(() => createStoryboard(job, [candidate]), TypeError);
 });
+
+
+test("rejects sparse scene reference lists and ambiguous duplicate asset IDs", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Reference", url: "https://example.org/reference", publisher: "Example Publisher",
+    accessedAt: "2026-12-04", supports: []
+  }];
+  const sparseSourceRefs = new Array(2);
+  sparseSourceRefs[1] = 0;
+  const sparseSourceScene = { ...scenes[0], durationSeconds: 60, sourceRefs: sparseSourceRefs };
+  assert.ok(validateStoryboard(job, [sparseSourceScene]).some(error => error.includes("dense list")));
+
+  job.assetLedger = [
+    { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified" },
+    { assetId: "asset-1", kind: "image", origin: "original", rightsStatus: "pending" }
+  ];
+  const duplicateAssetScene = { ...scenes[0], durationSeconds: 60, assetIds: ["asset-1"] };
+  assert.ok(validateStoryboard(job, [duplicateAssetScene]).some(error => error.includes("unique assetLedger records")));
+});
+
+test("preserves validated source and asset evidence in the review handoff", () => {
+  const job = baseJob();
+  job.sourceLedger = [{
+    title: "Original source title", url: "https://example.org/reference", publisher: "Example Publisher",
+    accessedAt: "2026-12-04", supports: ["The site opened in 1900."]
+  }];
+  job.assetLedger = [
+    { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified" }
+  ];
+  const scene = {
+    ...scenes[0], durationSeconds: 60, sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."], assetIds: ["asset-1"]
+  };
+  const storyboard = createStoryboard(job, [scene]);
+  job.sourceLedger[0].title = "Replaced source title";
+  job.sourceLedger.reverse();
+  job.assetLedger[0].rightsStatus = "rejected";
+  assert.equal(storyboard.scenes[0].sourceEvidence[0].title, "Original source title");
+  assert.equal(storyboard.scenes[0].assetEvidence[0].rightsStatus, "verified");
+  const markdown = storyboardToMarkdown(storyboard);
+  assert.match(markdown, /Original source title/);
+  assert.match(markdown, /حالة الحقوق: verified/);
+});
