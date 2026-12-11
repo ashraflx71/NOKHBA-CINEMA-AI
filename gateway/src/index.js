@@ -147,7 +147,21 @@ function validCoreUrl(value) {
   }
 }
 
-async function handleAI(request, env, origin) {
+async function hasAuthorizedAccessIdentity(ctx, env) {
+  const allowedEmail = typeof env.ACCESS_ALLOWED_EMAIL === "string"
+    ? env.ACCESS_ALLOWED_EMAIL.trim().toLowerCase()
+    : "";
+  if (!allowedEmail || !ctx?.access || typeof ctx.access.getIdentity !== "function") return false;
+  try {
+    const identity = await ctx.access.getIdentity();
+    return typeof identity?.email === "string" &&
+      identity.email.trim().toLowerCase() === allowedEmail;
+  } catch {
+    return false;
+  }
+}
+
+async function handleAI(request, env, origin, ctx) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: securityHeaders(origin) });
   }
@@ -155,6 +169,11 @@ async function handleAI(request, env, origin) {
     return json({ error: "Method not allowed." }, 405, {
       ...securityHeaders(origin), allow: "POST, OPTIONS",
     });
+  }
+  // Origin is not authentication. Require a verified Cloudflare Access identity
+  // before parsing requests or consuming any rate-limit quota.
+  if (!await hasAuthorizedAccessIdentity(ctx, env)) {
+    return json({ error: "Cloudflare Access authentication required.", code: "ACCESS_REQUIRED" }, 403, securityHeaders(origin));
   }
   const contentType = (request.headers.get("content-type") || "")
     .split(";", 1)[0].trim().toLowerCase();
@@ -238,7 +257,7 @@ async function handleAI(request, env, origin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ service: "NOKHBA CINEMA AI GATEWAY", status: "ok" }, 200, {
@@ -253,7 +272,7 @@ export default {
     if (!origin || !allowedOrigins(env).has(origin)) {
       return json({ error: "Origin not allowed.", code: "ORIGIN_NOT_ALLOWED" }, 403, securityHeaders());
     }
-    return handleAI(request, env, origin);
+    return handleAI(request, env, origin, ctx);
   },
 };
 
