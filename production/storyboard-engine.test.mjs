@@ -79,3 +79,34 @@ test("exports an Arabic Markdown review document and labels it as a plan, not a 
   assert.match(markdown, /ليس ملف فيديو مولّدًا/);
   assert.match(markdown, /موافقة بشرية/);
 });
+
+
+test("rejects sparse scene arrays instead of silently skipping missing slots", () => {
+  const sparseScenes = new Array(2);
+  sparseScenes[1] = { ...scenes[1], durationSeconds: 60 };
+  assert.ok(validateStoryboard(baseJob(), sparseScenes).some(error => error.includes("Scene 1: must be an object")));
+  assert.throws(() => createStoryboard(baseJob(), sparseScenes), TypeError);
+});
+
+test("includes factual claims in the Arabic Markdown review export", () => {
+  const job = baseJob();
+  job.contentType = "documentary";
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/reference",
+    publisher: "Example Publisher",
+    accessedAt: "2026-12-04",
+    supports: ["The site opened in 1900."]
+  }];
+  const factualScene = {
+    sceneId: "history-01",
+    title: "المعلومة التاريخية",
+    durationSeconds: 60,
+    visualDescription: "لقطة توضيحية لمبنى تاريخي.",
+    sourceRefs: [0],
+    factualClaims: ["The site opened in 1900."]
+  };
+  const markdown = storyboardToMarkdown(createStoryboard(job, [factualScene]));
+  assert.match(markdown, /الادعاءات الواقعية: The site opened in 1900\./);
+  assert.match(markdown, /مراجع المصادر: 0/);
+});
