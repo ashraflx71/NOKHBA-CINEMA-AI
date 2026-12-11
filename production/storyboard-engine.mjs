@@ -3,7 +3,7 @@ import { validateProductionJob } from "./production-jobs.mjs";
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const MAX_SCENES = 120;
-const isDenseArray = value => Array.isArray(value) && value.every((_, index) => Object.prototype.hasOwnProperty.call(value, index));
+const isDenseArray = value => Array.isArray(value) && Array.from({ length: value.length }, (_, index) => Object.prototype.hasOwnProperty.call(value, index)).every(Boolean);
 
 /**
  * Validate a time-coded storyboard against its production job.
