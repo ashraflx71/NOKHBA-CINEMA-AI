@@ -415,12 +415,12 @@ footer strong {
         </button>
       </div>
       <div class="actions">
-        <button class="primary" id="aiScriptButton" type="button" onclick="createAIScript()">
+        <button class="primary" id="aiScriptButton" type="button" disabled aria-disabled="true" onclick="createAIScript()">
           كتابة سيناريو بالذكاء الاصطناعي
         </button>
       </div>
       <p class="ai-status" id="aiScriptStatus" data-state="idle" role="status" aria-live="polite">
-        اتصال العقل المركزي قيد التجهيز؛ لا تُرسل أي مفاتيح سرية من المتصفح.
+        ميزة الذكاء الاصطناعي متوقفة مؤقتاً حتى اكتمال المصادقة الآمنة.
       </p>
 
     </section>
@@ -600,118 +600,13 @@ NOKHBA CINEMA
   `.trim();
 }
 
-const AI_GATEWAY_URL = "https://nokhba-cinema-ai-gateway.ashraflx71.workers.dev/api/ai";
-
+// AI gateway stays disabled until authenticated access is deployed and verified.
 async function createAIScript() {
-  const data = getProjectData();
   const button = $("aiScriptButton");
   const status = $("aiScriptStatus");
-
-  if (!data.title || !data.topic) {
-    status.textContent = "يرجى كتابة عنوان الفيديو وفكرته أولاً.";
-    status.dataset.state = "error";
-    return;
-  }
-
-  const prompt = buildPrompt(data) + `
-
-المطلوب سيناريو قابل للمراجعة والتنفيذ:
-- مقدمة جذابة ومشاهد مرقمة بترتيب زمني.
-- لكل مشهد: المدة، الصورة والحدث، حركة الكاميرا، والإضاءة.
-- نص تعليق صوتي باللغة المحددة وخاتمة واضحة.
-- لا تختلق حقائق أو مراجع؛ ضع [يحتاج إلى تحقق] بجانب أي معلومة غير مؤكدة.
-- احترم حقوق النشر والصورة والخصوصية، ولا تقترح مواد غير مرخصة.
-- اجعل الخطة متناسبة مع المدة والأبعاد المحددة.
-- أعد نص السيناريو فقط، مع عناوين واضحة للمشاهد.`;
-
-  if (prompt.length > 3000) {
-    status.textContent = "الفكرة طويلة جداً لطلب واحد. اختصر وصف الفكرة ثم أعد المحاولة.";
-    status.dataset.state = "error";
-    return;
-  }
-
   button.disabled = true;
-  const requestOutputVersion = scriptOutputVersion;
-  status.textContent = "جارٍ الاتصال بالعقل المركزي لكتابة السيناريو...";
-  status.dataset.state = "working";
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25000);
-  let retryAfterSeconds = 60;
-  try {
-    const response = await fetch(AI_GATEWAY_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
-      signal: controller.signal
-    });
-
-    let payload;
-    try {
-      payload = await response.json();
-    } catch (error) {
-      if (error && error.name === "AbortError") throw error;
-      throw new Error("invalid-response");
-    }
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        const retryAfter = Number(response.headers.get("retry-after"));
-        if (Number.isInteger(retryAfter) && retryAfter > 0) {
-          retryAfterSeconds = Math.min(3600, retryAfter);
-        }
-        throw new Error("quota");
-      }
-      if (response.status === 503) throw new Error("unavailable");
-      if (response.status === 403) {
-        throw new Error(payload.code === "ORIGIN_NOT_ALLOWED" ? "origin" : "upstream-forbidden");
-      }
-      if (response.status === 401) throw new Error("auth");
-      throw new Error("request");
-    }
-    if (typeof payload.response !== "string" || !payload.response.trim()) {
-      throw new Error("empty");
-    }
-
-    if (requestOutputVersion !== scriptOutputVersion) {
-      status.textContent = "تم تجاهل نتيجة الطلب السابق لأنك اخترت سيناريو أحدث.";
-      status.dataset.state = "idle";
-      return;
-    }
-
-    $("scriptOutput").textContent =
-      "NOKHBA CINEMA — سيناريو بمساعدة الذكاء الاصطناعي\n" +
-      "العنوان: " + data.title + "\n" +
-      "مراجعة بشرية مطلوبة قبل الإنتاج أو النشر\n\n" +
-      payload.response.trim();
-    status.textContent = "اكتملت كتابة السيناريو. راجعه وتحقق من المعلومات والتراخيص قبل الإنتاج.";
-    status.dataset.state = "success";
-    $("scriptOutput").scrollIntoView({ behavior: "smooth", block: "center" });
-  } catch (error) {
-    if (requestOutputVersion !== scriptOutputVersion) {
-      status.textContent = "تم تجاهل خطأ الطلب السابق لأنك اخترت سيناريو أحدث.";
-      status.dataset.state = "idle";
-      return;
-    }
-    const messages = {
-      unavailable: "بوابة الذكاء الاصطناعي غير مهيأة أو متوقفة حالياً.",
-      origin: "تم رفض مصدر الصفحة لأسباب أمنية. يحتاج إعداد النطاق إلى مراجعة.",
-      "upstream-forbidden": "رفض المحرك المركزي الطلب. تحقق من اعتماد تطبيق السينما وصلاحياته.",
-      auth: "تعذر التحقق من اعتماد تطبيق السينما لدى المحرك المركزي.",
-      "invalid-response": "وصل رد غير صالح من الخدمة. حاول لاحقاً.",
-      empty: "لم تُرجع الخدمة نصاً. حاول بصياغة أقصر.",
-      request: "تعذر إكمال الطلب. تحقق من إعداد البوابة وحاول لاحقاً."
-    };
-    status.textContent = error.name === "AbortError"
-      ? "انتهت مهلة الاتصال. حاول مرة أخرى لاحقاً."
-      : error.message === "quota"
-        ? `تم بلوغ حد الطلبات مؤقتاً. انتظر ${retryAfterSeconds} ثانية قبل إعادة المحاولة.`
-        : (messages[error.message] || "تعذر الاتصال بالبوابة.");
-    status.dataset.state = "error";
-  } finally {
-    clearTimeout(timeout);
-    button.disabled = false;
-  }
+  status.textContent = "ميزة الذكاء الاصطناعي متوقفة مؤقتاً لحماية المحرك المركزي. سيُعاد تفعيلها بعد إتمام المصادقة الآمنة واختبارها.";
+  status.dataset.state = "idle";
 }
 
 function createScript() {
