@@ -137,7 +137,7 @@ export function createStoryboard(job, scenes, now = new Date()) {
 
 function escapeMarkdownText(value) {
   const text = String(value ?? "").replaceAll("\r", " ").replaceAll("\n", " ");
-  const special = "\\\\`*_{}[]()#+.!|>~-";
+  const special = "\\\\`*_{}[]()#+.!|<>~-";
   return [...text].map(character => special.includes(character) ? "\\" + character : character).join("");
 }
 
