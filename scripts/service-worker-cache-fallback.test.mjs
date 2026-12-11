@@ -23,7 +23,16 @@ function makeHarness({ networkResponse, networkPromise, networkError, seeded = [
       if (!store.has(name)) store.set(name, new Map());
       const entries = store.get(name);
       return {
-        match: async key => entries.get(keyOf(key)),
+        match: async (key, options = {}) => {
+          const exact = entries.get(keyOf(key));
+          if (exact || !options.ignoreSearch) return exact;
+          const target = new URL(keyOf(key));
+          for (const [storedKey, response] of entries) {
+            const stored = new URL(storedKey);
+            if (stored.origin === target.origin && stored.pathname === target.pathname) return response;
+          }
+          return undefined;
+        },
         put: async (key, response) => entries.set(keyOf(key), response),
         addAll: async () => {},
       };
@@ -129,6 +138,21 @@ test("cached static assets return before a delayed background refresh completes"
   const response = await responsePromise;
   assert.equal(await response.text(), "cached stylesheet");
   releaseNetwork(new Response("fresh stylesheet", { status: 200 }));
+});
+
+test("a versioned asset never falls back to a cached asset with a different query string", async () => {
+  const dispatch = makeHarness({
+    networkResponse: new Response("fresh version 2", { status: 200 }),
+    seeded: [[STATIC_CACHE, ORIGIN + "/app.js?v=1", new Response("stale version 1")]],
+  });
+  const response = await dispatch({
+    method: "GET",
+    mode: "cors",
+    url: ORIGIN + "/app.js?v=2",
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "fresh version 2");
 });
 
 test("a healthy network asset is returned when no cached copy exists", async () => {
