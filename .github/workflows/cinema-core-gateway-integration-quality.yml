@@ -10,6 +10,11 @@ on:
       - "studio.html"
       - "gateway/**"
       - "scripts/check-studio-inline-scripts.mjs"
+      - "scripts/check-gateway-public-access.mjs"
+      - "scripts/check-wrangler-config.py"
+      - "scripts/gateway-containment-policy.mjs"
+      - "scripts/gateway-containment-policy.test.mjs"
+      - "_headers"
       - ".github/workflows/cinema-core-gateway-integration-quality.yml"
   workflow_dispatch:
 
@@ -33,7 +38,13 @@ jobs:
           node-version: "22"
       - name: Check gateway syntax
         run: node --check gateway/src/index.js
+      - name: Validate Wrangler TOML and gateway safety settings without external dependencies
+        run: python3 scripts/check-wrangler-config.py gateway/wrangler.toml
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
       - name: Check studio inline JavaScript and browser secret boundary
         run: node scripts/check-studio-inline-scripts.mjs
+      - name: Test gateway containment policy parsing
+        run: node --test scripts/gateway-containment-policy.test.mjs
+      - name: Enforce gateway public-access containment
+        run: node scripts/check-gateway-public-access.mjs
