@@ -601,11 +601,11 @@ NOKHBA CINEMA
 }
 
 async function createAIScript() {
-  const button = $("aiScriptButton");
-  const status = $("aiScriptStatus");
-  button.disabled = true;
-  status.textContent = "ميزة الذكاء الاصطناعي متوقفة لحماية حصة المحرك المركزي حتى تفعيل التحقق الآمن من هوية المستخدم.";
-  status.dataset.state = "idle";
+  const gateButton = $("aiScriptButton");
+  const gateStatus = $("aiScriptStatus");
+  gateButton.disabled = true;
+  gateStatus.textContent = "ميزة الذكاء الاصطناعي متوقفة لحماية حصة المحرك المركزي حتى تفعيل التحقق الآمن من هوية المستخدم.";
+  gateStatus.dataset.state = "idle";
   return;
 
   const data = getProjectData();
