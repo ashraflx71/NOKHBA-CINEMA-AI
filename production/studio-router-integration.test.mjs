@@ -20,6 +20,6 @@ test("studio offers all four supported automatic production categories", async (
 });
 
 test("studio clearly distinguishes classification from actual media generation", async () => {
-  const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
-  assert.match(html, /لم يتم الاتصال بمزود ذكاء اصطناعي ولم يتم إنشاء صور أو فيديو/);
+  const module = await readFile(new URL("./studio-router-ui.mjs", import.meta.url), "utf8");
+  assert.match(module, /لم يتم الاتصال بمزود ذكاء اصطناعي ولم يتم إنشاء صور أو فيديو/);
 });
