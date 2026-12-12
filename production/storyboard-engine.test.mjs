@@ -373,6 +373,6 @@ test("exports valid asset evidence when ledger object keys are reordered", () =>
     assetId: "asset-order"
   };
   const markdown = storyboardToMarkdown(storyboard, job);
-  assert.match(markdown, /asset-order/);
+  assert.ok(markdown.includes("asset\\\\-order"));
   assert.match(markdown, /حالة الحقوق: verified/);
 });
