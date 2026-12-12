@@ -349,3 +349,30 @@ test("rejects exported timelines whose scene durations no longer match the targe
   storyboard.scenes[0].durationSeconds = 20;
   assert.throws(() => storyboardToMarkdown(storyboard, job), /Scene durations total 55 seconds; job target is 60 seconds/);
 });
+
+test("exports valid asset evidence when ledger object keys are reordered", () => {
+  const job = baseJob();
+  job.assetLedger = [{
+    assetId: "asset-order",
+    kind: "image",
+    origin: "licensed",
+    rightsStatus: "verified"
+  }];
+  const scene = {
+    ...scenes[0],
+    durationSeconds: 60,
+    sourceRefs: [],
+    factualClaims: [],
+    assetIds: ["asset-order"]
+  };
+  const storyboard = createStoryboard(job, [scene]);
+  job.assetLedger[0] = {
+    rightsStatus: "verified",
+    origin: "licensed",
+    kind: "image",
+    assetId: "asset-order"
+  };
+  const markdown = storyboardToMarkdown(storyboard, job);
+  assert.match(markdown, /asset-order/);
+  assert.match(markdown, /حالة الحقوق: verified/);
+});
