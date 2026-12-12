@@ -66,7 +66,7 @@ test("requires a verified Access identity before consuming any request quota", a
   try {
     const validUser = await gateway.fetch(makeRequest(), env, makeAccessContext(" OWNER@example.com "));
     assert.equal(validUser.status, 200);
-    assert.equal(limiterCalls, 1);
+    assert.equal(limiterCalls, 2);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -187,7 +187,7 @@ test("forwards valid messages with the server-side Cinema credential", async () 
   }
 });
 
-test("uses only an IP-scoped quota and never touches a shared global bucket", async () => {
+test("enforces separate hashed IP and verified-user quotas", async () => {
   const bucketNames = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => Response.json({ response: "ok" });
@@ -198,10 +198,42 @@ test("uses only an IP-scoped quota and never touches a shared global bucket", as
     },
   });
   try {
+    const first = await invoke(makeRequest(), env);
+    const second = await invoke(makeRequest({ headers: { "cf-connecting-ip": "203.0.113.11" } }), env);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.equal(bucketNames.length, 4);
+    assert.match(bucketNames[0], /^ip:[a-f0-9]{64}$/);
+    assert.match(bucketNames[1], /^user:[a-f0-9]{64}$/);
+    assert.match(bucketNames[2], /^ip:[a-f0-9]{64}$/);
+    assert.equal(bucketNames[1], bucketNames[3], "the verified user quota is shared across IP changes");
+    assert.notEqual(bucketNames[0], bucketNames[2], "different IP addresses receive separate IP buckets");
+    assert.ok(bucketNames.every((key) => !key.includes("203.0.113") && !key.includes("owner@example.com")));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("blocks a verified user when their shared user quota is exhausted", async () => {
+  const originalFetch = globalThis.fetch;
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => {
+    upstreamCalls += 1;
+    return Response.json({ response: "should not run" });
+  };
+  const env = makeEnv({
+    IP_RATE_LIMITER: {
+      idFromName: (name) => name,
+      get: (id) => ({
+        fetch: async () => Response.json({ success: !String(id).startsWith("user:") }),
+      }),
+    },
+  });
+  try {
     const response = await invoke(makeRequest(), env);
-    assert.equal(response.status, 200);
-    assert.equal(bucketNames.length, 1);
-    assert.notEqual(bucketNames[0], "cinema-global-budget");
+    assert.equal(response.status, 429);
+    assert.equal(upstreamCalls, 0);
+    assert.equal(response.headers.get("retry-after"), "60");
   } finally {
     globalThis.fetch = originalFetch;
   }
