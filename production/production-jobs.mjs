@@ -7,7 +7,12 @@ const MAX_BRIEF_CHARS = 6000;
 
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
-const isIsoDate = value => typeof value === "string" && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+const isIsoDate = value => {
+  if (typeof value !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+};
 const isIsoDateTime = value => typeof value === "string" && !Number.isNaN(Date.parse(value)) && /T/.test(value);
 const isHttpUrl = value => { try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; } };
 
