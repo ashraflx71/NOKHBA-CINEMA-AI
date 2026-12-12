@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const STATIC_CACHE = "nokhba-cinema-static-v1.0.5";
-const PAGE_CACHE = "nokhba-cinema-pages-v1.0.5";
+const STATIC_CACHE = "nokhba-cinema-static-v1.0.6";
+const PAGE_CACHE = "nokhba-cinema-pages-v1.0.6";
 const ORIGIN = "https://site.test";
 
 async function assertFetchResponse({ networkResponse, seeded, mode, url, expectedBody, expectedStatus = 200 }) {
