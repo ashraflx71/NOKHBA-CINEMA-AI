@@ -350,6 +350,38 @@ test("rejects exported timelines whose scene durations no longer match the targe
   assert.throws(() => storyboardToMarkdown(storyboard, job), /Scene durations total 55 seconds; job target is 60 seconds/);
 });
 
+test("rejects tampered prototype-named asset evidence keys", () => {
+  const job = baseJob();
+  const asset = {
+    assetId: "asset-prototype",
+    kind: "image",
+    origin: "licensed",
+    rightsStatus: "verified"
+  };
+  Object.defineProperty(asset, "__proto__", {
+    value: "trusted-evidence",
+    enumerable: true
+  });
+  job.assetLedger = [asset];
+  const scene = {
+    ...scenes[0],
+    durationSeconds: 60,
+    sourceRefs: [],
+    factualClaims: [],
+    assetIds: ["asset-prototype"]
+  };
+  const storyboard = createStoryboard(job, [scene]);
+  Object.defineProperty(storyboard.scenes[0].assetEvidence[0], "__proto__", {
+    value: "tampered-evidence",
+    enumerable: true,
+    configurable: true
+  });
+  assert.throws(
+    () => storyboardToMarkdown(storyboard, job),
+    /Scene evidence no longer matches/
+  );
+});
+
 test("exports valid asset evidence when ledger object keys are reordered", () => {
   const job = baseJob();
   job.assetLedger = [{
