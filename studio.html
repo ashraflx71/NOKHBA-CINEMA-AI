@@ -362,15 +362,25 @@ footer strong {
       <textarea id="videoTopic" maxlength="1600"
         placeholder="اكتب الفكرة التي تريد تحويلها إلى فيديو قصير..."></textarea>
 
+      <div class="actions">
+        <button class="secondary" id="classifyIdeaButton" type="button">تحديد نوع الإنتاج تلقائياً</button>
+      </div>
+      <p class="ai-status" id="classificationStatus" data-state="idle" role="status" aria-live="polite">
+        اكتب الفكرة ثم اضغط «تحديد نوع الإنتاج تلقائياً». التصنيف اقتراح أولي يعمل دون اتصال ولا ينشئ فيديو.
+      </p>
+
       <label for="videoType">نوع المحتوى</label>
       <select id="videoType">
-        <option value="وثائقي">وثائقي</option>
-        <option value="علمي">علمي</option>
-        <option value="طبيعة">الطبيعة والحياة البرية</option>
-        <option value="الفضاء">الفضاء والكون</option>
-        <option value="تاريخي">تاريخي</option>
-        <option value="تأملي">تأملي</option>
-        <option value="ثقافي">ثقافي</option>
+        <option value="documentary">فيلم وثائقي</option>
+        <option value="advertisement">إعلان تجاري</option>
+        <option value="cartoon">رسوم متحركة</option>
+        <option value="islamic-education">تعليم إسلامي</option>
+        <option value="scientific">علمي</option>
+        <option value="nature">الطبيعة والحياة البرية</option>
+        <option value="space">الفضاء والكون</option>
+        <option value="historical">تاريخي</option>
+        <option value="reflective">تأملي</option>
+        <option value="cultural">ثقافي</option>
       </select>
 
       <label for="videoDuration">مدة الفيديو</label>
@@ -907,6 +917,9 @@ function renderLibrary() {
 
 renderLibrary();
 </script>
+
+
+<script type="module" src="./production/studio-router-ui.mjs"></script>
 
 </body>
 </html>
