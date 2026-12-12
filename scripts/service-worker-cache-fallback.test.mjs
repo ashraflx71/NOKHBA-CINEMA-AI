@@ -8,7 +8,8 @@ const STATIC_CACHE = "nokhba-cinema-static-v1.0.5";
 const PAGE_CACHE = "nokhba-cinema-pages-v1.0.5";
 const ORIGIN = "https://site.test";
 
-async function assertFetchResponse(dispatch, { mode, url, expectedBody, expectedStatus = 200 }) {
+async function assertFetchResponse({ networkResponse, seeded, mode, url, expectedBody, expectedStatus = 200 }) {
+  const dispatch = makeHarness({ networkResponse, seeded });
   const response = await dispatch({ method: "GET", mode, url });
   assert.equal(response.status, expectedStatus);
   assert.equal(await response.text(), expectedBody);
@@ -83,11 +84,9 @@ function makeHarness({ networkResponse, networkPromise, networkError, seeded = [
 }
 
 test("navigation uses the cached page when the server returns 5xx", async () => {
-  const dispatch = makeHarness({
+  await assertFetchResponse({
     networkResponse: new Response("server error", { status: 503 }),
     seeded: [[PAGE_CACHE, ORIGIN + "/studio.html", new Response("cached studio")]],
-  });
-  await assertFetchResponse(dispatch, {
     mode: "navigate",
     url: ORIGIN + "/studio.html",
     expectedBody: "cached studio",
@@ -95,11 +94,9 @@ test("navigation uses the cached page when the server returns 5xx", async () => 
 });
 
 test("static assets use the cached copy when the server returns 5xx", async () => {
-  const dispatch = makeHarness({
+  await assertFetchResponse({
     networkResponse: new Response("upstream error", { status: 502 }),
     seeded: [[STATIC_CACHE, ORIGIN + "/style.css", new Response("cached stylesheet")]],
-  });
-  await assertFetchResponse(dispatch, {
     mode: "cors",
     url: ORIGIN + "/style.css",
     expectedBody: "cached stylesheet",
@@ -107,10 +104,8 @@ test("static assets use the cached copy when the server returns 5xx", async () =
 });
 
 test("navigation continues to serve a healthy network response", async () => {
-  const dispatch = makeHarness({
+  await assertFetchResponse({
     networkResponse: new Response("fresh page", { status: 200 }),
-  });
-  await assertFetchResponse(dispatch, {
     mode: "navigate",
     url: ORIGIN + "/studio.html",
     expectedBody: "fresh page",
@@ -149,11 +144,9 @@ test("cached static assets return before a delayed background refresh completes"
 });
 
 test("a versioned asset never falls back to a cached asset with a different query string", async () => {
-  const dispatch = makeHarness({
+  await assertFetchResponse({
     networkResponse: new Response("fresh version 2", { status: 200 }),
     seeded: [[STATIC_CACHE, ORIGIN + "/app.js?v=1", new Response("stale version 1")]],
-  });
-  await assertFetchResponse(dispatch, {
     mode: "cors",
     url: ORIGIN + "/app.js?v=2",
     expectedBody: "fresh version 2",
@@ -161,10 +154,8 @@ test("a versioned asset never falls back to a cached asset with a different quer
 });
 
 test("a healthy network asset is returned when no cached copy exists", async () => {
-  const dispatch = makeHarness({
+  await assertFetchResponse({
     networkResponse: new Response("fresh script", { status: 200 }),
-  });
-  await assertFetchResponse(dispatch, {
     mode: "cors",
     url: ORIGIN + "/app.js",
     expectedBody: "fresh script",
