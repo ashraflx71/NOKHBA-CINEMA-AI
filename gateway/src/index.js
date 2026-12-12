@@ -95,16 +95,28 @@ function validateMessages(body) {
   return { messages };
 }
 
-async function checkIpLimit(request, env) {
+async function checkIpLimit(request, env, identityEmail) {
   const ip = request.headers.get("cf-connecting-ip");
-  if (!ip || !env.IP_RATE_LIMITER ||
+  if (!ip || typeof identityEmail !== "string" || !identityEmail ||
+      !env.IP_RATE_LIMITER ||
       typeof env.IP_RATE_LIMITER.idFromName !== "function" ||
       typeof env.IP_RATE_LIMITER.get !== "function") {
     throw new Error("Rate limiter is not configured.");
   }
 
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
-  const ipKey = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.CINEMA_APP_KEY),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const hashKey = async (value) => {
+    const digest = await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(value));
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const ipKey = await hashKey(ip);
+  const userKey = await hashKey(identityEmail);
   const checkBucket = async (key, limit) => {
     const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
     if (!stub || typeof stub.fetch !== "function") {
@@ -128,9 +140,10 @@ async function checkIpLimit(request, env) {
     return decision.success;
   };
 
-  // Origin is not authentication. Keep anonymous quota isolated per source IP;
-  // never let one caller drain a shared bucket for every visitor.
-  if (!await checkBucket(ipKey, 5)) return "limited";
+  // Origin is not authentication. Enforce both per-IP and per-verified-user
+  // quotas; keyed-hash identifiers before using them as Durable Object names.
+  if (!await checkBucket(`ip:${ipKey}`, 5)) return "limited";
+  if (!await checkBucket(`user:${userKey}`, 5)) return "limited";
   return "allowed";
 }
 
@@ -147,17 +160,19 @@ function validCoreUrl(value) {
   }
 }
 
-async function hasAuthorizedAccessIdentity(ctx, env) {
+async function getAuthorizedAccessIdentity(ctx, env) {
   const allowedEmail = typeof env.ACCESS_ALLOWED_EMAIL === "string"
     ? env.ACCESS_ALLOWED_EMAIL.trim().toLowerCase()
     : "";
-  if (!allowedEmail || !ctx?.access || typeof ctx.access.getIdentity !== "function") return false;
+  if (!allowedEmail || !ctx?.access || typeof ctx.access.getIdentity !== "function") return null;
   try {
     const identity = await ctx.access.getIdentity();
-    return typeof identity?.email === "string" &&
-      identity.email.trim().toLowerCase() === allowedEmail;
+    const email = typeof identity?.email === "string"
+      ? identity.email.trim().toLowerCase()
+      : "";
+    return email && email === allowedEmail ? email : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -172,7 +187,8 @@ async function handleAI(request, env, origin, ctx) {
   }
   // Origin is not authentication. Require a verified Cloudflare Access identity
   // before parsing requests or consuming any rate-limit quota.
-  if (!await hasAuthorizedAccessIdentity(ctx, env)) {
+  const authorizedEmail = await getAuthorizedAccessIdentity(ctx, env);
+  if (!authorizedEmail) {
     return json({ error: "Cloudflare Access authentication required.", code: "ACCESS_REQUIRED" }, 403, securityHeaders(origin));
   }
   const contentType = (request.headers.get("content-type") || "")
@@ -193,7 +209,7 @@ async function handleAI(request, env, origin, ctx) {
   // Invalid payloads must not consume a caller's request quota.
   let limitDecision;
   try {
-    limitDecision = await checkIpLimit(request, env);
+    limitDecision = await checkIpLimit(request, env, authorizedEmail);
   } catch {
     limitDecision = "unavailable";
   }
