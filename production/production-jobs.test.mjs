@@ -29,6 +29,18 @@ test("rejects unsupported apps and malformed durations", () => {
   assert.ok(validateProductionJob(job).some(error => error.includes("targetDurationSeconds")));
 });
 
+test("rejects impossible calendar dates in source records", () => {
+  const job = createProductionJob(base);
+  job.sourceLedger = [{
+    title: "Reference",
+    url: "https://example.org/source",
+    publisher: "Publisher",
+    accessedAt: "2026-02-31",
+    supports: []
+  }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+});
+
 test("prevents enabling a provider before free-tier verification", () => {
   const job = createProductionJob(base);
   job.providerPlan = [{ capability: "video", provider: "example", model: "demo", freeTierVerified: false, enabled: true }];
