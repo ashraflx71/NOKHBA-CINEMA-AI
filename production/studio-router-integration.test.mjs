@@ -4,7 +4,10 @@ import { readFile } from "node:fs/promises";
 
 test("studio loads the offline classifier and exposes a manual classification action", async () => {
   const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
-  assert.match(html, /import\s*\{\s*classifyProductionIdea\s*\}\s*from\s*["']\.\/production\/auto-production-router\.mjs["']/);
+  assert.match(html, /<script type="module" src="\.\/production\/studio-router-ui\.mjs"><\/script>/);
+  const module = await readFile(new URL("./studio-router-ui.mjs", import.meta.url), "utf8");
+  assert.match(module, /classifyProductionIdea/);
+  assert.match(module, /\.\/auto-production-router\.mjs/);
   assert.match(html, /id=["']classifyIdeaButton["']/);
   assert.match(html, /id=["']classificationStatus["']/);
 });
