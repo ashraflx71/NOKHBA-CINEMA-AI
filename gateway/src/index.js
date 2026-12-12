@@ -104,8 +104,15 @@ async function checkIpLimit(request, env, identityEmail) {
     throw new Error("Rate limiter is not configured.");
   }
 
+  const hmacKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(env.CINEMA_APP_KEY),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
   const hashKey = async (value) => {
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+    const digest = await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(value));
     return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   };
   const ipKey = await hashKey(ip);
@@ -134,7 +141,7 @@ async function checkIpLimit(request, env, identityEmail) {
   };
 
   // Origin is not authentication. Enforce both per-IP and per-verified-user
-  // quotas; hash identifiers before using them as Durable Object names.
+  // quotas; keyed-hash identifiers before using them as Durable Object names.
   if (!await checkBucket(`ip:${ipKey}`, 5)) return "limited";
   if (!await checkBucket(`user:${userKey}`, 5)) return "limited";
   return "allowed";
