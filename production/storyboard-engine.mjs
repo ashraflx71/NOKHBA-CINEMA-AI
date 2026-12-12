@@ -99,7 +99,7 @@ function stableJson(value) {
   const normalize = item => {
     if (Array.isArray(item)) return item.map(entry => entry === undefined ? null : normalize(entry));
     if (isRecord(item)) {
-      const normalized = {};
+      const normalized = Object.create(null);
       for (const key of Object.keys(item).sort()) {
         const entry = item[key];
         if (entry !== undefined && typeof entry !== "function" && typeof entry !== "symbol") {
