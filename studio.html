@@ -415,12 +415,12 @@ footer strong {
         </button>
       </div>
       <div class="actions">
-        <button class="primary" id="aiScriptButton" type="button" disabled aria-disabled="true" onclick="createAIScript()">
+        <button class="primary" id="aiScriptButton" type="button" disabled aria-describedby="aiScriptStatus" onclick="createAIScript()">
           كتابة سيناريو بالذكاء الاصطناعي
         </button>
       </div>
       <p class="ai-status" id="aiScriptStatus" data-state="idle" role="status" aria-live="polite">
-        ميزة الذكاء الاصطناعي متوقفة مؤقتاً حتى اكتمال المصادقة الآمنة.
+        الكتابة بالذكاء الاصطناعي متوقفة مؤقتاً حتى تجهيز بوابة محمية بهوية المستخدم. يمكنك إنشاء السيناريو محلياً دون اتصال.
       </p>
 
     </section>
@@ -600,12 +600,11 @@ NOKHBA CINEMA
   `.trim();
 }
 
-// AI gateway stays disabled until authenticated access is deployed and verified.
-function createAIScript() {
+async function createAIScript() {
   const button = $("aiScriptButton");
   const status = $("aiScriptStatus");
   button.disabled = true;
-  status.textContent = "ميزة الذكاء الاصطناعي متوقفة مؤقتاً لحماية المحرك المركزي. سيُعاد تفعيلها بعد إتمام المصادقة الآمنة واختبارها.";
+  status.textContent = "ميزة الذكاء الاصطناعي متوقفة مؤقتاً حتى تفعيل التحقق الآمن من هوية المستخدم وحماية حصة المحرك المركزي.";
   status.dataset.state = "idle";
 }
 

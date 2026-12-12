@@ -3,7 +3,6 @@ const MAX_MESSAGES = 1;
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_TOTAL_CHARS = 6000;
 const DEFAULT_ORIGINS = Object.freeze([
-  "https://nokhba-cinema-ai.netlify.app",
   "https://nokhba-cinema-ai.ashraflx71.workers.dev",
   "https://ashraflx71.github.io",
 ]);
@@ -129,32 +128,9 @@ async function checkIpLimit(request, env) {
     return decision.success;
   };
 
-  const releaseBucket = async (key) => {
-    const stub = env.IP_RATE_LIMITER.get(env.IP_RATE_LIMITER.idFromName(key));
-    if (!stub || typeof stub.fetch !== "function") {
-      throw new Error("Rate limiter binding is unavailable.");
-    }
-    const response = await stub.fetch("https://cinema-rate-limiter.internal/release", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ operation: "release", limit: 5, windowMs: 60_000 }),
-    });
-    if (!response.ok) throw new Error("Rate limiter release failed.");
-  };
-
-  // A single IP may use at most 3 of the 5 shared application requests per minute.
-  if (!await checkBucket(ipKey, 3)) return "limited";
-  let globalAllowed;
-  try {
-    globalAllowed = await checkBucket("cinema-global-budget", 5);
-  } catch (error) {
-    try { await releaseBucket(ipKey); } catch { /* Fail closed; the next window resets the bucket. */ }
-    throw error;
-  }
-  if (!globalAllowed) {
-    await releaseBucket(ipKey);
-    return "limited";
-  }
+  // Origin is not authentication. Keep anonymous quota isolated per source IP;
+  // never let one caller drain a shared bucket for every visitor.
+  if (!await checkBucket(ipKey, 5)) return "limited";
   return "allowed";
 }
 
@@ -171,7 +147,21 @@ function validCoreUrl(value) {
   }
 }
 
-async function handleAI(request, env, origin) {
+async function hasAuthorizedAccessIdentity(ctx, env) {
+  const allowedEmail = typeof env.ACCESS_ALLOWED_EMAIL === "string"
+    ? env.ACCESS_ALLOWED_EMAIL.trim().toLowerCase()
+    : "";
+  if (!allowedEmail || !ctx?.access || typeof ctx.access.getIdentity !== "function") return false;
+  try {
+    const identity = await ctx.access.getIdentity();
+    return typeof identity?.email === "string" &&
+      identity.email.trim().toLowerCase() === allowedEmail;
+  } catch {
+    return false;
+  }
+}
+
+async function handleAI(request, env, origin, ctx) {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: securityHeaders(origin) });
   }
@@ -179,6 +169,11 @@ async function handleAI(request, env, origin) {
     return json({ error: "Method not allowed." }, 405, {
       ...securityHeaders(origin), allow: "POST, OPTIONS",
     });
+  }
+  // Origin is not authentication. Require a verified Cloudflare Access identity
+  // before parsing requests or consuming any rate-limit quota.
+  if (!await hasAuthorizedAccessIdentity(ctx, env)) {
+    return json({ error: "Cloudflare Access authentication required.", code: "ACCESS_REQUIRED" }, 403, securityHeaders(origin));
   }
   const contentType = (request.headers.get("content-type") || "")
     .split(";", 1)[0].trim().toLowerCase();
@@ -234,7 +229,7 @@ async function handleAI(request, env, origin) {
         : status === 503 ? "AI service is temporarily unavailable."
           : "AI request could not be completed.";
       const retryAfter = upstream.headers.get("retry-after") || "";
-      const retryAfterSeconds = /^[0-9]+$/.test(retryAfter)
+      const retryAfterSeconds = /^[0-9]{1,4}$/.test(retryAfter)
         ? Math.min(3600, Math.max(1, Number(retryAfter)))
         : 60;
       const code = status === 403 ? "AI_CORE_FORBIDDEN"
@@ -262,7 +257,7 @@ async function handleAI(request, env, origin) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ service: "NOKHBA CINEMA AI GATEWAY", status: "ok" }, 200, {
@@ -277,7 +272,7 @@ export default {
     if (!origin || !allowedOrigins(env).has(origin)) {
       return json({ error: "Origin not allowed.", code: "ORIGIN_NOT_ALLOWED" }, 403, securityHeaders());
     }
-    return handleAI(request, env, origin);
+    return handleAI(request, env, origin, ctx);
   },
 };
 
@@ -301,16 +296,6 @@ export class IpRateLimiter {
     }
 
     const now = Date.now();
-    if (input.operation === "release") {
-      await this.state.storage.transaction(async (txn) => {
-        const bucket = await txn.get("bucket");
-        if (bucket && now - bucket.startedAt < windowMs && bucket.count > 0) {
-          bucket.count -= 1;
-          await txn.put("bucket", bucket);
-        }
-      });
-      return json({ success: true });
-    }
     const success = await this.state.storage.transaction(async (txn) => {
       let bucket = await txn.get("bucket");
       if (!bucket || now - bucket.startedAt >= windowMs) {

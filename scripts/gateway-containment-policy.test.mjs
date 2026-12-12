@@ -75,6 +75,19 @@ test("rejects inline-table environment overrides", () => {
   ), /Inline-table access settings are not allowed/);
 });
 
+test("rejects quoted containment keys inside nested inline environment tables", () => {
+  for (const key of ['"workers_dev"', "'workers_dev'", '"preview_urls"', "'preview_urls'"]) {
+    assert.throws(() => validateWranglerContainment(
+      safeConfig + `env = { production = { ${key} = true } }\n`
+    ), /Inline-table access settings are not allowed/);
+  }
+});
+test("does not treat braces inside a quoted string as an inline table", () => {
+  assert.equal(validateWranglerContainment(
+    safeConfig + "HELP = '{ \"workers_dev\" = true }'\n"
+  ), true);
+});
+
 test("accepts a connect-src policy limited to self in the global block", () => {
   assert.equal(validateConnectSrc("/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n"), true);
 });
@@ -111,7 +124,7 @@ test("rejects a missing global header block", () => {
 test("rejects dotted access keys inside inline environment tables", () => {
   for (const key of ["workers_dev", "preview_urls"]) {
     assert.throws(() => validateWranglerContainment(
-      safeConfig + `env = { production.${key} = true }\\n`
+      safeConfig + `env = { production.${key} = true }\n`
     ), /Inline-table access settings are not allowed/);
   }
 });
@@ -119,7 +132,7 @@ test("rejects dotted access keys inside inline environment tables", () => {
 test("rejects nested access keys inside inline environment tables", () => {
   for (const key of ["workers_dev", "preview_urls"]) {
     assert.throws(() => validateWranglerContainment(
-      safeConfig + `env = { production = { ${key} = true } }\\n`
+      safeConfig + `env = { production = { ${key} = true } }\n`
     ), /Inline-table access settings are not allowed/);
   }
 });

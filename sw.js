@@ -83,22 +83,29 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  event.respondWith(
-    caches.open(STATIC_CACHE).then(async cache => {
-      const cached = await cache.match(request, { ignoreSearch: true });
+  // Start refresh and register its lifetime synchronously while the fetch
+  // event is dispatching. Cache writes are best-effort and never replace a
+  // successful network response with an error.
+  const cachePromise = caches.open(STATIC_CACHE);
+  const networkPromise = fetch(request);
+  event.waitUntil(Promise.all([cachePromise, networkPromise]).then(async ([cache, response]) => {
+    if (response && response.ok && response.type === "basic") {
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+  }).catch(() => {}));
 
-      try {
-        const response = await fetch(request);
-        if (response && response.status >= 500 && cached) return cached;
+  event.respondWith((async () => {
+    const cache = await cachePromise;
+    // Query strings can identify a new asset version. Never satisfy a
+    // versioned request with an older cache entry that has a different URL.
+    const cached = await cache.match(request);
+    if (cached) return cached;
 
-        if (response && response.ok && response.type === "basic") {
-          void cache.put(request, response.clone()).catch(() => {});
-        }
-
-        return response;
-      } catch {
-        return cached || Response.error();
-      }
-    })
-  );
+    try {
+      // Reuse the already-started request when no cached copy is available.
+      return await networkPromise;
+    } catch {
+      return Response.error();
+    }
+  })());
 });

@@ -22,8 +22,25 @@ def main() -> None:
 
     require(config.get("name") == "nokhba-cinema-ai-gateway", "unexpected Worker name")
     require(config.get("main") == "src/index.js", "unexpected Worker entry point")
+    # Wrangler environment tables (including inline tables) are parsed by
+    # tomllib into the same semantic structure Wrangler consumes. Check every
+    # named environment, not only the top-level defaults.
     require(config.get("workers_dev") is False, "workers_dev must remain false")
     require(config.get("preview_urls") is False, "preview_urls must remain false")
+
+    environments = config.get("env", {})
+    require(isinstance(environments, dict), "env must be a TOML table")
+    for environment_name, environment in environments.items():
+        require(isinstance(environment, dict),
+                f"env.{environment_name} must be a TOML table")
+        for setting in ("workers_dev", "preview_urls"):
+            if setting not in environment:
+                continue
+            value = environment[setting]
+            require(isinstance(value, bool),
+                    f"env.{environment_name}.{setting} must be a boolean")
+            require(value is False,
+                    f"env.{environment_name}.{setting} must remain false")
 
     variables = config.get("vars", {})
     core_url = variables.get("AI_CORE_URL")
