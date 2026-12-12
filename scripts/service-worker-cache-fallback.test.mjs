@@ -120,10 +120,11 @@ test("navigation continues to serve a healthy network response", async () => {
   assert.equal(await response.text(), "fresh page");
 });
 
-
 test("cached static assets return before a delayed background refresh completes", async () => {
   let releaseNetwork;
+  let networkSettled = false;
   const networkPromise = new Promise(resolve => { releaseNetwork = resolve; });
+  networkPromise.then(() => { networkSettled = true; });
   const dispatch = makeHarness({
     networkPromise,
     seeded: [[STATIC_CACHE, ORIGIN + "/style.css", new Response("cached stylesheet")]],
@@ -134,10 +135,20 @@ test("cached static assets return before a delayed background refresh completes"
     url: ORIGIN + "/style.css",
   });
 
-  assert.equal(dispatch.lastWaitUntilCalls, 1, "background refresh must extend the event before it returns");
-  const response = await responsePromise;
-  assert.equal(await response.text(), "cached stylesheet");
-  releaseNetwork(new Response("fresh stylesheet", { status: 200 }));
+  try {
+    assert.equal(dispatch.lastWaitUntilCalls, 1, "background refresh must extend the event before it returns");
+
+    const result = await Promise.race([
+      responsePromise.then(response => ({ response })),
+      new Promise(resolve => setImmediate(() => resolve({ response: null }))),
+    ]);
+    assert.ok(result.response, "cached response must be delivered while the network refresh is still pending");
+    assert.equal(networkSettled, false, "network refresh must still be pending when the cached response is delivered");
+    assert.equal(result.response.status, 200);
+    assert.equal(await result.response.text(), "cached stylesheet");
+  } finally {
+    releaseNetwork(new Response("fresh stylesheet", { status: 200 }));
+  }
 });
 
 test("a versioned asset never falls back to a cached asset with a different query string", async () => {
