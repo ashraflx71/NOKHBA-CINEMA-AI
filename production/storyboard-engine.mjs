@@ -95,6 +95,24 @@ function buildAssetEvidence(job, assetIds) {
   }));
 }
 
+function stableJson(value) {
+  const normalize = item => {
+    if (Array.isArray(item)) return item.map(entry => entry === undefined ? null : normalize(entry));
+    if (isRecord(item)) {
+      const normalized = {};
+      for (const key of Object.keys(item).sort()) {
+        const entry = item[key];
+        if (entry !== undefined && typeof entry !== "function" && typeof entry !== "symbol") {
+          normalized[key] = normalize(entry);
+        }
+      }
+      return normalized;
+    }
+    return item;
+  };
+  return JSON.stringify(normalize(value));
+}
+
 function timecode(seconds) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -178,8 +196,8 @@ export function storyboardToMarkdown(storyboard, job) {
     const expectedSourceEvidence = buildSourceEvidence(job, scene.sourceRefs ?? []);
     const expectedAssetEvidence = buildAssetEvidence(job, scene.assetIds ?? []);
     if (
-      JSON.stringify(scene.sourceEvidence ?? []) !== JSON.stringify(expectedSourceEvidence) ||
-      JSON.stringify(scene.assetEvidence ?? []) !== JSON.stringify(expectedAssetEvidence)
+      stableJson(scene.sourceEvidence ?? []) !== stableJson(expectedSourceEvidence) ||
+      stableJson(scene.assetEvidence ?? []) !== stableJson(expectedAssetEvidence)
     ) {
       throw new TypeError("Scene evidence no longer matches the validated production job; rebuild the storyboard before export.");
     }
