@@ -17,6 +17,20 @@ The initial product experience should be **text-first**: the user enters a produ
 - The public catalog warns that model availability, quotas, rate limits, and pricing can change. Its older reference table lists a low free/default video request rate, but it does not establish today's exact model access or a permanent unlimited allowance.
 - Therefore, **do not hard-code the older model identifier or claim unlimited free video**. Confirm the exact model ID, request schema, price, quota, retention, and commercial-use terms in the authenticated Agnes platform console and current model documentation before enabling production requests.
 
+## Current model/API correction (checked 2026-12-12)
+
+The newer public AgnesAI-Labs model reference in the official `AgnesAI-Labs/skills` repository supersedes the older `agnes-video-v2.0` snapshot above:
+
+- Text: `agnes-2.5-flash` at `POST /v1/chat/completions`.
+- Image: `agnes-image-2.5-flash` at `POST /v1/images/generations`.
+- Video: `agnes-video-2.5` and `agnes-video-2.5-flash` at `POST /v1/videos`.
+- Video 2.5 is asynchronous. Use the returned `video_id` and poll the documented `/agnesapi?video_id=...&model_name=...` route; stop on terminal `completed` or `failed` status.
+- The published reference lists standard Video 2.5 as paid by output second ($0.025/sec at 720P, $0.040/sec at 1080P/1K, $0.055/sec at 2K). The Flash model is described as a limited-time $0/sec promotion at 720P. A promotion is not a permanent free-tier guarantee.
+
+**Implementation rule:** If we later add an adapter, default only to `agnes-video-2.5-flash` behind a disabled feature flag and a strict owner-triggered quota cap, and only after the live Agnes console confirms the current $0 price, available quota, account eligibility, and commercial-use/data terms. Never silently fall back to paid `agnes-video-2.5`. If the free promotion or quota is absent, keep generation disabled and offer the no-cost local/text workflow instead. Do not call the provider as part of CI.
+
+The model identifiers and polling guidance are sourced from the provider organization's newer public reference: https://github.com/AgnesAI-Labs/skills/blob/main/agnes-ai-models/references/model_catalog.md and https://github.com/AgnesAI-Labs/skills/blob/main/agnes-ai-models/SKILL.md. The published price/promotion and free/default video execution-rate reference is operational, changeable information; confirm in the authenticated platform console before any production request: https://github.com/AgnesAI-Labs/AgnesAI-Models/blob/main/docs/TOKEN_PLAN_FAQ.md.
+
 ## Staged implementation
 
 ### Stage 0 — no-cost local workflow
