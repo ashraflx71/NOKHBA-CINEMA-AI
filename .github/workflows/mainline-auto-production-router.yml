@@ -1,0 +1,30 @@
+name: Mainline Automatic Production Router
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "production/**"
+      - ".github/workflows/mainline-auto-production-router.yml"
+  push:
+    branches: [main]
+    paths:
+      - "production/**"
+      - ".github/workflows/mainline-auto-production-router.yml"
+permissions:
+  contents: read
+concurrency:
+  group: mainline-router-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  router:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: node --check production/auto-production-router.mjs
+      - name: Unit tests
+        run: node --test production/auto-production-router.test.mjs
