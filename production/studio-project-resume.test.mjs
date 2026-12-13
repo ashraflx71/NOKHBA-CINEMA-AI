@@ -134,3 +134,22 @@ test("project titles continue to render as text rather than executable HTML", ()
   assert.match(html, /title\.textContent\s*=\s*project\.title/);
   assert.doesNotMatch(html, /item\.innerHTML\s*=\s*project\.title/);
 });
+
+
+test("offline script creates a timed four-scene storyboard without claiming media generation", () => {
+  const app = createStudioSandbox();
+  app.get("videoTitle").value = "رحلة المعرفة";
+  app.get("videoTopic").value = "فكرة عن أهمية العلم";
+  app.get("videoDuration").value = "30 ثانية";
+  app.sandbox.createScript();
+  const output = app.get("scriptOutput").textContent;
+
+  assert.match(output, /المشهد الأول — الافتتاح/);
+  assert.match(output, /المشهد الثاني — بناء الفكرة/);
+  assert.match(output, /المشهد الثالث — النقطة الرئيسية/);
+  assert.match(output, /المشهد الأخير — الخاتمة/);
+  assert.match(output, /00:00 — 00:06/);
+  assert.match(output, /00:27 — 00:30/);
+  assert.match(output, /صوراً وأصواتاً أصلية أو مرخصة/);
+  assert.match(output, /لا ينشئ صوراً أو فيديو أو صوتاً/);
+});
