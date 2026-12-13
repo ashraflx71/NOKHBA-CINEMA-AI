@@ -13,7 +13,7 @@ const CREDENTIAL_KEY = /secret|api.?key|token|password|authorization|credential/
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isNonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const hasOnlyKeys = (value, allowed) => Object.keys(value).every(key => allowed.has(key));
-const isDenseArray = value => Array.isArray(value) && Array.from({ length: value.length }, (_, index) => Object.prototype.hasOwnProperty.call(value, index)).every(Boolean);
+const isDenseArray = (value, maxLength) => Array.isArray(value) && value.length <= maxLength && Array.from({ length: value.length }, (_, index) => Object.prototype.hasOwnProperty.call(value, index)).every(Boolean);
 const containsCredentialKey = (value, seen = new WeakSet()) => {
   if (!value || typeof value !== "object") return false;
   if (seen.has(value)) return true;
@@ -94,11 +94,11 @@ export function validateProductionJob(job) {
   if (!isNonEmpty(job.audience) || job.audience.length > 300) errors.push("Invalid audience.");
   if (!Number.isInteger(job.targetDurationSeconds) || job.targetDurationSeconds < 5 || job.targetDurationSeconds > 14400) errors.push("Invalid targetDurationSeconds.");
   if (!ASPECT_RATIOS.has(job.aspectRatio)) errors.push("Unsupported aspectRatio.");
-  if (!isDenseArray(job.sourceLedger) || job.sourceLedger.length > 100) errors.push("Invalid sourceLedger.");
+  if (!isDenseArray(job.sourceLedger, 100) || job.sourceLedger.length > 100) errors.push("Invalid sourceLedger.");
   else job.sourceLedger.forEach((source, i) => {
-    if (!isRecord(source) || !hasOnlyKeys(source, SOURCE_KEYS) || !isNonEmpty(source.title) || source.title.length > 300 || !isHttpUrl(source.url) || !isNonEmpty(source.publisher) || source.publisher.length > 200 || !isIsoDate(source.accessedAt) || !isDenseArray(source.supports) || source.supports.length > 30 || source.supports.some(item => typeof item !== "string" || item.length > 500)) errors.push("Invalid sourceLedger entry " + i + ".");
+    if (!isRecord(source) || !hasOnlyKeys(source, SOURCE_KEYS) || !isNonEmpty(source.title) || source.title.length > 300 || !isHttpUrl(source.url) || !isNonEmpty(source.publisher) || source.publisher.length > 200 || !isIsoDate(source.accessedAt) || !isDenseArray(source.supports, 30) || source.supports.length > 30 || source.supports.some(item => typeof item !== "string" || item.length > 500)) errors.push("Invalid sourceLedger entry " + i + ".");
   });
-  if (!isDenseArray(job.assetLedger) || job.assetLedger.length > 500) errors.push("Invalid assetLedger.");
+  if (!isDenseArray(job.assetLedger, 500) || job.assetLedger.length > 500) errors.push("Invalid assetLedger.");
   else job.assetLedger.forEach((asset, i) => {
     if (!isRecord(asset) || !hasOnlyKeys(asset, ASSET_KEYS) || !isNonEmpty(asset.assetId) || asset.assetId.length > 100 || !["image","video","audio","font","text"].includes(asset.kind) || !["original","public-domain","licensed","user-provided"].includes(asset.origin) || !["verified","pending","restricted","rejected"].includes(asset.rightsStatus)) {
       errors.push("Invalid assetLedger entry " + i + ".");
@@ -107,7 +107,7 @@ export function validateProductionJob(job) {
     if (Object.hasOwn(asset, "license") && asset.license !== null && (typeof asset.license !== "string" || asset.license.length > 300)) errors.push("Invalid assetLedger license " + i + ".");
     if (Object.hasOwn(asset, "sourceUrl") && asset.sourceUrl !== null && (typeof asset.sourceUrl !== "string" || !isHttpUrl(asset.sourceUrl))) errors.push("Invalid assetLedger sourceUrl " + i + ".");
   });
-  if (!isDenseArray(job.providerPlan) || job.providerPlan.length > 20) errors.push("Invalid providerPlan.");
+  if (!isDenseArray(job.providerPlan, 20) || job.providerPlan.length > 20) errors.push("Invalid providerPlan.");
   else job.providerPlan.forEach((provider, i) => {
     if (!isRecord(provider) || !hasOnlyKeys(provider, PROVIDER_KEYS) || !CAPABILITIES.has(provider.capability) || !isNonEmpty(provider.provider) || provider.provider.length > 100 || !isNonEmpty(provider.model) || provider.model.length > 150 || typeof provider.freeTierVerified !== "boolean" || typeof provider.enabled !== "boolean" || (Object.hasOwn(provider, "estimatedUnits") && provider.estimatedUnits !== null && (!Number.isInteger(provider.estimatedUnits) || provider.estimatedUnits < 0))) errors.push("Invalid providerPlan entry " + i + ".");
     else if (provider.enabled && !provider.freeTierVerified) errors.push("Provider " + i + " cannot be enabled before free-tier verification.");
