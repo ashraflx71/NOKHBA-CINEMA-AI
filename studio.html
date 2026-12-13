@@ -838,9 +838,11 @@ function saveProject() {
 
   projects.unshift({
     id:Date.now(),
+    version:2,
     title:data.title,
     date:new Date().toLocaleDateString("ar-EG"),
-    script:script
+    data,
+    script
   });
 
   try {
@@ -884,8 +886,28 @@ function renderLibrary() {
     load.textContent = "فتح السيناريو";
 
     load.addEventListener("click", () => {
+      const savedData = project.data && typeof project.data === "object"
+        ? project.data
+        : { title: project.title };
+
+      for (const [id, value] of Object.entries({
+        videoTitle: savedData.title,
+        videoTopic: savedData.topic,
+        videoType: savedData.type,
+        videoDuration: savedData.duration,
+        videoRatio: savedData.ratio,
+        videoStyle: savedData.style,
+        videoLanguage: savedData.language
+      })) {
+        const field = $(id);
+        if (typeof value !== "string") continue;
+        if (field.tagName === "SELECT" &&
+            !Array.from(field.options).some(option => option.value === value)) continue;
+        field.value = value;
+      }
+
       scriptOutputVersion += 1;
-      $("scriptOutput").textContent = project.script;
+      $("scriptOutput").textContent = typeof project.script === "string" ? project.script : "";
       $("scriptOutput").scrollIntoView({
         behavior:"smooth"
       });
