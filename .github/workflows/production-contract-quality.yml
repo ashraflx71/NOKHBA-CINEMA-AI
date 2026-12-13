@@ -1,0 +1,37 @@
+name: Production Contract Quality
+
+on:
+  push:
+    branches:
+      - "feature/automated-media-production-foundation"
+      - "feature/storyboard-production-engine"
+  pull_request:
+    branches: [main, feature/automated-media-production-foundation]
+    paths:
+      - "production/**"
+      - ".github/workflows/production-contract-quality.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-contract-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Validate schema JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('production/production-job.schema.json', 'utf8'))"
+      - name: Check module syntax
+        run: |
+          node --check production/production-jobs.mjs
+          node --check production/storyboard-engine.mjs
+      - name: Run production contract tests
+        run: node --test production/*.test.mjs

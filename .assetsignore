@@ -1,4 +1,4 @@
-# Publish only the actual website files from the repository root
+# Publish only the verified public website files; production modules remain offline until an approved UI integration exists
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
