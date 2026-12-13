@@ -29,6 +29,29 @@ test("rejects unsupported apps and malformed durations", () => {
   assert.ok(validateProductionJob(job).some(error => error.includes("targetDurationSeconds")));
 });
 
+test("rejects job IDs shorter than the schema minimum", () => {
+  assert.throws(() => createProductionJob({ ...base, jobId: "job-1" }), /Invalid jobId/);
+});
+
+test("requires timezone-qualified, calendar-valid ISO timestamps", () => {
+  const invalidValues = [
+    "2026-12-04T12:00:00",
+    "2026-02-30T12:00:00Z",
+    "2026-12-04T25:00:00Z",
+    "2026-12-04T12:60:00Z",
+    "2026-12-04T12:00:60Z",
+    "2026-12-04T12:00:00+24:00"
+  ];
+  for (const value of invalidValues) {
+    const job = createProductionJob(base);
+    job.createdAt = value;
+    assert.ok(validateProductionJob(job).some(error => error.includes("timestamps")), value);
+  }
+  const valid = createProductionJob(base);
+  valid.createdAt = "2024-02-29T23:59:59.123+02:00";
+  assert.equal(validateProductionJob(valid).length, 0);
+});
+
 test("rejects impossible calendar dates in source records", () => {
   const job = createProductionJob(base);
   job.sourceLedger = [{
@@ -47,13 +70,50 @@ test("prevents enabling a provider before free-tier verification", () => {
   assert.ok(validateProductionJob(job).some(error => error.includes("free-tier verification")));
 });
 
-test("blocks public release until rights and quality checks pass", () => {
+test("rejects credential-like keys nested in retained assets and provider data", () => {
+  const job = createProductionJob(base);
+  job.assetLedger = [{
+    assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified",
+    metadata: { apiKey: "not-a-real-key" }
+  }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("Secrets")));
+});
+
+test("rejects undeclared ledger and provider properties", () => {
+  const job = createProductionJob(base);
+  job.assetLedger = [{ assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified", internalNote: "unexpected" }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("assetLedger entry")));
+  job.assetLedger = [];
+  job.providerPlan = [{ capability: "text", provider: "example", model: "demo", freeTierVerified: true, enabled: false, endpointOverride: "https://example.org" }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("providerPlan entry")));
+});
+
+test("validates optional asset metadata types and URLs", () => {
+  const job = createProductionJob(base);
+  job.assetLedger = [{ assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified", license: { text: "v1" } }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("license")));
+  job.assetLedger[0] = { assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified", sourceUrl: "javascript:alert(1)" };
+  assert.ok(validateProductionJob(job).some(error => error.includes("sourceUrl")));
+});
+
+test("blocks public release until rights and quality checks pass and external provenance exists", () => {
   const job = createProductionJob(base);
   job.status = "ready";
   job.assetLedger = [{ assetId: "clip-1", kind: "video", origin: "licensed", rightsStatus: "pending" }];
   job.qualityReport = { technicalReview: "passed", safetyReview: "passed" };
   assert.equal(canPreparePublicRelease(job).allowed, false);
   job.assetLedger[0].rightsStatus = "verified";
+  assert.equal(canPreparePublicRelease(job).allowed, false);
+  job.assetLedger[0].license = "CC-BY-4.0";
+  job.assetLedger[0].sourceUrl = "https://example.org/clip-1";
+  assert.equal(canPreparePublicRelease(job).allowed, true);
+});
+
+test("original assets do not require external license and source metadata", () => {
+  const job = createProductionJob(base);
+  job.status = "ready";
+  job.assetLedger = [{ assetId: "original-1", kind: "image", origin: "original", rightsStatus: "verified" }];
+  job.qualityReport = { technicalReview: "passed", safetyReview: "passed" };
   assert.equal(canPreparePublicRelease(job).allowed, true);
 });
 
