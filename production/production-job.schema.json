@@ -19,7 +19,9 @@
     "providerPlan",
     "status",
     "createdAt",
-    "updatedAt"
+    "updatedAt",
+    "finalOutput",
+    "humanApproval"
   ],
   "properties": {
     "jobId": {
@@ -257,6 +259,72 @@
     "updatedAt": {
       "type": "string",
       "format": "date-time"
+    },
+    "finalOutput": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "assetId",
+        "sha256",
+        "mimeType",
+        "durationSeconds",
+        "verifiedAt"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "mimeType": {
+          "enum": [
+            "video/mp4",
+            "video/webm"
+          ]
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14400
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "humanApproval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "reviewerId",
+        "decision",
+        "approvedAt"
+      ],
+      "properties": {
+        "reviewerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "decision": {
+          "const": "approved"
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   }
 }
