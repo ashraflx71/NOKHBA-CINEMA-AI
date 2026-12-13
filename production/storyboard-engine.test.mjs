@@ -155,16 +155,15 @@ test("rejects sparse scene reference lists and ambiguous duplicate asset IDs", (
   assert.ok(validateStoryboard(job, [duplicateAssetScene]).some(error => error.includes("unique assetLedger records")));
 });
 
-test("resolves asset evidence safely when the ledger contains empty slots", () => {
+test("rejects sparse asset ledgers before building storyboard evidence", () => {
   const job = baseJob();
   job.assetLedger = new Array(2);
   job.assetLedger[1] = {
     assetId: "asset-1", kind: "image", origin: "licensed", rightsStatus: "verified"
   };
   const scene = { ...scenes[0], durationSeconds: 60, assetIds: ["asset-1"] };
-  const storyboard = createStoryboard(job, [scene]);
-  assert.equal(storyboard.scenes[0].assetEvidence[0].assetId, "asset-1");
-  assert.equal(storyboard.scenes[0].assetEvidence[0].rightsStatus, "verified");
+  assert.ok(validateStoryboard(job, [scene]).some(error => error.includes("Invalid assetLedger")));
+  assert.throws(() => createStoryboard(job, [scene]), /Invalid assetLedger/);
 });
 
 test("escapes untrusted scene and source text in Markdown export", () => {
