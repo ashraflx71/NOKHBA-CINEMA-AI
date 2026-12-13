@@ -21,6 +21,19 @@ test("creates a safe draft with no providers enabled by assumption", () => {
   assert.deepEqual(validateProductionJob(job), []);
 });
 
+test("rejects malformed ledgers instead of silently dropping supplied data", () => {
+  for (const [field, value] of [
+    ["sourceLedger", { title: "untrusted source" }],
+    ["assetLedger", { assetId: "unverified-asset", rightsStatus: "verified" }],
+    ["providerPlan", { provider: "unexpected-provider", enabled: true }]
+  ]) {
+    assert.throws(
+      () => createProductionJob({ ...base, [field]: value }),
+      new RegExp("Invalid " + field)
+    );
+  }
+});
+
 test("rejects unsupported apps and malformed durations", () => {
   const job = createProductionJob(base);
   job.appId = "unknown-app";
