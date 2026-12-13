@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
-const browserScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
+const browserScript = html.match(/<script>\s*([\s\S]*?)<\/script>/i)?.[1];
 
 function createStudioSandbox(initialProjects = []) {
   const elements = new Map();
