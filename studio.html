@@ -906,6 +906,13 @@ function renderLibrary() {
         field.value = value;
       }
 
+      const classificationStatus = $("classificationStatus");
+      if (classificationStatus) {
+        classificationStatus.textContent =
+          "اكتب الفكرة ثم اضغط «تحديد نوع الإنتاج تلقائياً». التصنيف اقتراح أولي يعمل دون اتصال ولا ينشئ فيديو.";
+        classificationStatus.dataset.state = "idle";
+      }
+
       scriptOutputVersion += 1;
       $("scriptOutput").textContent = typeof project.script === "string" ? project.script : "";
       $("scriptOutput").scrollIntoView({
