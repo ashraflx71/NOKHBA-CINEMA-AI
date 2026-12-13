@@ -145,3 +145,38 @@ test("rejects secret-like top-level fields", () => {
   job.apiKey = "must-not-be-here";
   assert.ok(validateProductionJob(job).some(error => error.includes("Secrets")));
 });
+
+test("rejects sparse source, asset, provider and source-support arrays", () => {
+  const sparseSourceLedger = new Array(1);
+  const sparseAssetLedger = new Array(1);
+  const sparseProviderPlan = new Array(1);
+  const sparseSupports = new Array(1);
+  const source = {
+    title: "Reference",
+    url: "https://example.org/source",
+    publisher: "Publisher",
+    accessedAt: "2026-12-04",
+    supports: []
+  };
+
+  for (const [field, value] of [
+    ["sourceLedger", sparseSourceLedger],
+    ["assetLedger", sparseAssetLedger],
+    ["providerPlan", sparseProviderPlan]
+  ]) {
+    assert.throws(
+      () => createProductionJob({ ...base, [field]: value }),
+      new RegExp("Invalid " + field)
+    );
+  }
+
+  const job = createProductionJob(base);
+  job.sourceLedger = [{ ...source, supports: sparseSupports }];
+  assert.ok(validateProductionJob(job).some(error => error.includes("sourceLedger entry 0")));
+  assert.equal(canPreparePublicRelease({
+    ...job,
+    status: "ready",
+    sourceLedger: sparseSourceLedger,
+    qualityReport: { technicalReview: "passed", safetyReview: "passed" }
+  }).allowed, false);
+});
