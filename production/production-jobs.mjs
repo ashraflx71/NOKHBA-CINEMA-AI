@@ -4,7 +4,9 @@ const ASPECT_RATIOS = new Set(["9:16", "16:9", "1:1", "4:3"]);
 const STATUSES = new Set(["draft", "researching", "scripting", "storyboard", "generating", "assembling", "reviewing", "ready", "blocked", "failed"]);
 const CAPABILITIES = new Set(["text", "image", "video", "speech", "music", "assembly", "subtitles"]);
 const MAX_BRIEF_CHARS = 6000;
-const JOB_KEYS = new Set(["jobId", "projectId", "appId", "contentType", "locale", "brief", "audience", "targetDurationSeconds", "aspectRatio", "sourceLedger", "assetLedger", "providerPlan", "status", "qualityReport", "rightsReport", "createdAt", "updatedAt"]);
+const JOB_KEYS = new Set(["jobId", "projectId", "appId", "contentType", "locale", "brief", "audience", "targetDurationSeconds", "aspectRatio", "sourceLedger", "assetLedger", "providerPlan", "finalOutput", "humanApproval", "status", "qualityReport", "rightsReport", "createdAt", "updatedAt"]);
+const FINAL_OUTPUT_KEYS = new Set(["assetId", "sha256", "mimeType", "durationSeconds", "verifiedAt"]);
+const HUMAN_APPROVAL_KEYS = new Set(["reviewerId", "decision", "approvedAt"]);
 const SOURCE_KEYS = new Set(["title", "url", "publisher", "accessedAt", "supports"]);
 const ASSET_KEYS = new Set(["assetId", "kind", "origin", "rightsStatus", "license", "sourceUrl"]);
 const PROVIDER_KEYS = new Set(["capability", "provider", "model", "freeTierVerified", "enabled", "estimatedUnits"]);
@@ -69,6 +71,8 @@ export function createProductionJob(input, now = new Date()) {
     sourceLedger: input.sourceLedger === undefined ? [] : input.sourceLedger,
     assetLedger: input.assetLedger === undefined ? [] : input.assetLedger,
     providerPlan: input.providerPlan === undefined ? [] : input.providerPlan,
+    finalOutput: input.finalOutput === undefined ? null : input.finalOutput,
+    humanApproval: input.humanApproval === undefined ? null : input.humanApproval,
     status: "draft",
     qualityReport: null,
     rightsReport: null,
@@ -112,6 +116,33 @@ export function validateProductionJob(job) {
     if (!isRecord(provider) || !hasOnlyKeys(provider, PROVIDER_KEYS) || !CAPABILITIES.has(provider.capability) || !isNonEmpty(provider.provider) || provider.provider.length > 100 || !isNonEmpty(provider.model) || provider.model.length > 150 || typeof provider.freeTierVerified !== "boolean" || typeof provider.enabled !== "boolean" || (Object.hasOwn(provider, "estimatedUnits") && provider.estimatedUnits !== null && (!Number.isInteger(provider.estimatedUnits) || provider.estimatedUnits < 0))) errors.push("Invalid providerPlan entry " + i + ".");
     else if (provider.enabled && !provider.freeTierVerified) errors.push("Provider " + i + " cannot be enabled before free-tier verification.");
   });
+  if (job.finalOutput !== null) {
+    const output = job.finalOutput;
+    if (!isRecord(output) || !hasOnlyKeys(output, FINAL_OUTPUT_KEYS) ||
+        !isNonEmpty(output.assetId) || output.assetId.length > 100 ||
+        typeof output.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(output.sha256) ||
+        !["video/mp4", "video/webm"].includes(output.mimeType) ||
+        !Number.isInteger(output.durationSeconds) || output.durationSeconds < 1 || output.durationSeconds > 14400 ||
+        !isIsoDateTime(output.verifiedAt)) {
+      errors.push("Invalid finalOutput evidence.");
+    } else {
+      const matchingAssets = job.assetLedger.filter(asset => asset.assetId === output.assetId);
+      if (matchingAssets.length !== 1 || matchingAssets[0].kind !== "video") {
+        errors.push("finalOutput must reference exactly one video asset in assetLedger.");
+      }
+      if (output.durationSeconds !== job.targetDurationSeconds) {
+        errors.push("finalOutput duration must match the production target duration.");
+      }
+    }
+  }
+  if (job.humanApproval !== null) {
+    const approval = job.humanApproval;
+    if (!isRecord(approval) || !hasOnlyKeys(approval, HUMAN_APPROVAL_KEYS) ||
+        !isNonEmpty(approval.reviewerId) || approval.reviewerId.length > 100 ||
+        approval.decision !== "approved" || !isIsoDateTime(approval.approvedAt)) {
+      errors.push("Invalid humanApproval evidence.");
+    }
+  }
   if (!STATUSES.has(job.status)) errors.push("Invalid status.");
   if (!isIsoDateTime(job.createdAt) || !isIsoDateTime(job.updatedAt)) errors.push("Invalid timestamps.");
   return errors;
@@ -122,6 +153,8 @@ export function canPreparePublicRelease(job) {
   const errors = validateProductionJob(job);
   if (errors.length) return { allowed: false, reasons: errors };
   if (job.status !== "ready") return { allowed: false, reasons: ["Job is not marked ready."] };
+  if (!job.finalOutput) return { allowed: false, reasons: ["A verified final video file is required before public release."] };
+  if (!job.humanApproval) return { allowed: false, reasons: ["Explicit human approval is required before public release."] };
   if (job.assetLedger.some(asset => asset.rightsStatus !== "verified")) return { allowed: false, reasons: ["Every asset must have verified rights."] };
   if (job.assetLedger.some(asset => asset.origin !== "original" && (!isNonEmpty(asset.license) || !isHttpUrl(asset.sourceUrl)))) {
     return { allowed: false, reasons: ["Every external asset needs license and source metadata."] };
