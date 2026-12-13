@@ -1,14 +1,18 @@
-# Publish only the website files and browser modules imported by storyboard.html
+# Publish only the verified public website files; production modules remain offline until an approved UI integration exists
 README.md
 UPLOAD-INSTRUCTIONS.txt
 docs/
-.git/
 .github/
+.git/
 .wrangler/
+node_modules/
+gateway/
+worker/
+production/
+scripts/
 wrangler.jsonc
 .assetsignore
-production/*
-!production/production-jobs.mjs
-!production/storyboard-engine.mjs
-!production/provenance-ledger.mjs
-!production/asset-preflight.mjs
+.netlify/
+.gitignore
+netlify.toml
+1795220101330(2)-1.jpg
