@@ -4,7 +4,7 @@ import vm from "node:vm";
 import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../studio.html", import.meta.url), "utf8");
-const browserScript = html.match(/<script>\\s*([\\s\\S]*?)<\\/script>/)?.[1];
+const browserScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
 
 function createStudioSandbox(initialProjects = []) {
   const elements = new Map();
@@ -123,6 +123,6 @@ test("legacy projects remain openable and unsupported select values are ignored"
 });
 
 test("project titles continue to render as text rather than executable HTML", () => {
-  assert.match(html, /title\\.textContent\\s*=\\s*project\\.title/);
-  assert.doesNotMatch(html, /item\\.innerHTML\\s*=\\s*project\\.title/);
+  assert.match(html, /title\.textContent\s*=\s*project\.title/);
+  assert.doesNotMatch(html, /item\.innerHTML\s*=\s*project\.title/);
 });
