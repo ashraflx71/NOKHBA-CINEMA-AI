@@ -44,7 +44,9 @@ A production job should contain:
 - `sourceLedger[]`, `assetLedger[]`, `scriptVersion`, `storyboardVersion`
 - `providerPlan[]` (capability, provider, model, free-tier status, estimated usage)
 - `status` (draft, researching, scripting, storyboard, generating, assembling, reviewing, ready, blocked, failed)
-- `qualityReport`, `rightsReport`, `createdAt`, `updatedAt`
+- `qualityReport`, `rightsReport`, `finalOutput`, `humanApproval`, `createdAt`, `updatedAt`
+
+A public-release candidate must include a verified final video record (`assetId`, SHA-256, MIME type, duration, verification timestamp) that resolves to exactly one video asset in the asset ledger, plus an explicit approval record. The runtime adapter must verify the actual file bytes and derive the hash; the contract record alone does not prove that a file exists. The approval identity must come from authenticated server-side context, not an untrusted browser field.
 
 Never store raw provider secrets in this contract. Store secret references only in server-side configuration.
 
@@ -64,6 +66,7 @@ Never store raw provider secrets in this contract. Store secret references only 
 - The interface never claims a film was generated unless a real media file exists and passes validation.
 - A text model response is labeled as a script or storyboard, not as a finished video.
 - Every external asset has provenance and a rights status; missing evidence blocks public release.
+- Public release is blocked unless a real final video file has been validated and its SHA-256 recorded, and an authenticated human approval is recorded.
 - Islamic and documentary claims are traceable to sources.
 - No secrets are exposed; unauthorized origins and malformed requests are rejected.
 - Free-tier/paid status is explicit; paid calls are blocked without approval.
