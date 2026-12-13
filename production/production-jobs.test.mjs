@@ -2,6 +2,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createProductionJob, validateProductionJob, canPreparePublicRelease } from "./production-jobs.mjs";
 
+function attachFinalReleaseEvidence(job, { external = false } = {}) {
+  job.assetLedger = [{
+    assetId: "final-video-1",
+    kind: "video",
+    origin: external ? "licensed" : "original",
+    rightsStatus: "verified",
+    ...(external ? { license: "CC-BY-4.0", sourceUrl: "https://example.org/final-video-1" } : {})
+  }];
+  job.finalOutput = {
+    assetId: "final-video-1",
+    sha256: "a".repeat(64),
+    mimeType: "video/mp4",
+    durationSeconds: job.targetDurationSeconds,
+    verifiedAt: "2026-12-04T12:00:00.000Z"
+  };
+  job.humanApproval = {
+    reviewerId: "owner-1",
+    decision: "approved",
+    approvedAt: "2026-12-04T12:05:00.000Z"
+  };
+}
+
 const base = {
   jobId: "job-2026-0001",
   projectId: "cinema-demo",
@@ -119,13 +141,16 @@ test("blocks public release until rights and quality checks pass and external pr
   assert.equal(canPreparePublicRelease(job).allowed, false);
   job.assetLedger[0].license = "CC-BY-4.0";
   job.assetLedger[0].sourceUrl = "https://example.org/clip-1";
+  job.finalOutput = { assetId: "clip-1", sha256: "b".repeat(64), mimeType: "video/mp4", durationSeconds: 60, verifiedAt: "2026-12-04T12:00:00.000Z" };
+  assert.equal(canPreparePublicRelease(job).allowed, false);
+  job.humanApproval = { reviewerId: "owner-1", decision: "approved", approvedAt: "2026-12-04T12:05:00.000Z" };
   assert.equal(canPreparePublicRelease(job).allowed, true);
 });
 
 test("original assets do not require external license and source metadata", () => {
   const job = createProductionJob(base);
   job.status = "ready";
-  job.assetLedger = [{ assetId: "original-1", kind: "image", origin: "original", rightsStatus: "verified" }];
+  attachFinalReleaseEvidence(job);
   job.qualityReport = { technicalReview: "passed", safetyReview: "passed" };
   assert.equal(canPreparePublicRelease(job).allowed, true);
 });
@@ -137,7 +162,32 @@ test("requires sources and factual review for documentary and Islamic content", 
   assert.equal(canPreparePublicRelease(job).allowed, false);
   job.sourceLedger = [{ title: "Source", url: "https://example.org/source", publisher: "Publisher", accessedAt: "2026-12-04", supports: ["Claim"] }];
   job.qualityReport.factualReview = "passed";
+  attachFinalReleaseEvidence(job);
   assert.equal(canPreparePublicRelease(job).allowed, true);
+});
+
+test("blocks release until a verified final video and explicit human approval exist", () => {
+  const job = createProductionJob(base);
+  job.status = "ready";
+  job.assetLedger = [{ assetId: "final-video-1", kind: "video", origin: "original", rightsStatus: "verified" }];
+  job.qualityReport = { technicalReview: "passed", safetyReview: "passed" };
+  assert.equal(canPreparePublicRelease(job).allowed, false);
+  job.finalOutput = { assetId: "final-video-1", sha256: "c".repeat(64), mimeType: "video/mp4", durationSeconds: 60, verifiedAt: "2026-12-04T12:00:00.000Z" };
+  assert.equal(canPreparePublicRelease(job).allowed, false);
+  job.humanApproval = { reviewerId: "owner-1", decision: "approved", approvedAt: "2026-12-04T12:05:00.000Z" };
+  assert.equal(canPreparePublicRelease(job).allowed, true);
+});
+
+test("rejects malformed final media evidence and approval records", () => {
+  const job = createProductionJob(base);
+  job.assetLedger = [{ assetId: "final-video-1", kind: "image", origin: "original", rightsStatus: "verified" }];
+  job.finalOutput = { assetId: "final-video-1", sha256: "not-a-hash", mimeType: "video/mp4", durationSeconds: 60, verifiedAt: "2026-12-04T12:00:00.000Z" };
+  assert.ok(validateProductionJob(job).some(error => error.includes("finalOutput")));
+  job.finalOutput = { assetId: "missing-video", sha256: "d".repeat(64), mimeType: "video/mp4", durationSeconds: 60, verifiedAt: "2026-12-04T12:00:00.000Z" };
+  assert.ok(validateProductionJob(job).some(error => error.includes("exactly one video asset")));
+  job.finalOutput = null;
+  job.humanApproval = { reviewerId: "owner-1", decision: "rejected", approvedAt: "2026-12-04T12:05:00.000Z" };
+  assert.ok(validateProductionJob(job).some(error => error.includes("humanApproval")));
 });
 
 test("rejects secret-like top-level fields", () => {
