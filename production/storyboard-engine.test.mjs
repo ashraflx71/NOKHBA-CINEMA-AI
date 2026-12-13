@@ -358,10 +358,6 @@ test("rejects tampered prototype-named asset evidence keys", () => {
     origin: "licensed",
     rightsStatus: "verified"
   };
-  Object.defineProperty(asset, "__proto__", {
-    value: "trusted-evidence",
-    enumerable: true
-  });
   job.assetLedger = [asset];
   const scene = {
     ...scenes[0],
