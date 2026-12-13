@@ -83,7 +83,15 @@ test("saving then reopening restores every setting and script after the form cha
 
   const stored = JSON.parse(app.store.get("nokhba_cinema_projects"));
   assert.equal(stored[0].version, 2);
-  assert.deepEqual(JSON.parse(JSON.stringify(stored[0].data)), values);
+  assert.deepEqual(JSON.parse(JSON.stringify(stored[0].data)), {
+    title: values.videoTitle,
+    topic: values.videoTopic,
+    type: values.videoType,
+    duration: values.videoDuration,
+    ratio: values.videoRatio,
+    style: values.videoStyle,
+    language: values.videoLanguage
+  });
   assert.equal(stored[0].script, savedScript);
 
   for (const id of Object.keys(values)) app.get(id).value = "changed";
