@@ -152,6 +152,18 @@ test("rejects JSON-like but non-JSON media types", async () => {
   assert.equal(response.status, 415);
 });
 
+const validUpstreamBody = JSON.stringify({
+  response: JSON.stringify({
+    script: "سيناريو تجريبي.",
+    scenes: [1, 2, 3].map((scene) => ({
+      scene,
+      duration_seconds: 10,
+      narration: "تعليق.",
+      visual_prompt: "مشهد.",
+    })),
+  }),
+});
+
 test("rejects upstream responses that are not declared as JSON", async () => {
   const request = new Request("https://cinema.example/api/video/script", {
     method: "POST",
@@ -162,7 +174,7 @@ test("rejects upstream responses that are not declared as JSON", async () => {
     CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
     AI_CORE_URL: "https://core.example",
     CINEMA_APP_KEY: "s".repeat(40),
-  }, async () => new Response("{}", {
+  }, async () => new Response(validUpstreamBody, {
     status: 200,
     headers: { "content-type": "text/plain" },
   }));
@@ -179,7 +191,7 @@ test("rejects oversized upstream responses before JSON parsing", async () => {
     CINEMA_FRONTEND_ORIGINS: "https://cinema.example",
     AI_CORE_URL: "https://core.example",
     CINEMA_APP_KEY: "s".repeat(40),
-  }, async () => new Response(" ".repeat(160 * 1024 + 1), {
+  }, async () => new Response(validUpstreamBody + " ".repeat(160 * 1024 + 1), {
     status: 200,
     headers: { "content-type": "application/json" },
   }));
