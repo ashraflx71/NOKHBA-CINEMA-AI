@@ -40,6 +40,12 @@ jobs:
         run: node --check gateway/src/index.js
       - name: Validate Wrangler TOML and gateway safety settings without external dependencies
         run: python3 scripts/check-wrangler-config.py gateway/wrangler.toml
+      - name: Reject Wrangler config paths outside the repository
+        run: |
+          if python3 scripts/check-wrangler-config.py /etc/passwd; then
+            echo "The validator accepted a path outside the repository."
+            exit 1
+          fi
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
       - name: Check studio inline JavaScript and browser secret boundary
