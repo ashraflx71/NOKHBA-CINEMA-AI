@@ -14,6 +14,7 @@ const APP_SHELL = [
   "./movies.html",
   "./videos.html",
   "./create-video.html",
+  "./request-ad.html",
   "./studio.html",
   "./science-fiction.html",
   "./nature.html",
