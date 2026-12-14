@@ -59,7 +59,72 @@ if(requestedScene&&Object.prototype.hasOwnProperty.call(scenePresets,requestedSc
 }
 $('captionCount').textContent=captionInput.value.length;
 dimensions();paint();
-button.addEventListener('click',async()=>{if(busy)return;if(imagesLoading){setStatus('انتظر اكتمال تجهيز الصور، ثم ابدأ إنشاء الفيديو.');return;}if(!window.MediaRecorder||!canvas.captureStream){setStatus('متصفحك لا يدعم إنشاء الفيديو مباشرة. جرّب أحدث إصدار من Google Chrome.');return;}const candidates=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const stream=canvas.captureStream(24),chunks=[];let recorder,mime='',stopped;for(const type of candidates){if(!MediaRecorder.isTypeSupported(type))continue;let candidate;try{candidate=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:2500000});candidate.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const candidateStopped=new Promise((resolve,reject)=>{candidate.onstop=resolve;candidate.onerror=()=>reject(new Error('recording'));});candidate.start(250);recorder=candidate;mime=type;stopped=candidateStopped;break;}catch(e){if(candidate&&candidate.state!=='inactive'){try{candidate.stop();}catch(stopError){}}recorder=null;mime='';stopped=null;}}if(!recorder){stream.getTracks().forEach(track=>track.stop());setStatus('تعذر بدء التسجيل بصيغ MP4 أو WebM في هذا المتصفح. جرّب أحدث إصدار من Chrome.');return;}const isMp4=mime.startsWith('video/mp4'),extension=isMp4?'mp4':'webm';busy=true;button.disabled=true;download.style.display='none';download.removeAttribute('href');progress.style.width='0%';const seconds=Number(durationInput.value);try{setStatus('جارٍ إنشاء الفيديو... اترك الصفحة مفتوحة حتى يكتمل التسجيل.');const started=performance.now();await new Promise(resolve=>{function frame(now){const elapsed=(now-started)/1000,part=Math.min(.999,elapsed/seconds),position=part*Math.max(1,images.length),index=images.length?Math.min(images.length-1,Math.floor(position)):0,local=position-index;paint(index,local);progress.style.width=(part*100)+'%';if(elapsed<seconds)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});recorder.stop();await stopped;const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob);download.href=url;download.download='nokhba-cinema-short-'+Date.now()+'.'+extension;download.textContent='⬇ حفظ الفيديو '+extension.toUpperCase()+' على الجهاز';download.style.display='block';setStatus(isMp4?'اكتمل ملف MP4 فعلياً وفق دعم المتصفح. اضغط للحفظ.':'هذا المتصفح لا يدعم MP4 عبر MediaRecorder؛ تم إنشاء WebM بامتداده الصحيح دون تسميته MP4.');progress.style.width='100%';paint(images.length-1,0);}catch(err){if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch(stopError){}}setStatus('حدثت مشكلة أثناء التسجيل. أعد المحاولة وتأكد من عدم مغادرة الصفحة.');}finally{stream.getTracks().forEach(track=>track.stop());busy=false;button.disabled=false;}});
+button.addEventListener('click',async()=>{
+if(busy)return;
+if(imagesLoading){setStatus('انتظر اكتمال تجهيز الصور، ثم ابدأ إنشاء الفيديو.');return;}
+if(!window.MediaRecorder||!canvas.captureStream){setStatus('متصفحك لا يدعم إنشاء الفيديو مباشرة. جرّب أحدث إصدار من Google Chrome.');return;}
+const candidates=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+busy=true;button.disabled=true;download.style.display='none';download.removeAttribute('href');progress.style.width='0%';
+const seconds=Number(durationInput.value);
+let finalBlob=null,finalMime='',lastError=null;
+try{
+  for(const type of candidates){
+    if(!MediaRecorder.isTypeSupported(type))continue;
+    const stream=canvas.captureStream(24);
+    let recorder=null,chunks=[],recordingFailed=false,stopped=null;
+    try{
+      recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:2500000});
+      recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+      stopped=new Promise((resolve,reject)=>{
+        recorder.onstop=resolve;
+        recorder.onerror=e=>{recordingFailed=true;reject(e.error||new Error('recording'));};
+      });
+      // Attach a handler immediately so a fast asynchronous recorder error cannot
+      // become an unhandled rejection before the recording loop awaits this promise.
+      stopped.catch(()=>{});
+      recorder.start(250);
+      setStatus('جارٍ إنشاء الفيديو بصيغة '+(type.startsWith('video/mp4')?'MP4':'WebM')+'... اترك الصفحة مفتوحة حتى يكتمل التسجيل.');
+      const started=performance.now();
+      await new Promise(resolve=>{
+        function frame(now){
+          if(recordingFailed||!recorder||recorder.state!=='recording'){resolve(false);return;}
+          const elapsed=(now-started)/1000,part=Math.min(.999,elapsed/seconds);
+          const position=part*Math.max(1,images.length),index=images.length?Math.min(images.length-1,Math.floor(position)):0;
+          paint(index,images.length?position-index:part);
+          progress.style.width=(part*100)+'%';
+          if(elapsed<seconds)requestAnimationFrame(frame);else resolve(true);
+        }
+        requestAnimationFrame(frame);
+      });
+      if(recordingFailed)throw new Error('recorder_error');
+      if(recorder.state==='recording')recorder.stop();
+      await stopped;
+      const actualMime=recorder.mimeType||type;
+      const blob=new Blob(chunks,{type:actualMime});
+      if(!blob.size)throw new Error('empty_recording');
+      finalBlob=blob;finalMime=actualMime;break;
+    }catch(error){
+      lastError=error;
+      if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch(stopError){}}
+    }finally{
+      stream.getTracks().forEach(track=>track.stop());
+    }
+  }
+  if(!finalBlob)throw lastError||new Error('no_supported_recorder');
+  const isMp4=finalMime.toLowerCase().startsWith('video/mp4');
+  const extension=isMp4?'mp4':'webm';
+  const url=URL.createObjectURL(finalBlob);
+  download.href=url;download.download='nokhba-cinema-short-'+Date.now()+'.'+extension;
+  download.textContent='⬇ حفظ الفيديو '+extension.toUpperCase()+' على الجهاز';
+  download.style.display='block';
+  setStatus(isMp4?'اكتمل ملف MP4 فعلياً وفق دعم المتصفح. اضغط للحفظ.':'تعذر إكمال التسجيل بصيغة MP4 أو أن المتصفح لا يدعمها؛ نجح البديل WebM بامتداده الصحيح. اضغط للحفظ.');
+  progress.style.width='100%';paint(images.length-1,0);
+}catch(err){
+  setStatus('تعذر إنشاء الفيديو بعد تجربة صيغ التسجيل المتاحة. أعد المحاولة في أحدث إصدار من Chrome، واترك الصفحة مفتوحة أثناء التسجيل.');
+}finally{
+  busy=false;button.disabled=imagesLoading;
+}
+});
 window.addEventListener('beforeunload',releaseUrls);
 })();
 </script>
