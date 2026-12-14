@@ -31,8 +31,8 @@
 <div class="actions"><button class="btn secondary" id="previewBtn" type="button">معاينة الحركة</button><button class="btn" id="exportBtn" type="button">إنشاء الفيديو وتنزيله</button><button class="btn secondary" id="cancelBtn" type="button" disabled>إلغاء التسجيل</button></div>
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 <div class="status" id="status" role="status" aria-live="polite">اكتب فكرتك ثم اضغط «معاينة الحركة» أو «إنشاء الفيديو وتنزيله».</div>
-<a class="download" id="download" download="NOKHBA-text-motion.webm">تنزيل الفيديو الناتج</a>
-<p class="note">تنبيه مهم: هذه نسخة رسوم متحركة نصية محلية وليست توليد مشاهد سينمائية بالذكاء الاصطناعي. الصيغة تكون WebM إذا دعمها متصفحك؛ لا ندّعي أنها MP4. لا يوجد صوت في هذه النسخة.</p>
+<a class="download" id="download" download="NOKHBA-text-motion">تنزيل الفيديو الناتج</a>
+<p class="note">تنبيه مهم: هذه رسوم متحركة نصية محلية وليست مشاهد مولّدة بالذكاء الاصطناعي. سيختار المتصفح MP4 إذا كان التسجيل بهذا الترميز مدعوماً، وإلا فسيكون الناتج WebM. لا يوجد صوت في هذه النسخة.</p>
 </section>
 <a class="back" href="create-video.html">العودة إلى استوديو الإبداع ←</a>
 </main>
@@ -46,7 +46,6 @@ let raf=0,recorder=null,stream=null,chunks=[],cancelled=false,objectUrl=null;
 const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function dimensions(){const map={portrait:[540,960],landscape:[960,540],square:[720,720]};const d=map[ratio.value]||map.portrait;canvas.width=d[0];canvas.height=d[1];}
 function splitScenes(text){const clean=String(text||"").replace(/\s+/g," ").trim();if(!clean)return[];const words=clean.split(" "),scenes=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(next.length>78&&line){scenes.push(line);line=word;}else line=next;}if(line)scenes.push(line);const grouped=[];for(let i=0;i<scenes.length;i+=2)grouped.push(scenes.slice(i,i+2).join(" "));return grouped.slice(0,8);}
-function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):(ctx.rect(x,y,w,h));}
 function draw(time,sceneIndex=0,sceneProgress=0){const w=canvas.width,h=canvas.height;const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#100b0d");g.addColorStop(.55,"#32151d");g.addColorStop(1,"#080707");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
 ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#d5b477";ctx.lineWidth=1;for(let i=0;i<8;i++){const x=(i*w/7+Math.sin(time/1600+i)*22)%w;ctx.beginPath();ctx.arc(x,h*.2+(i%3)*h*.28,Math.max(16,w*.09),0,Math.PI*2);ctx.stroke();}ctx.restore();
 ctx.fillStyle="#d9b879";ctx.fillRect(w*.12,h*.16,w*.76,2);
@@ -58,9 +57,9 @@ function setStatus(message){status.textContent=message;}
 function stopTracks(){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}}
 function cleanup(){cancelAnimationFrame(raf);raf=0;stopTracks();if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}}
 function animatePreview(){const scenes=splitScenes(story.value);if(!scenes.length){setStatus("اكتب نصاً أولاً حتى نعرض المعاينة.");return;}const start=performance.now(),total=Number(duration.value)*1000;function frame(now){const elapsed=(now-start)%total,slot=total/scenes.length,index=Math.min(scenes.length-1,Math.floor(elapsed/slot));draw(elapsed,index,(elapsed%slot)/slot);raf=requestAnimationFrame(frame);}cancelAnimationFrame(raf);frame(start);setStatus("المعاينة تعمل. اضغط إنشاء الفيديو لتنزيل ملف.");}
-function supportedMime(){if(!window.MediaRecorder)return"";return["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";}
+function supportedMime(){if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=="function")return"";return["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";}
 function cancelExport(){cancelled=true;if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}stopTracks();cancelBtn.disabled=true;exportBtn.disabled=false;previewBtn.disabled=false;setStatus("تم إلغاء التسجيل.");}
-async function exportVideo(){const scenes=splitScenes(story.value);if(!scenes.length){setStatus("اكتب فكرتك أولاً.");return;}if(!canvas.captureStream||!window.MediaRecorder){setStatus("متصفحك لا يدعم تسجيل الفيديو من اللوحة. جرّب أحدث إصدار من Chrome على Android.");return;}const mime=supportedMime();if(!mime){setStatus("لم يعثر المتصفح على ترميز WebM مدعوم؛ لم يتم إنشاء ملف.");return;}
+async function exportVideo(){const scenes=splitScenes(story.value);if(!scenes.length){setStatus("اكتب فكرتك أولاً.");return;}if(!canvas.captureStream||!window.MediaRecorder){setStatus("متصفحك لا يدعم تسجيل الفيديو من اللوحة. جرّب أحدث إصدار من Chrome على Android.");return;}const mime=supportedMime();if(!mime){setStatus("متصفحك لا يعلن دعماً لتسجيل MP4 أو WebM؛ لم يتم إنشاء ملف.");return;}
 cancelled=false;chunks=[];download.style.display="none";exportBtn.disabled=true;previewBtn.disabled=true;cancelBtn.disabled=false;progress.style.width="0%";cancelAnimationFrame(raf);
 const seconds=Number(duration.value),totalMs=seconds*1000,slot=totalMs/scenes.length;stream=canvas.captureStream(20);
 try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000});}catch(error){stopTracks();exportBtn.disabled=false;previewBtn.disabled=false;cancelBtn.disabled=true;setStatus("تعذر بدء التسجيل في هذا المتصفح.");return;}
@@ -69,7 +68,7 @@ const finished=new Promise(resolve=>{recorder.onstop=()=>resolve();});
 recorder.start(250);const started=performance.now();
 function render(now){if(cancelled)return;const elapsed=Math.min(totalMs,now-started),index=Math.min(scenes.length-1,Math.floor(elapsed/slot));draw(elapsed,index,(elapsed%slot)/slot);progress.style.width=Math.round(elapsed/totalMs*100)+"%";if(elapsed<totalMs){raf=requestAnimationFrame(render);}else if(recorder&&recorder.state!=="inactive")recorder.stop();}
 raf=requestAnimationFrame(render);await finished;stopTracks();cancelAnimationFrame(raf);exportBtn.disabled=false;previewBtn.disabled=false;cancelBtn.disabled=true;
-if(cancelled){chunks=[];return;}const blob=new Blob(chunks,{type:recorder.mimeType||mime});chunks=[];if(!blob.size){setStatus("لم ينتج المتصفح ملف فيديو صالحاً؛ أعد المحاولة.");return;}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);download.href=objectUrl;download.download="NOKHBA-text-motion.webm";download.style.display="inline-block";download.textContent="تنزيل الفيديو WebM ("+(blob.size/1024/1024).toFixed(2)+" MB)";setStatus("اكتمل التسجيل. تحقق من تشغيل الملف بعد تنزيله. الصيغة الفعلية: "+(recorder.mimeType||mime)+".");}
+if(cancelled){chunks=[];return;}const blob=new Blob(chunks,{type:recorder.mimeType||mime});chunks=[];if(!blob.size){setStatus("لم ينتج المتصفح ملف فيديو صالحاً؛ أعد المحاولة.");return;}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);download.href=objectUrl;const actualMime=(recorder.mimeType||blob.type||mime).toLowerCase();const extension=actualMime.includes("mp4")?"mp4":"webm";download.download="NOKHBA-text-motion."+extension;download.style.display="inline-block";download.textContent="تنزيل الفيديو "+extension.toUpperCase()+" ("+(blob.size/1024/1024).toFixed(2)+" MB)";setStatus("اكتمل التسجيل. الصيغة الفعلية: "+actualMime+". اختبر تشغيل الملف بعد تنزيله.");}
 previewBtn.addEventListener("click",animatePreview);exportBtn.addEventListener("click",exportVideo);cancelBtn.addEventListener("click",cancelExport);ratio.addEventListener("change",()=>{dimensions();draw(0);});story.addEventListener("input",()=>{download.style.display="none";draw(0);});duration.addEventListener("change",()=>draw(0));
 window.addEventListener("pagehide",()=>{cancelled=true;cleanup();if(objectUrl)URL.revokeObjectURL(objectUrl);});
 dimensions();draw(0);
