@@ -36,6 +36,12 @@ function normalize(text) {
 }
 
 function matchesKeyword(normalizedIdea, normalizedKeyword) {
+  // Match multi-word phrases as consecutive complete tokens. Padding on both
+  // sides preserves token boundaries and prevents partial-word matches.
+  if (normalizedKeyword.includes(" ")) {
+    return (" " + normalizedIdea + " ").includes(" " + normalizedKeyword + " ");
+  }
+
   if (/[a-z]/i.test(normalizedKeyword)) {
     return (" " + normalizedIdea + " ").includes(" " + normalizedKeyword + " ");
   }
