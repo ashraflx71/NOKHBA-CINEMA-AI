@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090707">
+<meta name="description" content="أنشئ فيديو رسوم متحركة من النص فقط محلياً على جهازك مع نخبة سينما.">
+<title>استوديو النص إلى فيديو حركي | نخبة سينما</title>
+<link rel="stylesheet" href="style.css?v=text-motion-1">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark}body{background:#090707;color:#f3eee7}.studio{width:min(900px,94%);margin:auto;padding:28px 0 70px}.intro{text-align:center;padding:22px 10px}.intro h1{color:#e3c48c;font-size:clamp(1.8rem,5vw,2.8rem);margin:12px 0}.intro p,.muted{color:#c1b7aa;line-height:1.9}.panel{background:#151011;border:1px solid #624a2d;border-radius:15px;padding:clamp(14px,3vw,26px);margin:18px 0}.field{margin:0 0 17px}.field label{display:block;color:#ecd4a5;font-weight:700;margin-bottom:8px}.field textarea,.field select{width:100%;box-sizing:border-box;background:#090807;color:#f6efe5;border:1px solid #665137;border-radius:9px;padding:12px;font:inherit}.field textarea{min-height:125px;line-height:1.9;resize:vertical}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.btn{border:1px solid #c5a16a;border-radius:9px;background:linear-gradient(120deg,#8a693b,#49351f);color:#fff2d8;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.secondary{background:#17110d}.actions{display:flex;flex-wrap:wrap;gap:10px}.preview{background:#070606;border:1px solid #493722;border-radius:12px;padding:12px;text-align:center}.preview canvas{display:block;width:min(100%,650px);height:auto;max-height:70vh;object-fit:contain;margin:auto;background:#111;border-radius:7px}.status{background:#211a12;border-right:3px solid #c9a66b;border-radius:7px;padding:12px;color:#e7d8bf;line-height:1.8;margin:14px 0;min-height:28px}.progress{height:8px;background:#30271e;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;width:0;height:100%;background:#d6b36a}.download{display:none;color:#f0d49b;font-weight:700;margin:14px 0}.note{font-size:.9rem;color:#bdb3a7;line-height:1.9}.back{display:inline-block;color:#e0bd78;margin:10px 0}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="index.html"><img class="brand-symbol" src="film-strip-logo.svg" alt="شعار نخبة سينما" width="48" height="48"><span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="movies.html">الأفلام</a><a href="videos.html">الفيديوهات</a><a href="create-video.html">استوديو الإبداع</a></nav>
+<span class="edition">THE CINEMA EDITION <i>2026</i></span>
+</header>
+<main class="studio">
+<section class="intro"><span class="section-kicker">TEXT ONLY · LOCAL RENDER</span><h1>حوّل كلماتك إلى فيديو حركي</h1><p>اكتب فكرتك فقط. ينشئ الاستوديو مشاهد نصية متحركة ويحفظها على جهازك، دون رفع صور أو إرسال نصك إلى خادم.</p></section>
+<section class="panel" aria-label="إعداد الفيديو">
+<div class="field"><label for="story">اكتب الفكرة أو الرسالة</label><textarea id="story" maxlength="700" placeholder="مثال: في كل صباح فرصة جديدة للأمل والعمل..."></textarea><p class="note">حتى 700 حرف. سيقسم الاستوديو النص إلى بطاقات متتابعة، ويمكنك تعديل النص قبل التصدير.</p></div>
+<div class="grid">
+<div class="field"><label for="duration">مدة الفيديو</label><select id="duration"><option value="8">8 ثوانٍ</option><option value="12" selected>12 ثانية</option><option value="15">15 ثانية</option></select></div>
+<div class="field"><label for="ratio">اتجاه الفيديو</label><select id="ratio"><option value="landscape">أفقي 16:9</option><option value="portrait" selected>رأسي 9:16 للهاتف</option><option value="square">مربع 1:1</option></select></div>
+</div>
+<div class="preview"><p class="note">معاينة الإطار</p><canvas id="screen" width="540" height="960" aria-label="معاينة الفيديو الحركي"></canvas></div>
+<div class="actions"><button class="btn secondary" id="previewBtn" type="button">معاينة الحركة</button><button class="btn" id="exportBtn" type="button">إنشاء الفيديو وتنزيله</button><button class="btn secondary" id="cancelBtn" type="button" disabled>إلغاء التسجيل</button></div>
+<div class="progress" aria-hidden="true"><span id="progress"></span></div>
+<div class="status" id="status" role="status" aria-live="polite">اكتب فكرتك ثم اضغط «معاينة الحركة» أو «إنشاء الفيديو وتنزيله».</div>
+<a class="download" id="download" download="NOKHBA-text-motion">تنزيل الفيديو الناتج</a>
+<p class="note">تنبيه مهم: هذه رسوم متحركة نصية محلية وليست مشاهد مولّدة بالذكاء الاصطناعي. سيختار المتصفح MP4 إذا كان التسجيل بهذا الترميز مدعوماً، وإلا فسيكون الناتج WebM. لا يوجد صوت في هذه النسخة.</p>
+</section>
+<a class="back" href="create-video.html">العودة إلى استوديو الإبداع ←</a>
+</main>
+<script>
+(() => {
+"use strict";
+const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d",{alpha:false});
+const story=document.getElementById("story"),duration=document.getElementById("duration"),ratio=document.getElementById("ratio");
+const status=document.getElementById("status"),progress=document.getElementById("progress"),exportBtn=document.getElementById("exportBtn"),previewBtn=document.getElementById("previewBtn"),cancelBtn=document.getElementById("cancelBtn"),download=document.getElementById("download");
+let raf=0,recorder=null,stream=null,chunks=[],cancelled=false,objectUrl=null;
+const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function dimensions(){const map={portrait:[540,960],landscape:[960,540],square:[720,720]};const d=map[ratio.value]||map.portrait;canvas.width=d[0];canvas.height=d[1];}
+function splitScenes(text){const clean=String(text||"").replace(/\s+/g," ").trim();if(!clean)return[];const words=clean.split(" "),scenes=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(next.length>78&&line){scenes.push(line);line=word;}else line=next;}if(line)scenes.push(line);const grouped=[];for(let i=0;i<scenes.length;i+=2)grouped.push(scenes.slice(i,i+2).join(" "));return grouped.slice(0,8);}
+function draw(time,sceneIndex=0,sceneProgress=0){const w=canvas.width,h=canvas.height;const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#100b0d");g.addColorStop(.55,"#32151d");g.addColorStop(1,"#080707");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle="#d5b477";ctx.lineWidth=1;for(let i=0;i<8;i++){const x=(i*w/7+Math.sin(time/1600+i)*22)%w;ctx.beginPath();ctx.arc(x,h*.2+(i%3)*h*.28,Math.max(16,w*.09),0,Math.PI*2);ctx.stroke();}ctx.restore();
+ctx.fillStyle="#d9b879";ctx.fillRect(w*.12,h*.16,w*.76,2);
+ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";ctx.fillStyle="#d9b879";ctx.font="600 "+Math.round(w*.035)+"px Cairo,Arial,sans-serif";ctx.fillText("NOKHBA CINEMA",w/2,h*.23);
+const scenes=splitScenes(story.value);const message=scenes[sceneIndex]||"اكتب فكرتك لتبدأ الحكاية";const alpha=Math.min(1,sceneProgress*5,(1-sceneProgress)*5+0.12);ctx.globalAlpha=Math.max(.18,Math.min(1,alpha));ctx.fillStyle="#fff2dc";ctx.font="700 "+Math.round(w*(ratio.value==="landscape"?.052:.062))+"px Cairo,Arial,sans-serif";
+const maxWidth=w*.78;const words=message.split(" ");const lines=[];let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);const lineHeight=Math.round(w*.095);const start=h/2-(lines.length-1)*lineHeight/2;lines.slice(0,5).forEach((item,i)=>ctx.fillText(item,w/2,start+i*lineHeight,maxWidth));
+ctx.globalAlpha=1;ctx.fillStyle="#c9a66b";ctx.font="500 "+Math.round(w*.027)+"px Cairo,Arial,sans-serif";ctx.fillText("الثقة · الفن · احترام الحقوق",w/2,h*.82);ctx.fillStyle="#d9b879";ctx.fillRect(w*.12,h*.86,w*.76,2);}
+function setStatus(message){status.textContent=message;}
+function stopTracks(){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}}
+function cleanup(){cancelAnimationFrame(raf);raf=0;stopTracks();if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}}
+function animatePreview(){const scenes=splitScenes(story.value);if(!scenes.length){setStatus("اكتب نصاً أولاً حتى نعرض المعاينة.");return;}const start=performance.now(),total=Number(duration.value)*1000;function frame(now){const elapsed=(now-start)%total,slot=total/scenes.length,index=Math.min(scenes.length-1,Math.floor(elapsed/slot));draw(elapsed,index,(elapsed%slot)/slot);raf=requestAnimationFrame(frame);}cancelAnimationFrame(raf);frame(start);setStatus("المعاينة تعمل. اضغط إنشاء الفيديو لتنزيل ملف.");}
+function supportedMime(){if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=="function")return"";return["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";}
+function cancelExport(){cancelled=true;if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}stopTracks();cancelBtn.disabled=true;exportBtn.disabled=false;previewBtn.disabled=false;setStatus("تم إلغاء التسجيل.");}
+async function exportVideo(){const scenes=splitScenes(story.value);if(!scenes.length){setStatus("اكتب فكرتك أولاً.");return;}if(!canvas.captureStream||!window.MediaRecorder){setStatus("متصفحك لا يدعم تسجيل الفيديو من اللوحة. جرّب أحدث إصدار من Chrome على Android.");return;}const mime=supportedMime();if(!mime){setStatus("متصفحك لا يعلن دعماً لتسجيل MP4 أو WebM؛ لم يتم إنشاء ملف.");return;}
+cancelled=false;chunks=[];download.style.display="none";exportBtn.disabled=true;previewBtn.disabled=true;cancelBtn.disabled=false;progress.style.width="0%";cancelAnimationFrame(raf);
+const seconds=Number(duration.value),totalMs=seconds*1000,slot=totalMs/scenes.length;
+try{stream=canvas.captureStream(20);recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1200000});}catch(error){stopTracks();exportBtn.disabled=false;previewBtn.disabled=false;cancelBtn.disabled=true;setStatus("تعذر تجهيز تسجيل الفيديو على هذا الجهاز؛ لم يتم إنشاء ملف.");return;}
+recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
+recorder.onerror=()=>{cancelled=true;setStatus("حدث خطأ أثناء التسجيل؛ لن نعتمد الملف الناتج. أعد المحاولة بعد إغلاق التطبيقات الأخرى.");};
+const finished=new Promise(resolve=>{recorder.onstop=()=>resolve();});
+try{recorder.start(250);}catch(error){stopTracks();exportBtn.disabled=false;previewBtn.disabled=false;cancelBtn.disabled=true;setStatus("رفض المتصفح بدء التسجيل؛ جرّب خفض مدة الفيديو أو تغيير الاتجاه.");return;}const started=performance.now();
+function render(now){if(cancelled)return;const elapsed=Math.min(totalMs,now-started),index=Math.min(scenes.length-1,Math.floor(elapsed/slot));draw(elapsed,index,(elapsed%slot)/slot);progress.style.width=Math.round(elapsed/totalMs*100)+"%";if(elapsed<totalMs){raf=requestAnimationFrame(render);}else if(recorder&&recorder.state!=="inactive")recorder.stop();}
+raf=requestAnimationFrame(render);await finished;stopTracks();cancelAnimationFrame(raf);exportBtn.disabled=false;previewBtn.disabled=false;cancelBtn.disabled=true;
+if(cancelled){chunks=[];return;}const blob=new Blob(chunks,{type:recorder.mimeType||mime});chunks=[];if(!blob.size){setStatus("لم ينتج المتصفح ملف فيديو صالحاً؛ أعد المحاولة.");return;}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(blob);download.href=objectUrl;const actualMime=(recorder.mimeType||blob.type||mime).toLowerCase();const extension=actualMime.includes("mp4")?"mp4":"webm";download.download="NOKHBA-text-motion."+extension;download.style.display="inline-block";download.textContent="تنزيل الفيديو "+extension.toUpperCase()+" ("+(blob.size/1024/1024).toFixed(2)+" MB)";setStatus("اكتمل التسجيل بنجاح. الصيغة: "+actualMime+"؛ الأبعاد: "+canvas.width+" × "+canvas.height+"؛ المدة المطلوبة: "+seconds+" ثانية؛ الحجم: "+(blob.size/1024/1024).toFixed(2)+" MB. نزّل الملف واختبر تشغيله.");}
+previewBtn.addEventListener("click",animatePreview);exportBtn.addEventListener("click",exportVideo);cancelBtn.addEventListener("click",cancelExport);ratio.addEventListener("change",()=>{dimensions();draw(0);});story.addEventListener("input",()=>{download.style.display="none";draw(0);});duration.addEventListener("change",()=>draw(0));
+window.addEventListener("pagehide",()=>{cancelled=true;cleanup();if(objectUrl)URL.revokeObjectURL(objectUrl);});
+dimensions();draw(0);
+if(reduceMotion)setStatus("وضع تقليل الحركة مفعّل على جهازك؛ لن تبدأ المعاينة تلقائياً. اضغط «معاينة الحركة» إذا رغبت في تشغيلها؛ وسيظل التصدير المتحرك متاحاً.");
+})();
+</script>
+</body>
+</html>
