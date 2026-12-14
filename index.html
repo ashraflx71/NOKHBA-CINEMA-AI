@@ -273,8 +273,33 @@ import { classifyProductionIdea } from "./production/auto-production-router.mjs"
             : (data.error || "تعذر إعداد النص. حاول لاحقاً.");
         return;
       }
-      if (typeof data.script !== "string" || !Array.isArray(data.scenes)) {
-        status.textContent = "وصل رد غير مكتمل؛ لم نعرضه كمسودة جاهزة.";
+      const validScenes = Array.isArray(data.scenes)
+        && data.scenes.length >= 1
+        && data.scenes.length <= 100
+        && data.scenes.every((scene, index) =>
+          scene !== null
+          && typeof scene === "object"
+          && !Array.isArray(scene)
+          && scene.scene === index + 1
+          && Number.isInteger(scene.duration_seconds)
+          && scene.duration_seconds >= 4
+          && scene.duration_seconds <= 12
+          && typeof scene.narration === "string"
+          && scene.narration.trim().length > 0
+          && scene.narration.length <= 3000
+          && typeof scene.visual_prompt === "string"
+          && scene.visual_prompt.trim().length > 0
+          && scene.visual_prompt.length <= 3000
+        );
+      const totalSceneSeconds = validScenes
+        ? data.scenes.reduce((total, scene) => total + scene.duration_seconds, 0)
+        : 0;
+      if (typeof data.script !== "string"
+          || !data.script.trim()
+          || data.script.length > 20000
+          || !validScenes
+          || Math.abs(totalSceneSeconds - payload.target_seconds) > 12) {
+        status.textContent = "وصل رد غير مكتمل أو غير صالح؛ لم نعرضه كمسودة جاهزة.";
         return;
       }
       scriptText.textContent = data.script + "\n\n" + data.scenes.map(scene =>
