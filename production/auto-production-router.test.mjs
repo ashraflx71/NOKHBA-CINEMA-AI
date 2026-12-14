@@ -9,6 +9,20 @@ test("routes Arabic advertisement ideas automatically", () => {
   assert.equal(result.defaults.aspectRatio, "9:16");
 });
 
+test("matches Arabic multi-word production keywords across consecutive tokens", () => {
+  const animated = classifyProductionIdea("أريد رسوم متحركة عن البحر");
+  assert.equal(animated.contentType, "cartoon");
+  assert.equal(animated.requiresClarification, false);
+
+  const specialOffer = classifyProductionIdea("أريد عرض خاص لمنتج جديد");
+  assert.equal(specialOffer.contentType, "advertisement");
+  assert.equal(specialOffer.requiresClarification, false);
+
+  const character = classifyProductionIdea("اصنع شخصية كرتونية لطيفة");
+  assert.equal(character.contentType, "cartoon");
+  assert.equal(character.requiresClarification, false);
+});
+
 test("routes English cartoon ideas automatically", () => {
   const result = classifyProductionIdea("Create an animated cartoon for children with a friendly character");
   assert.equal(result.contentType, "cartoon");
