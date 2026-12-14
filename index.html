@@ -211,6 +211,10 @@ import { classifyProductionIdea } from "./production/auto-production-router.mjs"
   button.addEventListener("click", async () => {
     const enteredTitle = $("filmTitle").value.trim();
     const idea = $("filmIdea").value.trim();
+    // A new attempt invalidates any previous draft until this request succeeds.
+    output.classList.remove("visible");
+    production.classList.remove("visible");
+    scriptText.textContent = "";
     if (!idea) {
       status.textContent = "اكتب الفكرة أولاً؛ العنوان يمكن إنشاؤه تلقائياً.";
       $("filmIdea").focus();
