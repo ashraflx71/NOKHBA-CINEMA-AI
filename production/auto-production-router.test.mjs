@@ -31,6 +31,18 @@ test("does not guess when the idea is ambiguous", () => {
   assert.equal(result.requiresClarification, true);
 });
 
+test("does not match النبي inside the unrelated word النبيل", () => {
+  const result = classifyProductionIdea("قصة عن الرجل النبيل ومواقفه");
+  assert.equal(result.contentType, null);
+  assert.equal(result.requiresClarification, true);
+});
+
+test("normalized spelling aliases contribute only one keyword score", () => {
+  const result = classifyProductionIdea("إعلان");
+  assert.equal(result.contentType, "advertisement");
+  assert.equal(result.rankedCandidates[0].score, 2);
+});
+
 test("creates a draft plan without activating providers or generating media", () => {
   const result = createAutomaticProductionPlan("إعلان لمنتج جديد مع خصم");
   assert.equal(result.status, "draft");
