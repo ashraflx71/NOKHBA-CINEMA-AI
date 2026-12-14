@@ -36,12 +36,19 @@ function normalize(text) {
 }
 
 function matchesKeyword(normalizedIdea, normalizedKeyword) {
-  // English terms must match whole words; Arabic terms allow inflectional
-  // variants because a lightweight stemmer is intentionally not bundled.
   if (/[a-z]/i.test(normalizedKeyword)) {
     return (" " + normalizedIdea + " ").includes(" " + normalizedKeyword + " ");
   }
-  return normalizedIdea.includes(normalizedKeyword);
+
+  // Match complete Arabic tokens, allowing only common attached conjunction/
+  // preposition prefixes. This prevents النبي from matching inside النبيل.
+  const prefixes = ["و", "ف", "ب", "ك", "ل"];
+  return normalizedIdea.split(" ").some(token =>
+    token === normalizedKeyword ||
+    prefixes.some(prefix =>
+      token.startsWith(prefix) && token.slice(prefix.length) === normalizedKeyword
+    )
+  );
 }
 
 /**
@@ -56,9 +63,9 @@ export function classifyProductionIdea(idea) {
   const normalized = normalize(idea);
   const ranked = ROUTES.map(route => {
     let score = 0;
-    for (const keyword of route.keywords) {
-      const term = normalize(keyword);
-      if (term && matchesKeyword(normalized, term)) score += term.includes(" ") ? 3 : 2;
+    const uniqueKeywords = new Set(route.keywords.map(normalize).filter(Boolean));
+    for (const term of uniqueKeywords) {
+      if (matchesKeyword(normalized, term)) score += term.includes(" ") ? 3 : 2;
     }
     return { contentType: route.contentType, score };
   }).sort((a, b) => b.score - a.score);
