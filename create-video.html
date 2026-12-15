@@ -140,7 +140,14 @@ try{
   setStatus(isMp4?'اكتمل ملف MP4 فعلياً وفق دعم المتصفح. اضغط للحفظ.':'تعذر إكمال التسجيل بصيغة MP4 أو أن المتصفح لا يدعمها؛ نجح البديل WebM بامتداده الصحيح. اضغط للحفظ.');
   progress.style.width='100%';paint(images.length-1,0);
 }catch(err){
-  setStatus('تعذر إنشاء الفيديو بعد تجربة صيغ التسجيل المتاحة. أعد المحاولة في أحدث إصدار من Chrome، واترك الصفحة مفتوحة أثناء التسجيل.');
+  const audioErrorMessages={
+    audio_too_large:'حجم الملف الصوتي أكبر من 25 ميجابايت. اختر ملفًا أصغر ثم أعد المحاولة.',
+    invalid_audio_type:'نوع الملف غير مدعوم. اختر ملفًا صوتيًا بصيغة شائعة مثل MP3 أو WAV أو M4A.',
+    audio_not_supported:'متصفحك لا يدعم معالجة الصوت المطلوبة. حدّث Chrome أو أنشئ الفيديو دون إضافة صوت.',
+    audio_load_failed:'تعذر تحميل الملف الصوتي. تحقق من سلامة الملف واختر ملفًا آخر.'
+  };
+  const errorCode=err&&typeof err.message==='string'?err.message:'';
+  setStatus(audioErrorMessages[errorCode]||'تعذر تسجيل الفيديو باستخدام صيغ التسجيل المتاحة. حدّث Chrome، واترك الصفحة مفتوحة أثناء التسجيل، ثم أعد المحاولة.');
 }finally{
   if(audioElement)audioElement.pause();
   if(audioContext){try{await audioContext.close();}catch(closeError){}}
