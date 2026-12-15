@@ -1,3 +1,5 @@
+/studio-router-ui.mjs       /production/studio-router-ui.mjs 200
+/auto-production-router.mjs  /production/auto-production-router.mjs 200
 /gateway/*                  /404.html 302
 /worker/*                    /404.html 302
 /production/*                 /404.html 302
