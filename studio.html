@@ -990,11 +990,22 @@ function renderLibrary() {
 }
 
 renderLibrary();
+
+// Bind the primary action inside the page so it does not depend on a second script file.
+$("createScriptButton").addEventListener("click", () => {
+  try {
+    createScript();
+  } catch (error) {
+    console.error("NOKHBA local script generation failed.", error);
+    const output = $("scriptOutput");
+    if (output) output.textContent = "تعذر إنشاء السيناريو بسبب خطأ محلي. أعد تحميل الصفحة وحاول مرة أخرى.";
+    alert("تعذر إنشاء السيناريو. أعد تحميل الصفحة وحاول مرة أخرى.");
+  }
+});
 </script>
 
 
 <script type="module" src="./production/studio-router-ui.mjs"></script>
-<script src="./production/studio-script-button.js" defer></script>
 
 </body>
 </html>
