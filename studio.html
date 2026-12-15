@@ -425,7 +425,7 @@ footer strong {
       </select>
 
       <div class="actions">
-        <button class="primary" id="createScriptButton" type="button">
+        <button class="primary" id="createScriptButton" type="button" onclick="try { createScript(); } catch (error) { console.error('NOKHBA script generation failed', error); const output = document.getElementById('scriptOutput'); if (output) output.textContent = 'تعذر إنشاء السيناريو بسبب خطأ محلي. أعد تحميل الصفحة وحاول مرة أخرى.'; alert('تعذر إنشاء السيناريو. أعد تحميل الصفحة وحاول مرة أخرى.'); }">
           إنشاء السيناريو
         </button>
         <button class="secondary" onclick="copyPrompt()">
@@ -991,17 +991,7 @@ function renderLibrary() {
 
 renderLibrary();
 
-// Bind the primary action inside the page so it does not depend on a second script file.
-$("createScriptButton").addEventListener("click", () => {
-  try {
-    createScript();
-  } catch (error) {
-    console.error("NOKHBA local script generation failed.", error);
-    const output = $("scriptOutput");
-    if (output) output.textContent = "تعذر إنشاء السيناريو بسبب خطأ محلي. أعد تحميل الصفحة وحاول مرة أخرى.";
-    alert("تعذر إنشاء السيناريو. أعد تحميل الصفحة وحاول مرة أخرى.");
-  }
-});
+// The primary button uses its own inline handler to remain callable even if a later script fails.
 </script>
 
 
