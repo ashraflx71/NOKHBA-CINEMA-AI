@@ -40,9 +40,33 @@ jobs:
         run: node --check gateway/src/index.js
       - name: Validate Wrangler TOML and gateway safety settings without external dependencies
         run: python3 scripts/check-wrangler-config.py gateway/wrangler.toml
+      - name: Reject Wrangler config paths outside the repository
+        run: |
+          if python3 scripts/check-wrangler-config.py /etc/passwd; then
+            echo "The validator accepted a path outside the repository."
+            exit 1
+          fi
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
-      - name: Check studio inline JavaScript and browser secret boundary
+      - name: Syntax-check inline studio JavaScript without executing it
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          html = Path("studio.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No inline studio scripts were found.")
+          with tempfile.TemporaryDirectory(prefix="nokhba-studio-check-") as directory:
+              for index, source in enumerate(scripts, start=1):
+                  script_path = Path(directory) / f"studio-inline-{index}.js"
+                  script_path.write_text(source, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(script_path)], check=True)
+          PY
+      - name: Check inline script blocks and browser secret boundary
         run: node scripts/check-studio-inline-scripts.mjs
       - name: Test gateway containment policy parsing
         run: node --test scripts/gateway-containment-policy.test.mjs

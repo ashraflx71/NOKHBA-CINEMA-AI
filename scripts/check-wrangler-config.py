@@ -13,8 +13,28 @@ def require(condition: bool, message: str) -> None:
         raise SystemExit(f"Wrangler configuration validation failed: {message}")
 
 
+def resolve_config_path(argument: str | None, repository_root: Path) -> Path:
+    """Resolve the requested config and reject paths (including symlinks) outside the repo."""
+    requested = Path(argument) if argument else Path("gateway/wrangler.toml")
+    candidate = requested if requested.is_absolute() else repository_root / requested
+    try:
+        resolved = candidate.resolve(strict=True)
+        resolved.relative_to(repository_root)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(
+            "Wrangler configuration path must identify an existing file inside the repository."
+        ) from exc
+    require(resolved.is_file(), "configuration path must be a regular file")
+    return resolved
+
+
 def main() -> None:
-    config_path = Path(sys.argv[1] if len(sys.argv) > 1 else "gateway/wrangler.toml")
+    if len(sys.argv) > 2:
+        raise SystemExit("Usage: check-wrangler-config.py [repository-relative-config-path]")
+
+    repository_root = Path(__file__).resolve().parent.parent
+    config_path = resolve_config_path(sys.argv[1] if len(sys.argv) == 2 else None,
+                                      repository_root)
     try:
         config = tomllib.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
