@@ -77,7 +77,18 @@ try{
     if(!AudioContextClass)throw new Error('audio_not_supported');
     audioUrl=URL.createObjectURL(selectedAudio);
     audioElement=new Audio();audioElement.preload='auto';audioElement.src=audioUrl;
-    await new Promise((resolve,reject)=>{audioElement.oncanplaythrough=resolve;audioElement.onerror=()=>reject(new Error('audio_load_failed'));audioElement.load();});
+    await new Promise((resolve,reject)=>{
+      let settled=false;
+      const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);audioElement.removeEventListener('canplay',onReady);audioElement.removeEventListener('loadeddata',onReady);audioElement.removeEventListener('error',onError);error?reject(error):resolve();};
+      const onReady=()=>finish();
+      const onError=()=>finish(new Error('audio_load_failed'));
+      const timer=setTimeout(()=>finish(new Error('audio_load_timeout')),15000);
+      audioElement.addEventListener('canplay',onReady,{once:true});
+      audioElement.addEventListener('loadeddata',onReady,{once:true});
+      audioElement.addEventListener('error',onError,{once:true});
+      if(audioElement.readyState>=2){finish();return;}
+      audioElement.load();
+    });
     audioContext=new AudioContextClass();
     audioSource=audioContext.createMediaElementSource(audioElement);
     audioSource.connect(audioContext.destination);
@@ -144,7 +155,8 @@ try{
     audio_too_large:'حجم الملف الصوتي أكبر من 25 ميجابايت. اختر ملفًا أصغر ثم أعد المحاولة.',
     invalid_audio_type:'نوع الملف غير مدعوم. اختر ملفًا صوتيًا بصيغة شائعة مثل MP3 أو WAV أو M4A.',
     audio_not_supported:'متصفحك لا يدعم معالجة الصوت المطلوبة. حدّث Chrome أو أنشئ الفيديو دون إضافة صوت.',
-    audio_load_failed:'تعذر تحميل الملف الصوتي. تحقق من سلامة الملف واختر ملفًا آخر.'
+    audio_load_failed:'تعذر تحميل الملف الصوتي. تحقق من سلامة الملف واختر ملفًا آخر.',
+    audio_load_timeout:'استغرق تحميل الصوت أكثر من 15 ثانية. تحقق من الملف أو اختر ملفًا أصغر ثم أعد المحاولة.'
   };
   const errorCode=err&&typeof err.message==='string'?err.message:'';
   setStatus(audioErrorMessages[errorCode]||'تعذر تسجيل الفيديو باستخدام صيغ التسجيل المتاحة. حدّث Chrome، واترك الصفحة مفتوحة أثناء التسجيل، ثم أعد المحاولة.');
