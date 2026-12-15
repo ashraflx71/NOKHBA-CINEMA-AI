@@ -15,9 +15,10 @@
 <section class="creator-intro"><span class="section-kicker">NOKHBA SHORT VIDEO STUDIO</span><h1>استوديو الفيديوهات القصيرة</h1><p>حوّل نصك وحده أو صورك مع النص إلى فيديو بحركة سينمائية. تتم المعالجة على جهازك، ولا تُرفع ملفاتك إلى خوادم الموقع.</p><a class="text-link" href="index.html">العودة إلى الصفحة الرئيسية ←</a></section>
 <section class="creator-panel" aria-label="أدوات إنشاء الفيديو">
 <div class="field"><label for="photos">1. الصور (اختياري)</label><input id="photos" type="file" accept="image/*" multiple><small>يمكنك إنشاء فيديو من النص وحده دون رفع صور، أو إضافة حتى 12 صورة تملك حق استخدامها.</small></div>
-<div class="field"><label for="headline">2. عنوان الفيديو</label><input id="headline" type="text" maxlength="70" value="حكاية من عالم الجمال" placeholder="اكتب عنوانًا قصيرًا"></div>
-<div class="field"><label for="caption">3. وصف أو عبارة قصيرة</label><textarea id="caption" maxlength="220" placeholder="اكتب جملة ترافق الصور...">لحظات تستحق أن تبقى في الذاكرة.</textarea><small><span id="captionCount">39</span> / 220 حرفًا</small><div class="examples"><button class="example" type="button" data-caption="سبحان من أبدع هذا الجمال في خلقه.">تأمل في جمال الخلق</button><button class="example" type="button" data-caption="كل صورة تحمل حكاية، وكل لحظة لها أثر.">حكاية وصورة</button><button class="example" type="button" data-caption="رحلة قصيرة إلى عالم من الدهشة والإبداع.">رحلة من الدهشة</button></div></div>
-<div class="creator-grid"><div class="field"><label for="ratio">4. اتجاه الفيديو</label><select id="ratio"><option value="vertical" selected>رأسي 9:16 — Shorts وReels وTikTok</option><option value="horizontal">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div class="field"><label for="duration">5. المدة</label><select id="duration"><option value="15" selected>15 ثانية</option><option value="30">30 ثانية</option></select></div></div>
+<div class="field"><label for="audioTrack">2. التعليق الصوتي أو الموسيقى (اختياري)</label><input id="audioTrack" type="file" accept="audio/*"><small>أضف ملفًا صوتيًا تملك حق استخدامه. تتم مزامنته محليًا مع الفيديو ولا يُرفع إلى الموقع؛ الحد الأقصى 25 ميجابايت لتخفيف الحمل على الهاتف.</small></div>
+<div class="field"><label for="headline">3. عنوان الفيديو</label><input id="headline" type="text" maxlength="70" value="حكاية من عالم الجمال" placeholder="اكتب عنوانًا قصيرًا"></div>
+<div class="field"><label for="caption">4. وصف أو عبارة قصيرة</label><textarea id="caption" maxlength="220" placeholder="اكتب جملة ترافق الصور...">لحظات تستحق أن تبقى في الذاكرة.</textarea><small><span id="captionCount">39</span> / 220 حرفًا</small><div class="examples"><button class="example" type="button" data-caption="سبحان من أبدع هذا الجمال في خلقه.">تأمل في جمال الخلق</button><button class="example" type="button" data-caption="كل صورة تحمل حكاية، وكل لحظة لها أثر.">حكاية وصورة</button><button class="example" type="button" data-caption="رحلة قصيرة إلى عالم من الدهشة والإبداع.">رحلة من الدهشة</button></div></div>
+<div class="creator-grid"><div class="field"><label for="ratio">5. اتجاه الفيديو</label><select id="ratio"><option value="vertical" selected>رأسي 9:16 — Shorts وReels وTikTok</option><option value="horizontal">أفقي 16:9</option><option value="square">مربع 1:1</option></select></div><div class="field"><label for="duration">6. المدة</label><select id="duration"><option value="15" selected>15 ثانية</option><option value="30">30 ثانية</option></select></div></div>
 <div class="preview-wrap"><p class="preview-label">معاينة شكل الفيديو</p><canvas id="preview" width="360" height="640" aria-label="معاينة الفيديو"></canvas></div>
 <div class="status-box" id="status" role="status" aria-live="polite">اكتب عنواناً وعبارة، ثم أنشئ فيديو نصياً محلياً. الصور اختيارية.</div><div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 <button class="primary-btn" id="createBtn" type="button">إنشاء الفيديو على جهازي</button><a class="download-link" id="downloadLink">⬇ حفظ الفيديو على الجهاز</a>
@@ -27,7 +28,7 @@
 <footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="index.html">الرئيسية</a></footer>
 <script>
 (() => {
-const $=id=>document.getElementById(id),fileInput=$('photos'),titleInput=$('headline'),captionInput=$('caption'),ratioInput=$('ratio'),durationInput=$('duration'),canvas=$('preview'),ctx=canvas.getContext('2d'),status=$('status'),button=$('createBtn'),progress=$('progressBar'),download=$('downloadLink');
+const $=id=>document.getElementById(id),fileInput=$('photos'),audioInput=$('audioTrack'),titleInput=$('headline'),captionInput=$('caption'),ratioInput=$('ratio'),durationInput=$('duration'),canvas=$('preview'),ctx=canvas.getContext('2d'),status=$('status'),button=$('createBtn'),progress=$('progressBar'),download=$('downloadLink');
 let images=[],urls=[],busy=false,imagesLoading=false;
 function dimensions(){const s=ratioInput.value==='vertical'?[360,640]:ratioInput.value==='horizontal'?[640,360]:[480,480];canvas.width=s[0];canvas.height=s[1];}
 function drawCover(img,zoom=1){const w=canvas.width,h=canvas.height,scale=Math.max(w/img.width,h/img.height)*zoom,sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.drawImage(img,Math.max(0,sx),Math.max(0,sy),Math.min(img.width,sw),Math.min(img.height,sh),0,0,w,h);}
@@ -66,11 +67,38 @@ if(!window.MediaRecorder||!canvas.captureStream){setStatus('متصفحك لا ي
 const candidates=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
 busy=true;button.disabled=true;download.style.display='none';download.removeAttribute('href');progress.style.width='0%';
 const seconds=Number(durationInput.value);
-let finalBlob=null,finalMime='',lastError=null;
+let finalBlob=null,finalMime='',lastError=null,audioContext=null,audioSource=null,audioElement=null,audioUrl=null;
 try{
+  const selectedAudio=audioInput.files&&audioInput.files[0];
+  if(selectedAudio){
+    if(!selectedAudio.type.startsWith('audio/'))throw new Error('invalid_audio_type');
+    if(selectedAudio.size>25*1024*1024)throw new Error('audio_too_large');
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error('audio_not_supported');
+    audioUrl=URL.createObjectURL(selectedAudio);
+    audioElement=new Audio();audioElement.preload='auto';audioElement.src=audioUrl;
+    await new Promise((resolve,reject)=>{
+      let settled=false;
+      const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timer);audioElement.removeEventListener('canplay',onReady);audioElement.removeEventListener('loadeddata',onReady);audioElement.removeEventListener('error',onError);error?reject(error):resolve();};
+      const onReady=()=>finish();
+      const onError=()=>finish(new Error('audio_load_failed'));
+      const timer=setTimeout(()=>finish(new Error('audio_load_timeout')),15000);
+      audioElement.addEventListener('canplay',onReady,{once:true});
+      audioElement.addEventListener('loadeddata',onReady,{once:true});
+      audioElement.addEventListener('error',onError,{once:true});
+      if(audioElement.readyState>=2){finish();return;}
+      audioElement.load();
+    });
+    audioContext=new AudioContextClass();
+    audioSource=audioContext.createMediaElementSource(audioElement);
+    audioSource.connect(audioContext.destination);
+    await audioContext.resume();
+  }
   for(const type of candidates){
     if(!MediaRecorder.isTypeSupported(type))continue;
     const stream=canvas.captureStream(24);
+    let audioDestination=null;
+    if(audioSource){audioDestination=audioContext.createMediaStreamDestination();audioSource.connect(audioDestination);audioDestination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));}
     let recorder=null,chunks=[],recordingFailed=false,stopped=null;
     try{
       recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:2500000});
@@ -83,7 +111,8 @@ try{
       // become an unhandled rejection before the recording loop awaits this promise.
       stopped.catch(()=>{});
       recorder.start(250);
-      setStatus('جارٍ إنشاء الفيديو بصيغة '+(type.startsWith('video/mp4')?'MP4':'WebM')+'... اترك الصفحة مفتوحة حتى يكتمل التسجيل.');
+      if(audioElement){audioElement.currentTime=0;await audioElement.play();}
+      setStatus('جارٍ إنشاء الفيديو بصيغة '+(type.startsWith('video/mp4')?'MP4':'WebM')+(audioElement?' مع الصوت':'')+'... اترك الصفحة مفتوحة حتى يكتمل التسجيل.');
       const started=performance.now();
       await new Promise(resolve=>{
         function frame(now){
@@ -96,6 +125,7 @@ try{
         }
         requestAnimationFrame(frame);
       });
+      if(audioElement)audioElement.pause();
       if(recordingFailed)throw new Error('recorder_error');
       if(recorder.state==='recording')recorder.stop();
       await stopped;
@@ -108,6 +138,7 @@ try{
       if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch(stopError){}}
     }finally{
       stream.getTracks().forEach(track=>track.stop());
+      if(audioDestination){try{audioSource.disconnect(audioDestination);}catch(disconnectError){}}
     }
   }
   if(!finalBlob)throw lastError||new Error('no_supported_recorder');
@@ -120,8 +151,19 @@ try{
   setStatus(isMp4?'اكتمل ملف MP4 فعلياً وفق دعم المتصفح. اضغط للحفظ.':'تعذر إكمال التسجيل بصيغة MP4 أو أن المتصفح لا يدعمها؛ نجح البديل WebM بامتداده الصحيح. اضغط للحفظ.');
   progress.style.width='100%';paint(images.length-1,0);
 }catch(err){
-  setStatus('تعذر إنشاء الفيديو بعد تجربة صيغ التسجيل المتاحة. أعد المحاولة في أحدث إصدار من Chrome، واترك الصفحة مفتوحة أثناء التسجيل.');
+  const audioErrorMessages={
+    audio_too_large:'حجم الملف الصوتي أكبر من 25 ميجابايت. اختر ملفًا أصغر ثم أعد المحاولة.',
+    invalid_audio_type:'نوع الملف غير مدعوم. اختر ملفًا صوتيًا بصيغة شائعة مثل MP3 أو WAV أو M4A.',
+    audio_not_supported:'متصفحك لا يدعم معالجة الصوت المطلوبة. حدّث Chrome أو أنشئ الفيديو دون إضافة صوت.',
+    audio_load_failed:'تعذر تحميل الملف الصوتي. تحقق من سلامة الملف واختر ملفًا آخر.',
+    audio_load_timeout:'استغرق تحميل الصوت أكثر من 15 ثانية. تحقق من الملف أو اختر ملفًا أصغر ثم أعد المحاولة.'
+  };
+  const errorCode=err&&typeof err.message==='string'?err.message:'';
+  setStatus(audioErrorMessages[errorCode]||'تعذر تسجيل الفيديو باستخدام صيغ التسجيل المتاحة. حدّث Chrome، واترك الصفحة مفتوحة أثناء التسجيل، ثم أعد المحاولة.');
 }finally{
+  if(audioElement)audioElement.pause();
+  if(audioContext){try{await audioContext.close();}catch(closeError){}}
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
   busy=false;button.disabled=imagesLoading;
 }
 });
