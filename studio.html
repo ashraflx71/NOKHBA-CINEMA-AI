@@ -671,7 +671,7 @@ function createScript() {
       !/^(التعليق الصوتي|الحوار)\s*:/i.test(part)
     );
     const source = useful.length ? useful : [clean];
-    const count = Math.min(4, Math.max(2, source.length));
+    const count = Math.min(4, source.length);
     storyParts = Array.from({length: count}, (_, index) => {
       const from = Math.floor(index * source.length / count);
       const to = Math.floor((index + 1) * source.length / count);
@@ -776,10 +776,10 @@ const createScriptButton = $("createScriptButton");
 if (createScriptButton) {
   createScriptButton.addEventListener("click", () => {
     const status = $("scriptGenerationStatus");
+    const previousVersion = scriptOutputVersion;
     try {
       createScript();
-      const output = $("scriptOutput");
-      if (output && !output.textContent.includes("سيظهر السيناريو هنا")) {
+      if (scriptOutputVersion !== previousVersion && status) {
         status.textContent = "تم إنشاء مخطط السيناريو محلياً. راجعه قبل الإنتاج والنشر.";
         status.dataset.state = "success";
       }
