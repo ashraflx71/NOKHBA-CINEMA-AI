@@ -87,25 +87,26 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Serve a cached asset immediately, then refresh it in the background.
-  // If no cached copy exists, use the network and retain offline fallback behavior.
-  event.respondWith((async () => {
-    const cache = await caches.open(STATIC_CACHE);
-    const cached = await cache.match(request);
-    const refresh = fetch(request).then(async response => {
-      if (response && response.ok && response.type === "basic") {
-        await cache.put(request, response.clone()).catch(() => {});
-      }
-      return response;
-    }).catch(() => null);
-
-    if (cached) {
-      event.waitUntil(refresh.then(() => {}));
-      return cached;
+  // Serve cached assets immediately while refreshing them in the background.
+  // If no cached copy exists, use the network and preserve offline fallback behavior.
+  const cachePromise = caches.open(STATIC_CACHE);
+  const networkPromise = fetch(request);
+  const refreshPromise = networkPromise.then(async response => {
+    const cache = await cachePromise;
+    if (response && response.ok && response.type === "basic") {
+      await cache.put(request, response.clone()).catch(() => {});
     }
+    return response;
+  }).catch(() => null);
 
-    const response = await refresh;
-    if (response) return response;
-    return await cache.match(request) || Response.error();
+  event.waitUntil(refreshPromise.then(() => {}));
+  event.respondWith((async () => {
+    const cache = await cachePromise;
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    const response = await refreshPromise;
+    if (response && response.status < 500) return response;
+    return cached || response || Response.error();
   })());
 });
