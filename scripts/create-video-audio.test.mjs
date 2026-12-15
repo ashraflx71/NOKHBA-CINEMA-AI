@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const html = await readFile(new URL('../create-video.html', import.meta.url), 'utf8');
+
+test('video creator keeps text-only workflow and makes images/audio optional', () => {
+  assert.match(html, /id="photos" type="file" accept="image\/\*" multiple/);
+  assert.match(html, /id="audioTrack" type="file" accept="audio\/\*"/);
+  assert.match(html, /النص وحده دون رفع صور/);
+  assert.match(html, /التعليق الصوتي أو الموسيقى \(اختياري\)/);
+});
+
+test('audio is bounded, locally processed, and mixed into the recording stream', () => {
+  assert.match(html, /selectedAudio\.size>25\*1024\*1024/);
+  assert.match(html, /URL\.createObjectURL\(selectedAudio\)/);
+  assert.match(html, /createMediaElementSource\(audioElement\)/);
+  assert.match(html, /createMediaStreamDestination\(\)/);
+  assert.match(html, /audioDestination\.stream\.getAudioTracks\(\)/);
+  assert.match(html, /audioElement\.play\(\)/);
+  assert.match(html, /URL\.revokeObjectURL\(audioUrl\)/);
+  assert.match(html, /لا تُرفع ملفاتك إلى خوادم الموقع/);
+});
+
+test('export keeps the actual MP4 or WebM extension based on recorded MIME type', () => {
+  assert.match(html, /const isMp4=finalMime\.toLowerCase\(\)\.startsWith\('video\/mp4'\)/);
+  assert.match(html, /const extension=isMp4\?'mp4':'webm'/);
+});
