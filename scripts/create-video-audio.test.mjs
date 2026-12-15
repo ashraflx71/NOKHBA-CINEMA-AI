@@ -33,3 +33,12 @@ test('audio validation failures show specific guidance instead of recorder troub
   }
   assert.match(html, /تعذر تسجيل الفيديو باستخدام صيغ التسجيل المتاحة/);
 });
+
+test('audio readiness handles mobile canplay events and times out with cleanup', () => {
+  assert.match(html, /audioElement\.addEventListener\('canplay',onReady/);
+  assert.match(html, /audioElement\.addEventListener\('loadeddata',onReady/);
+  assert.match(html, /setTimeout\(\(\)=>finish\(new Error\('audio_load_timeout'\)\),15000\)/);
+  assert.match(html, /audio_load_timeout:'[^']+'/);
+  assert.match(html, /removeEventListener\('canplay',onReady\)/);
+  assert.match(html, /clearTimeout\(timer\)/);
+});
