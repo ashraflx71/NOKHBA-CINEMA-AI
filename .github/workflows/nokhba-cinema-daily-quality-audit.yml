@@ -58,6 +58,9 @@ jobs:
       - name: Test PWA cached fallback on server errors
         run: node --test scripts/service-worker-cache-fallback.test.mjs
 
+      - name: Test local video audio and export safeguards
+        run: node --test scripts/create-video-audio.test.mjs
+
       - name: Verify essential PWA files
         run: |
           test -f index.html
