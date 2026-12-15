@@ -654,6 +654,9 @@ function createScript() {
       !/^(?:اضغط|هل ظهر السيناريو|هذه الشاشة|اختبار(?:\s|$)|النتيجة(?:\s|$))/i.test(line) &&
       !/^(?:الفكرة الأصلية|الفكرة)\s*:/i.test(line))
     .join("\n").trim();
+  const titleClean = data.title
+    .replace(/^[\s"'“”«»]+|[\s"'“”«»]+$/g, "")
+    .replace(/[.،؛:]+$/g, "").trim();
   const headingPattern = /(?:^|\n)\s*(المشهد\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|الأخير|[0-9٠-٩]+)[^\n]*)/g;
   const headings = [...clean.matchAll(headingPattern)];
   let storyParts = [];
@@ -734,7 +737,7 @@ function createScript() {
 
   const script = [
     "NOKHBA CINEMA — السيناريو السينمائي",
-    "العنوان: " + data.title,
+    "العنوان: " + titleClean,
     "نوع المحتوى: " + (typeNames[data.type] || data.type),
     "المدة: " + data.duration + " | الأبعاد: " + data.ratio,
     "الأسلوب: " + data.style + " | اللغة: " + data.language,
@@ -749,7 +752,7 @@ function createScript() {
     "حافظ على ترتيب الأحداث والشخصيات كما وردت في الفكرة. لا تضف وقائع أو حوارات منسوبة لشخصيات لم يذكرها صاحب الفكرة. استخدم إضاءة متسقة وانتقالات مفهومة وصوراً وأصواتاً أصلية أو مرخصة.",
     "",
     "وصف الإنتاج:",
-    "فيلم " + (typeNames[data.type] || data.type) + " بعنوان «" + data.title + "»، مدته " + data.duration + "، بنسبة " + data.ratio + "، بأسلوب " + data.style + ". نفّذ المشاهد بالترتيب الموضح أعلاه مع الالتزام بالنص الأصلي.",
+    "فيلم " + (typeNames[data.type] || data.type) + " بعنوان «" + titleClean + "»، مدته " + data.duration + "، بنسبة " + data.ratio + "، بأسلوب " + data.style + ". نفّذ المشاهد بالترتيب الموضح أعلاه مع الالتزام بالنص الأصلي.",
     "",
     "تنبيه: هذا مخطط محلي مبني على النص المدخل، وليس كتابة ذكاء اصطناعي أو تحققاً من الوقائع، ولا ينشئ ملف فيديو أو صوتاً."
   ].join("\n");
