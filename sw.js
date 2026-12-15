@@ -87,21 +87,25 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Prefer the current network asset so a deployment cannot remain hidden
-  // behind an older cache entry. Keep the cached copy as an offline fallback.
-  const cachePromise = caches.open(STATIC_CACHE);
-  const networkPromise = fetch(request);
+  // Serve a cached asset immediately, then refresh it in the background.
+  // If no cached copy exists, use the network and retain offline fallback behavior.
   event.respondWith((async () => {
-    const cache = await cachePromise;
-    try {
-      const response = await networkPromise;
+    const cache = await caches.open(STATIC_CACHE);
+    const cached = await cache.match(request);
+    const refresh = fetch(request).then(async response => {
       if (response && response.ok && response.type === "basic") {
         await cache.put(request, response.clone()).catch(() => {});
       }
       return response;
-    } catch {
-      const cached = await cache.match(request);
-      return cached || Response.error();
+    }).catch(() => null);
+
+    if (cached) {
+      event.waitUntil(refresh.then(() => {}));
+      return cached;
     }
+
+    const response = await refresh;
+    if (response) return response;
+    return await cache.match(request) || Response.error();
   })());
 });
