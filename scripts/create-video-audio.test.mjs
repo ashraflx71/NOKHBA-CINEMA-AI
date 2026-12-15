@@ -26,3 +26,10 @@ test('export keeps the actual MP4 or WebM extension based on recorded MIME type'
   assert.match(html, /const isMp4=finalMime\.toLowerCase\(\)\.startsWith\('video\/mp4'\)/);
   assert.match(html, /const extension=isMp4\?'mp4':'webm'/);
 });
+
+test('audio validation failures show specific guidance instead of recorder troubleshooting', () => {
+  for (const code of ['audio_too_large', 'invalid_audio_type', 'audio_not_supported', 'audio_load_failed']) {
+    assert.match(html, new RegExp(code + `:'[^']+'`));
+  }
+  assert.match(html, /تعذر تسجيل الفيديو باستخدام صيغ التسجيل المتاحة/);
+});
