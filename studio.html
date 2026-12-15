@@ -687,6 +687,15 @@ function createScript() {
     }).filter(part => part.text);
   }
 
+  // Split a short space idea into three visual beats without inventing new events.
+  if (storyParts.length === 1 && data.type === "space") {
+    storyParts = [
+      {heading: "افتتاحية التأمل في الكون", text: clean},
+      {heading: "اتساع المشهد الكوني", text: clean},
+      {heading: "خاتمة تأملية", text: clean}
+    ];
+  }
+
   const labels = ["الافتتاح وتقديم الحدث", "تطور الحدث", "الذروة والتحول", "الخاتمة والرسالة"];
   const totalSeconds = Math.max(1, Number.parseInt(data.duration, 10) || 30);
   const weights = storyParts.map((_, i) => i === 0 ? 0.2 : i === storyParts.length - 1 ? 0.15 : 0.65 / Math.max(1, storyParts.length - 2));
@@ -700,8 +709,15 @@ function createScript() {
     cursor += duration;
     const body = part.text.replace(/^(التعليق الصوتي|الحوار)\s*:/gm, "").trim();
     const quotes = [...body.matchAll(/[«"]([^»"]{8,180})[»"]/g)].map(match => match[1]);
-    const narration = quotes.length ? quotes.join(" — ") :
-      (body.length > 220 ? body.slice(0, 217).trimEnd() + "..." : body);
+    const spaceNarration = [
+      "للكون أسرارٌ تدعونا إلى التأمل.",
+      "كلما اتسع المشهد أمام أعيننا، ازداد شعورنا بعظمة هذا الكون.",
+      "وتبقى أسرار الكون باباً مفتوحاً للتفكر والبحث."
+    ];
+    const narration = data.type === "space" && storyParts.length === 3 && !quotes.length ?
+      spaceNarration[index] :
+      (quotes.length ? quotes.join(" — ") :
+       (body.length > 220 ? body.slice(0, 217).trimEnd() + "..." : body));
     const visual = data.type === "space" ?
       ["افتتاحية واسعة للفضاء العميق، نجوم ومجرات بتكوين واقعي مهيب دون كتابة أو شعارات.",
        "انتقال بصري هادئ بين مشاهد كونية واسعة لإبراز الامتداد والعمق، مع الحفاظ على واقعية الصورة.",
