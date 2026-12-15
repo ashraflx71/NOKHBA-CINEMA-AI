@@ -425,7 +425,7 @@ footer strong {
       </select>
 
       <div class="actions">
-        <button class="primary" onclick="createScript()">
+        <button class="primary" id="createScriptButton" type="button">
           إنشاء السيناريو
         </button>
         <button class="secondary" onclick="copyPrompt()">
@@ -994,6 +994,7 @@ renderLibrary();
 
 
 <script type="module" src="./production/studio-router-ui.mjs"></script>
+<script src="./production/studio-script-button.js" defer></script>
 
 </body>
 </html>
