@@ -425,7 +425,7 @@ footer strong {
       </select>
 
       <div class="actions">
-        <button class="primary" id="createScriptButton" type="button" onclick="try { createScript(); } catch (error) { console.error('NOKHBA script generation failed', error); const output = document.getElementById('scriptOutput'); if (output) output.textContent = 'تعذر إنشاء السيناريو بسبب خطأ محلي. أعد تحميل الصفحة وحاول مرة أخرى.'; alert('تعذر إنشاء السيناريو. أعد تحميل الصفحة وحاول مرة أخرى.'); }">
+        <button class="primary" id="createScriptButton" type="button">
           إنشاء السيناريو
         </button>
         <button class="secondary" onclick="copyPrompt()">
@@ -502,7 +502,9 @@ footer strong {
 
     <label for="scriptOutput">النص الناتج</label>
 
-    <div class="output" id="scriptOutput">
+    <p class="ai-status" id="scriptGenerationStatus" data-state="idle" role="status" aria-live="polite">اكتب عنوان الفيديو وفكرته، ثم اضغط «إنشاء السيناريو».</p>
+
+    <div class="output" id="scriptOutput" role="status" aria-live="polite">
       سيظهر السيناريو هنا بعد إدخال فكرة الفيديو والضغط على إنشاء السيناريو.
     </div>
 
@@ -754,6 +756,28 @@ ${prompt}
   $("scriptOutput").scrollIntoView({
     behavior:"smooth",
     block:"center"
+  });
+}
+
+
+const createScriptButton = $("createScriptButton");
+if (createScriptButton) {
+  createScriptButton.addEventListener("click", () => {
+    const status = $("scriptGenerationStatus");
+    try {
+      createScript();
+      const output = $("scriptOutput");
+      if (output && !output.textContent.includes("سيظهر السيناريو هنا")) {
+        status.textContent = "تم إنشاء مخطط السيناريو محلياً. راجعه قبل الإنتاج والنشر.";
+        status.dataset.state = "success";
+      }
+    } catch (error) {
+      console.error("NOKHBA script generation failed", error);
+      if (status) {
+        status.textContent = "حدث خطأ أثناء إنشاء السيناريو. راجع الاتصال بالصفحة ثم أعد المحاولة.";
+        status.dataset.state = "error";
+      }
+    }
   });
 }
 
