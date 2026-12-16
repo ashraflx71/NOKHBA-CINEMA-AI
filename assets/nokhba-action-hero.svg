@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">NOKHBA CINEMA original action artwork</title><desc id="desc">Original cinematic illustration of a lone action hero silhouette overlooking a rain-soaked city at night, with warm gold and deep red lights.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111827"/><stop offset=".52" stop-color="#26151b"/><stop offset="1" stop-color="#07080d"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#d59b56" stop-opacity=".9"/><stop offset="1" stop-color="#a33d36" stop-opacity="0"/></radialGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#34323a"/><stop offset="1" stop-color="#090a0f"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#22212a"/><stop offset="1" stop-color="#08090d"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="38"/></filter>
+ <pattern id="rain" width="70" height="90" patternUnits="userSpaceOnUse"><path d="M12 0L0 42M48 16L32 70M68 56L57 88" stroke="#c5d3e6" stroke-opacity=".18" stroke-width="2"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<ellipse cx="1080" cy="420" rx="420" ry="270" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M0 580L120 500 230 545 330 420 440 530 540 455 650 550 770 390 870 510 1000 420 1110 520 1230 390 1370 510 1480 430 1600 500V900H0Z" fill="#10131c"/>
+<g fill="#080a10">
+ <path d="M0 590H180V900H0zM190 530H340V900H190zM355 610H520V900H355zM530 500H690V900H530zM705 585H850V900H705zM865 510H1030V900H865zM1045 590H1190V900H1045zM1205 505H1390V900H1205zM1405 570H1600V900H1405z"/>
+</g>
+<g fill="#d99b56" opacity=".8">
+ <path d="M42 630h8v30h-8zM78 680h8v42h-8zM220 575h7v32h-7zM285 625h7v45h-7zM570 545h8v36h-8zM620 610h8v42h-8zM910 550h8v42h-8zM975 625h8v32h-8zM1260 550h8v42h-8zM1320 625h8v30h-8zM1490 610h8v42h-8z"/>
+</g>
+<path d="M0 760Q400 680 800 740T1600 720V900H0Z" fill="url(#road)"/>
+<path d="M700 900L810 730 840 730 960 900" fill="#c18b52" opacity=".18"/>
+<path d="M785 900L820 735" stroke="#e2b66d" stroke-opacity=".35" stroke-width="5" stroke-dasharray="24 24"/>
+<g transform="translate(600 190)">
+ <ellipse cx="180" cy="690" rx="210" ry="36" fill="#000" opacity=".65"/>
+ <path d="M100 260Q115 180 185 175Q250 185 265 270L300 410 270 520 255 680 190 690 165 520 120 690 50 680 75 470 55 360Z" fill="url(#coat)" stroke="#9b7a5b" stroke-opacity=".45" stroke-width="4"/>
+ <path d="M125 190Q132 120 185 112Q240 120 247 190L225 245 150 245Z" fill="#171820"/>
+ <path d="M138 150Q145 75 190 78Q235 83 240 150L225 188 151 188Z" fill="#29242a"/>
+ <path d="M112 275L35 360 0 460 28 475 100 390 150 320" fill="#24232b"/>
+ <path d="M245 278L330 355 390 420 370 445 285 390 225 330" fill="#1b1c24"/>
+ <path d="M85 675L70 770 130 780 165 690M195 690L215 780 275 770 255 675" fill="#090b11"/>
+ <path d="M125 260L190 305 250 260" fill="none" stroke="#b68a5c" stroke-opacity=".35" stroke-width="5"/>
+</g>
+<rect width="1600" height="900" fill="url(#rain)"/>
+<rect width="1600" height="900" fill="url(#sky)" opacity=".08"/>
+<path d="M0 0H1600V900H0Z" fill="none" stroke="#d5b16c" stroke-opacity=".16" stroke-width="3"/>
+</svg>
