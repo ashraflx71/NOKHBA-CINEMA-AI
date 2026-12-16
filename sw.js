@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.0.9";
+const CACHE_VERSION = "v1.0.10";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -16,6 +16,7 @@ const APP_SHELL = [
   "./create-video.html",
   "./request-ad.html",
   "./studio.html",
+  "./text-video-studio.html",
   "./science-fiction.html",
   "./nature.html",
   "./style.css",
