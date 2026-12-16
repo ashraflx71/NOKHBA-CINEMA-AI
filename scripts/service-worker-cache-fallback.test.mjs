@@ -163,3 +163,11 @@ test("a healthy network asset is returned when no cached copy exists", async () 
     expectedBody: "fresh script",
   });
 });
+
+
+test("the original action hero artwork is included in the offline app shell", () => {
+  const appShell = source.match(/const APP_SHELL = \[([\s\S]*?)\n\];/)?.[1];
+  assert.ok(appShell, "service worker app shell must be declared");
+  assert.match(appShell, /["']\.\/assets\/nokhba-action-hero\.svg["']/,
+    "homepage action artwork must be precached for offline use");
+});
