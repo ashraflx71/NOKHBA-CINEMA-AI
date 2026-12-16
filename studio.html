@@ -631,7 +631,7 @@ async function createAIScript() {
 
 function inferContentType(data) {
   const text = (data.title + " " + data.topic).toLowerCase();
-  if (/(?:الكون|الفضاء|مجر[ةا]ت|النجوم|الكواكب|الثقوب السوداء|عظمة الخلق|خلق السماوات|السماوات والأرض)/.test(text)) return "space";
+  if (/(?:الكون|الفضاء|مجرة|مجرات|المجرات|النجوم|الكواكب|الثقوب السوداء|عظمة الخلق|عظمة الخالق|خلق الكون|خلق السماوات|السماوات والأرض)/.test(text)) return "space";
   if (/(?:غابة|غابات|الحياة البرية|الحيوانات|البحار|المحيطات|الطبيعة)/.test(text)) return "nature";
   if (/(?:تاريخ|حضارة|معركة|شخصية تاريخية)/.test(text)) return "historical";
   if (/(?:حديث نبوي|قرآن|آية|السيرة النبوية|عبادة|الصلاة|الزكاة)/.test(text)) return "islamic-education";
