@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.0.8";
+const CACHE_VERSION = "v1.0.9";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -22,13 +22,9 @@ const APP_SHELL = [
   "./app.js",
   "./i18n.js",
   "./pwa.js",
-  "./production/auto-production-router.mjs",
-  "./production/studio-router-ui.mjs",
-  "./production/studio-script-button.js",
   "./manifest.json",
   "./film-strip-logo.svg",
-  "./icons/nokhba-cinema.svg",
-  "./nokhba-cinema-hero.jpg"
+  "./icons/nokhba-cinema.svg"
 ];
 
 self.addEventListener("install", event => {
