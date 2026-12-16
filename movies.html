@@ -4,82 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090707">
-<meta name="description" content="اكتشف فيلمًا متاحًا قانونيًا مع معلومات الترخيص ومصدر المشاهدة الرسمي في NOKHBA CINEMA.">
-<title>أفلام طويلة | NOKHBA CINEMA</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.movies-hero{padding:54px 20px 38px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#47301d 0,#17100d 45%,#090707 100%)}
-.movies-hero .section-kicker{color:#d6b36a;letter-spacing:2px}.movies-hero h1{font-size:clamp(34px,5vw,54px);margin:12px 0;color:#f4eadb}.movies-hero p{max-width:720px;margin:0 auto;color:#c7b9a8;line-height:2;font-size:14px}
-.movie-wrap{max-width:1160px;margin:0 auto;padding:28px 18px 68px}
-.movie-feature{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.75fr);gap:25px;align-items:start}
-.movie-player-shell{background:#050505;border:1px solid #9a79474d;padding:8px;box-shadow:0 18px 55px #0008}
-.movie-player{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-.movie-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.movie-info{background:#17120f;border:1px solid #9a794744;padding:22px}
-.movie-poster{width:100%;max-height:390px;object-fit:contain;object-position:center;background:#080604;display:block;margin:0 auto 20px}
-.movie-info .eyebrow{color:#d6b36a;font-size:10px;letter-spacing:1.5px}
-.movie-info h2{font-size:clamp(22px,3vw,30px);color:#f4e8d7;margin:9px 0}
-.movie-info p{font-size:13px;line-height:2;color:#c6b9aa}
-.movie-facts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.movie-facts span{border:1px solid #a886514d;color:#ead5b1;padding:7px 10px;font-size:11px}
-.movie-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.movie-links a{display:inline-block;padding:10px 14px;border:1px solid #b38c50;color:#f1d8a7;font-size:12px}
-.movie-links a.primary{background:#b38c50;color:#100d09;font-weight:700}
-.movie-credit{margin-top:25px;padding:18px 20px;border-right:3px solid #b38c50;background:#1a1510;color:#d5c7b3;font-size:12px;line-height:2}
-.movie-credit a{color:#f0d39a;text-decoration:underline}
-.movie-next{margin-top:30px;text-align:center;color:#bdb1a2;font-size:12px;line-height:2}
-@media(max-width:760px){.movie-feature{grid-template-columns:1fr}.movie-info{display:grid;grid-template-columns:110px 1fr;gap:0 16px}.movie-poster{grid-row:1/5;width:110px;max-height:155px;margin:0}.movie-info .eyebrow,.movie-info h2,.movie-info p,.movie-facts,.movie-links{grid-column:2}.movie-info p{margin:5px 0}.movie-facts{margin:8px 0}.movie-links{margin-top:8px}}
-@media(max-width:420px){.movie-info{display:block}.movie-poster{width:145px;max-height:195px;margin:0 auto 16px}.movie-info{text-align:center}.movie-facts,.movie-links{justify-content:center}}
-</style>
+<meta name="description" content="أفلام كاملة مجانية من مصادر رسمية وتراخيص واضحة في NOKHBA CINEMA.">
+<title>الأفلام | NOKHBA CINEMA</title>
+<link rel="stylesheet" href="style.css?v=20261216-cinema">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="نخبة سينما">
+<style>
+.cinema-hero{padding:48px 18px 34px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#49331d 0,#17100d 48%,#090707 100%)}
+.cinema-hero h1{color:#f4eadb;font-size:clamp(32px,5vw,52px);margin:12px 0}
+.cinema-hero p{max-width:740px;margin:auto;color:#c7b9a8;line-height:2}
+.cinema-wrap{width:min(1120px,94%);margin:28px auto 70px}
+.ad-slot{margin:0 auto 28px;padding:18px;border:1px dashed #b38c50;background:linear-gradient(120deg,#19130d,#100d0b);text-align:center;color:#e8d4b0}
+.ad-slot strong{display:block;color:#e0bd78;font-size:16px;margin-bottom:5px}
+.ad-slot p{margin:4px 0 10px;color:#c7b9a8;font-size:13px;line-height:1.8}
+.ad-slot a{display:inline-block;color:#f1d8a7;border:1px solid #b38c50;padding:8px 14px;font-size:12px}
+.film-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.7fr);gap:24px;align-items:start}
+.player-shell{padding:8px;background:#050505;border:1px solid #9a79474d;box-shadow:0 18px 55px #0008}
+.player{position:relative;aspect-ratio:16/9;background:#000}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.film-info{padding:22px;background:#17120f;border:1px solid #9a794744}
+.film-info img{display:block;width:min(190px,65%);max-height:260px;object-fit:contain;margin:0 auto 18px}
+.film-info .eyebrow{color:#d6b36a;font-size:10px;letter-spacing:1.5px}
+.film-info h2{color:#f4e8d7;font-size:26px;margin:9px 0}
+.film-info p,.rights{font-size:13px;line-height:2;color:#c6b9aa}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.facts span{border:1px solid #a886514d;color:#ead5b1;padding:7px 10px;font-size:11px}
+.rights{margin-top:20px;padding:16px;border-right:3px solid #b38c50;background:#1a1510}
+.rights a{color:#f0d39a;text-decoration:underline}
+.cinema-note{margin-top:22px;color:#c7b9a8;font-size:12px;line-height:2;text-align:center}
+@media(max-width:760px){.film-layout{grid-template-columns:1fr}.film-info{display:grid;grid-template-columns:110px 1fr;gap:0 15px}.film-info img{grid-row:1/6;width:110px;max-height:155px}.film-info .eyebrow,.film-info h2,.film-info p,.film-info .facts{grid-column:2}.film-info p{margin:5px 0}}
+@media(max-width:420px){.film-info{display:block;text-align:center}.film-info img{width:145px;max-height:195px;margin:0 auto 15px}.facts{justify-content:center}}
+</style>
 </head>
 <body>
 <header class="topbar">
 <a class="brand" href="index.html"><img class="brand-symbol" src="film-strip-logo.svg" alt="شعار نخبة" width="48" height="48"><span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span></a>
-<nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="gallery.html">معرض النجوم</a><a href="about.html">عن نخبة سينما</a></nav>
+<nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="movies.html" aria-current="page">الأفلام</a><a href="gallery.html">معرض النجوم</a><a href="videos.html">الفيديوهات</a><a href="request-ad.html">أعلن معنا</a><a href="about.html">عن نخبة سينما</a></nav>
 <span class="edition">THE CINEMA EDITION <i>2026</i></span>
 </header>
 <main>
-<section class="movies-hero">
-<span class="section-kicker">LONG-FORM CINEMA · FEATURE PRESENTATION</span>
-<h1>أفلام طويلة</h1>
-<p>هنا تبدأ تجربة المشاهدة الكاملة. اخترنا نموذجًا أوليًا لفيلم طويل متاح للمشاهدة عبر المصدر الرسمي، حتى نختبر تجربة العرض وجودة التشغيل قبل توسيع المكتبة.</p>
-</section>
-<section class="movie-wrap">
-<div class="movie-feature">
+<section class="cinema-hero"><span class="section-kicker">NOKHBA CINEMA · FEATURE PRESENTATION</span><h1>شاهد أفلاماً كاملة</h1><p>المشاهدة مجانية. نضيف الأفلام بعد التحقق من مصدرها الرسمي وحقوق عرضها، ولا نرفع نسخاً غير مرخصة إلى خوادمنا.</p></section>
+<section class="cinema-wrap">
+<div class="ad-slot" aria-label="مساحة إعلانية"><strong>مساحة إعلانية متاحة للشركات</strong><p>هل تريد أن يظهر إعلان نشاطك التجاري أمام زوار نخبة سينما؟ تواصل معنا للاتفاق على الحملة وموضع الإعلان ومدته.</p><a href="request-ad.html">احجز مساحة إعلانية</a></div>
+<div class="film-layout">
 <div>
-<div class="movie-player-shell">
-<div class="movie-player" style="display:grid;place-items:center;background:linear-gradient(135deg,#17100c,#050505);color:#e8d4b0;text-align:center;padding:24px;box-sizing:border-box">
-<div><span style="font-size:12px;letter-spacing:2px;color:#d6b36a">NOKHBA CINEMA · FEATURE FILM</span><h2 style="font-size:clamp(22px,4vw,36px);margin:14px 0">تجربة الفيلم قيد المعاينة</h2><p style="font-size:13px;line-height:2;color:#c6b9aa;max-width:440px;margin:auto">هذه صفحة تعريفية بالفيلم ومعلومات جودته ومصدره الرسمي. تشغيل الفيديو داخل الموقع غير مفعّل حاليًا وفق اختيارك.</p></div>
+<div class="player-shell"><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/RzTg7YXuy34?rel=0" title="Sita Sings the Blues — المشاهدة الرسمية" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div></div>
+<div class="rights"><strong>المصدر وحقوق العرض:</strong> نعرض مشغل الفيديو الرسمي المضمّن من صفحة الفيلم الأصلية، ولا نستضيف نسخة مستقلة. يذكر الموقع الرسمي ترخيص Creative Commons Attribution-ShareAlike 3.0 US (CC BY-SA 3.0 US). لذلك نُبقي اسم صاحبة العمل ورابط المصدر والترخيص واضحاً، وأي استخدام أو تعديل للمادة يخضع لشروط الترخيص، مع مراعاة الحقوق المنفصلة لأي عناصر مستثناة.<br><a href="https://www.sitasingstheblues.com/watch.html" target="_blank" rel="noopener noreferrer">المشاهدة والمصدر الرسمي</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/us/" target="_blank" rel="noopener noreferrer">نص الترخيص</a></div>
 </div>
-</div>
-<div class="movie-credit">
-<strong>المصدر وحقوق العرض:</strong> الفيلم من إبداع وإخراج نينا بالي (Nina Paley). توضح صفحة الترخيص الرسمية أن العمل أُتيح بترخيص CC0 (الإهداء إلى الملكية العامة)، مع استثناء بعض التسجيلات الموسيقية الواردة في الموسيقى التصويرية؛ إذ تخضع هذه التسجيلات لشروط منفصلة وتُسمع في سياق الفيلم الأصلي فقط. لذلك لا نفصل الموسيقى ولا نعيد توزيعها بصورة مستقلة. لا نستضيف نسخة من الفيلم على خوادم نخبة سينما، ونوجّه الزائر إلى مصدر المشاهدة الرسمي.
-<br><a href="https://www.sitasingstheblues.com/watch.html" target="_blank" rel="noopener noreferrer">صفحة المشاهدة الرسمية</a> · <a href="https://www.sitasingstheblues.com/totalcompliance.html" target="_blank" rel="noopener noreferrer">تفاصيل الترخيص والموسيقى</a>
-</div>
-</div>
-<aside class="movie-info">
-<img class="movie-poster" src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Sita_STB_Poster.jpg" alt="ملصق فيلم Sita Sings the Blues">
+<aside class="film-info">
+<img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Sita_STB_Poster.jpg" alt="ملصق فيلم Sita Sings the Blues">
 <span class="eyebrow">FEATURE FILM · 2008</span>
 <h2>Sita Sings the Blues</h2>
-<p>فيلم رسوم متحركة موسيقي من إخراج نينا بالي، يمزج بين حكاية مستوحاة من ملحمة رامايانا وقصة معاصرة، بأسلوب بصري فني مختلف.</p>
-<div class="movie-facts"><span>المدة: 81 دقيقة تقريبًا</span><span>HD متاح</span><span>الصوت: الإنجليزية</span></div>
-<p>تذكر صفحة الفيلم الرسمية توفر نسخة عالية الدقة 1080p وخيارات بث عالية الدقة. لا يتم تشغيل الفيلم داخل موقعنا حاليًا. جودة التشغيل الفعلية تتغير تلقائيًا حسب سرعة الإنترنت والجهاز؛ ويمكن للزائر اختيار الجودة من إعدادات مشغل يوتيوب إذا كانت متاحة.</p>
-<div class="movie-links">
-<a class="primary" href="https://www.sitasingstheblues.com/watch.html" target="_blank" rel="noopener noreferrer">كل خيارات المشاهدة الرسمية</a>
-<a href="https://www.sitasingstheblues.com/" target="_blank" rel="noopener noreferrer">موقع الفيلم</a>
-</div>
+<p>فيلم رسوم متحركة موسيقي من إخراج نينا بالي، يمزج بين حكاية مستوحاة من ملحمة رامايانا وقصة معاصرة، بأسلوب بصري فني مميز.</p>
+<div class="facts"><span>المدة: نحو 81 دقيقة</span><span>اللغة: الإنجليزية</span><span>مشاهدة مجانية</span></div>
+<p>اضغط تشغيل داخل المشغل. قد تختلف الجودة حسب سرعة الإنترنت والجهاز. الفيلم باللغة الإنجليزية.</p>
 </aside>
 </div>
-<p class="movie-next">هذه معاينة تعريفية لقسم الأفلام الطويلة، دون تشغيل الفيديو داخل الموقع. سنضيف أعمالًا أخرى بعد التحقق من مصدرها وجودتها وحقوق عرضها، ولن نفعّل الدفع أو أي خدمة مدفوعة.</p>
+<div class="ad-slot" style="margin-top:28px"><strong>مساحة رعاية العرض</strong><p>تتوفر فرص رعاية مختارة للعروض القادمة. لا يظهر إعلان مدفوع هنا إلا بعد الاتفاق مع المعلن ومراجعته.</p><a href="request-ad.html">تواصل للإعلان</a></div>
+<p class="cinema-note">هذه بداية مكتبة نخبة سينما. لن نضيف فيلماً آخر إلا بعد مراجعة مصدر المشاهدة والترخيص وشروط الاستخدام التجاري.</p>
 </section>
 </main>
-<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="index.html">الرئيسية</a></footer>
-<script src="i18n.js?v=20261121-3"></script>
-<script src="./pwa.js?v=1.0.0" defer></script>
+<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="about.html">عن نخبة سينما</a></footer>
+<script src="i18n.js?v=20261216-cinema"></script><script src="./pwa.js?v=1.0.0" defer></script>
 </body>
 </html>
