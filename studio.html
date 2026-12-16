@@ -629,8 +629,61 @@ async function createAIScript() {
   status.dataset.state = "idle";
 }
 
+function inferContentType(data) {
+  const text = (data.title + " " + data.topic).toLowerCase();
+  if (/(?:الكون|الفضاء|مجر[ةا]ت|النجوم|الكواكب|الثقوب السوداء|عظمة الخلق|خلق السماوات|السماوات والأرض)/.test(text)) return "space";
+  if (/(?:غابة|غابات|الحياة البرية|الحيوانات|البحار|المحيطات|الطبيعة)/.test(text)) return "nature";
+  if (/(?:تاريخ|حضارة|معركة|شخصية تاريخية)/.test(text)) return "historical";
+  if (/(?:حديث نبوي|قرآن|آية|السيرة النبوية|عبادة|الصلاة|الزكاة)/.test(text)) return "islamic-education";
+  if (/(?:تجربة علمية|فيزياء|كيمياء|علوم|اكتشاف علمي)/.test(text)) return "scientific";
+  return data.type;
+}
+
+function classifyIdea() {
+  const data = getProjectData();
+  const status = $("classificationStatus");
+  if (!data.title && !data.topic) {
+    status.textContent = "اكتب عنوان الفيديو أو فكرته أولاً حتى يمكن اقتراح نوع المحتوى.";
+    status.dataset.state = "error";
+    return;
+  }
+  const inferred = inferContentType(data);
+  const select = $("videoType");
+  const names = {
+    space: "الفضاء والكون",
+    nature: "الطبيعة والحياة البرية",
+    historical: "محتوى تاريخي",
+    "islamic-education": "تعليم إسلامي",
+    scientific: "محتوى علمي"
+  };
+  if (inferred !== data.type && names[inferred]) {
+    select.value = inferred;
+    status.textContent = "الاقتراح: " + names[inferred] + ". يمكنك تغييره يدوياً قبل إنشاء السيناريو.";
+    status.dataset.state = "success";
+  } else {
+    status.textContent = "لم يظهر تصنيف متخصص واضح؛ احتفظنا بالاختيار الحالي: " + (select.options[select.selectedIndex]?.text || data.type) + ".";
+    status.dataset.state = "idle";
+  }
+}
+
+const classifyIdeaButton = $("classifyIdeaButton");
+if (classifyIdeaButton) {
+  classifyIdeaButton.addEventListener("click", classifyIdea);
+}
+
 function createScript() {
   const data = getProjectData();
+  const inferredType = inferContentType(data);
+  if (data.type === "drama" && inferredType !== "drama") {
+    data.type = inferredType;
+    $("videoType").value = inferredType;
+    const classificationStatus = $("classificationStatus");
+    if (classificationStatus) {
+      const selected = $("videoType").options[$("videoType").selectedIndex]?.text || inferredType;
+      classificationStatus.textContent = "تم اقتراح تصنيف مناسب للفكرة تلقائياً: " + selected + ". يمكنك تغييره يدوياً.";
+      classificationStatus.dataset.state = "success";
+    }
+  }
   if (!data.title || !data.topic) {
     alert("يرجى كتابة عنوان الفيديو وفكرته أولاً.");
     return;
