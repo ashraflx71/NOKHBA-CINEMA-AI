@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.0.7";
+const CACHE_VERSION = "v1.0.10";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -16,6 +16,7 @@ const APP_SHELL = [
   "./create-video.html",
   "./request-ad.html",
   "./studio.html",
+  "./text-video-studio.html",
   "./science-fiction.html",
   "./nature.html",
   "./style.css",
@@ -24,7 +25,6 @@ const APP_SHELL = [
   "./pwa.js",
   "./production/auto-production-router.mjs",
   "./production/studio-router-ui.mjs",
-  "./production/studio-script-button.js",
   "./manifest.json",
   "./film-strip-logo.svg",
   "./icons/nokhba-cinema.svg",
@@ -87,29 +87,26 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Start refresh and register its lifetime synchronously while the fetch
-  // event is dispatching. Cache writes are best-effort and never replace a
-  // successful network response with an error.
+  // Serve cached assets immediately while refreshing them in the background.
+  // If no cached copy exists, use the network and preserve offline fallback behavior.
   const cachePromise = caches.open(STATIC_CACHE);
   const networkPromise = fetch(request);
-  event.waitUntil(Promise.all([cachePromise, networkPromise]).then(async ([cache, response]) => {
+  const refreshPromise = networkPromise.then(async response => {
+    const cache = await cachePromise;
     if (response && response.ok && response.type === "basic") {
       await cache.put(request, response.clone()).catch(() => {});
     }
-  }).catch(() => {}));
+    return response;
+  }).catch(() => null);
 
+  event.waitUntil(refreshPromise.then(() => {}));
   event.respondWith((async () => {
     const cache = await cachePromise;
-    // Query strings can identify a new asset version. Never satisfy a
-    // versioned request with an older cache entry that has a different URL.
     const cached = await cache.match(request);
     if (cached) return cached;
 
-    try {
-      // Reuse the already-started request when no cached copy is available.
-      return await networkPromise;
-    } catch {
-      return Response.error();
-    }
+    const response = await refreshPromise;
+    if (response && response.status < 500) return response;
+    return cached || response || Response.error();
   })());
 });

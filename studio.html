@@ -379,6 +379,7 @@ footer strong {
 
       <label for="videoType">نوع المحتوى</label>
       <select id="videoType">
+        <option value="drama">دراما إنسانية</option>
         <option value="documentary">فيلم وثائقي</option>
         <option value="advertisement">إعلان تجاري</option>
         <option value="cartoon">رسوم متحركة</option>
@@ -502,7 +503,9 @@ footer strong {
 
     <label for="scriptOutput">النص الناتج</label>
 
-    <div class="output" id="scriptOutput">
+    <p class="ai-status" id="scriptGenerationStatus" data-state="idle" role="status" aria-live="polite">اكتب عنوان الفيديو وفكرته، ثم اضغط «إنشاء السيناريو».</p>
+
+    <div class="output" id="scriptOutput" role="status" aria-live="polite">
       سيظهر السيناريو هنا بعد إدخال فكرة الفيديو والضغط على إنشاء السيناريو.
     </div>
 
@@ -626,134 +629,219 @@ async function createAIScript() {
   status.dataset.state = "idle";
 }
 
+function inferContentType(data) {
+  const text = (data.title + " " + data.topic).toLowerCase();
+  if (/(?:الكون|الفضاء|مجرة|مجرات|المجرات|النجوم|الكواكب|الثقوب السوداء|عظمة الخلق|عظمة الخالق|خلق الكون|خلق السماوات|السماوات والأرض)/.test(text)) return "space";
+  if (/(?:غابة|غابات|الحياة البرية|الحيوانات|البحار|المحيطات|الطبيعة)/.test(text)) return "nature";
+  if (/(?:تاريخ|حضارة|معركة|شخصية تاريخية)/.test(text)) return "historical";
+  if (/(?:حديث نبوي|قرآن|آية|السيرة النبوية|عبادة|الصلاة|الزكاة)/.test(text)) return "islamic-education";
+  if (/(?:تجربة علمية|فيزياء|كيمياء|علوم|اكتشاف علمي)/.test(text)) return "scientific";
+  return data.type;
+}
+
+function classifyIdea() {
+  const data = getProjectData();
+  const status = $("classificationStatus");
+  if (!data.title && !data.topic) {
+    status.textContent = "اكتب عنوان الفيديو أو فكرته أولاً حتى يمكن اقتراح نوع المحتوى.";
+    status.dataset.state = "error";
+    return;
+  }
+  const inferred = inferContentType(data);
+  const select = $("videoType");
+  const names = {
+    space: "الفضاء والكون",
+    nature: "الطبيعة والحياة البرية",
+    historical: "محتوى تاريخي",
+    "islamic-education": "تعليم إسلامي",
+    scientific: "محتوى علمي"
+  };
+  if (inferred !== data.type && names[inferred]) {
+    select.value = inferred;
+    status.textContent = "الاقتراح: " + names[inferred] + ". يمكنك تغييره يدوياً قبل إنشاء السيناريو.";
+    status.dataset.state = "success";
+  } else {
+    status.textContent = "لم يظهر تصنيف متخصص واضح؛ احتفظنا بالاختيار الحالي: " + (select.options[select.selectedIndex]?.text || data.type) + ".";
+    status.dataset.state = "idle";
+  }
+}
+
+const classifyIdeaButton = $("classifyIdeaButton");
+if (classifyIdeaButton) {
+  classifyIdeaButton.addEventListener("click", classifyIdea);
+}
+
 function createScript() {
   const data = getProjectData();
-
+  const inferredType = inferContentType(data);
+  if (data.type === "drama" && inferredType !== "drama") {
+    data.type = inferredType;
+    $("videoType").value = inferredType;
+    const classificationStatus = $("classificationStatus");
+    if (classificationStatus) {
+      const selected = $("videoType").options[$("videoType").selectedIndex]?.text || inferredType;
+      classificationStatus.textContent = "تم اقتراح تصنيف مناسب للفكرة تلقائياً: " + selected + ". يمكنك تغييره يدوياً.";
+      classificationStatus.dataset.state = "success";
+    }
+  }
   if (!data.title || !data.topic) {
     alert("يرجى كتابة عنوان الفيديو وفكرته أولاً.");
     return;
   }
 
-  const prompt = buildPrompt(data);
+  const clean = data.topic.replace(/\r/g, "").split("\n")
+    .map(line => line.trim())
+    .filter(line => line &&
+      !/^(?:اضغط|هل ظهر السيناريو|هذه الشاشة|اختبار(?:\s|$)|النتيجة(?:\s|$))/i.test(line) &&
+      !/^(?:الفكرة الأصلية|الفكرة)\s*:/i.test(line))
+    .join("\n").trim();
+  const titleClean = data.title
+    .replace(/^[\s"'“”«»]+|[\s"'“”«»]+$/g, "")
+    .replace(/[.،؛:]+$/g, "").trim();
+  const headingPattern = /(?:^|\n)\s*(المشهد\s*(?:الأول|الثاني|الثالث|الرابع|الخامس|الأخير|[0-9٠-٩]+)[^\n]*)/g;
+  const headings = [...clean.matchAll(headingPattern)];
+  let storyParts = [];
+
+  if (headings.length >= 2) {
+    storyParts = headings.map((match, index) => {
+      const from = match.index + match[0].length;
+      const to = index + 1 < headings.length ? headings[index + 1].index : clean.length;
+      return {
+        heading: match[1].trim(),
+        text: clean.slice(from, to).trim()
+      };
+    }).filter(part => part.text);
+  }
+
+  if (storyParts.length < 2) {
+    const paragraphs = clean.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+    const useful = paragraphs.filter(part =>
+      !/^(عنوان الفيلم|النوع|المدة|اللغة|الفكرة)\s*:/i.test(part) &&
+      !/^(التعليق الصوتي|الحوار)\s*:/i.test(part)
+    );
+    const source = useful.length ? useful : [clean];
+    const count = Math.min(4, source.length);
+    storyParts = Array.from({length: count}, (_, index) => {
+      const from = Math.floor(index * source.length / count);
+      const to = Math.floor((index + 1) * source.length / count);
+      return {heading: "", text: source.slice(from, Math.max(from + 1, to)).join("\n")};
+    }).filter(part => part.text);
+  }
+
+  // Split a short space idea into three visual beats without inventing new events.
+  if (storyParts.length === 1 && data.type === "space") {
+    storyParts = [
+      {heading: "افتتاحية التأمل في الكون", text: clean},
+      {heading: "اتساع المشهد الكوني", text: clean},
+      {heading: "خاتمة تأملية", text: clean}
+    ];
+  }
+
+  const labels = ["الافتتاح وتقديم الحدث", "تطور الحدث", "الذروة والتحول", "الخاتمة والرسالة"];
   const totalSeconds = Math.max(1, Number.parseInt(data.duration, 10) || 30);
-  const boundaries = [
-    0,
-    Math.round(totalSeconds * 0.20),
-    Math.round(totalSeconds * 0.65),
-    Math.round(totalSeconds * 0.90),
-    totalSeconds
-  ];
-  const scenes = [
-    {
-      title: "المشهد الأول — الافتتاح",
-      purpose: "جذب الانتباه وتقديم موضوع الفيديو دون إضافة معلومة غير موجودة في الفكرة.",
-      camera: "لقطة تأسيسية واسعة، ثم اقتراب هادئ نحو العنصر الرئيسي.",
-      narration: "تمهيد قصير يعرّف المشاهد بموضوع: " + data.topic
-    },
-    {
-      title: "المشهد الثاني — بناء الفكرة",
-      purpose: "تقسيم الفكرة التي كتبها المستخدم إلى عناصر بصرية واضحة ومتتابعة.",
-      camera: "لقطات متوسطة وتفاصيل قريبة، مع انتقالات بسيطة ومفهومة.",
-      narration: "اشرح النقطة الأولى من الفكرة، وأضف مصدراً موثوقاً إذا تضمنت معلومة واقعية."
-    },
-    {
-      title: "المشهد الثالث — النقطة الرئيسية",
-      purpose: "إبراز أهم رسالة يريد صاحب المشروع إيصالها للمشاهد.",
-      camera: "لقطة محورية أكثر تركيزاً، مع حركة كاميرا محسوبة دون مبالغة.",
-      narration: "اعرض الرسالة الأساسية بعبارة دقيقة، وتجنب الادعاءات غير المتحققة."
-    },
-    {
-      title: "المشهد الأخير — الخاتمة",
-      purpose: "تلخيص الرسالة وإنهاء الفيديو بصورة متناسقة.",
-      camera: "لقطة ختامية مستقرة، ثم ظهور عنوان المشروع وشعار NOKHBA CINEMA.",
-      narration: "خاتمة موجزة أو دعوة مناسبة للمشاهدة، دون إضافة معلومات جديدة."
-    }
-  ];
+  const weights = storyParts.map((_, i) => i === 0 ? 0.2 : i === storyParts.length - 1 ? 0.15 : 0.65 / Math.max(1, storyParts.length - 2));
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  let cursor = 0;
+  const timeLabel = seconds => String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
 
-  const timeLabel = seconds => {
-    const minutes = Math.floor(seconds / 60);
-    const remainder = seconds % 60;
-    return String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
-  };
-
-  const sceneText = scenes.map((scene, index) => {
-    const start = boundaries[index];
-    const end = Math.max(start + 1, boundaries[index + 1]);
+  const sceneText = storyParts.map((part, index) => {
+    const start = cursor;
+    const duration = index === storyParts.length - 1 ? totalSeconds - cursor : Math.max(1, Math.round(totalSeconds * weights[index] / totalWeight));
+    cursor += duration;
+    const body = part.text.replace(/^(التعليق الصوتي|الحوار)\s*:/gm, "").trim();
+    const quotes = [...body.matchAll(/[«"]([^»"]{8,180})[»"]/g)].map(match => match[1]);
+    const spaceNarration = [
+      "للكون أسرارٌ تدعونا إلى التأمل.",
+      "كلما اتسع المشهد أمام أعيننا، ازداد شعورنا بعظمة هذا الكون.",
+      "وتبقى أسرار الكون باباً مفتوحاً للتفكر والبحث."
+    ];
+    const narration = data.type === "space" && storyParts.length === 3 && !quotes.length ?
+      spaceNarration[index] :
+      (quotes.length ? quotes.join(" — ") :
+       (body.length > 220 ? body.slice(0, 217).trimEnd() + "..." : body));
+    const visual = data.type === "space" ?
+      ["افتتاحية واسعة للفضاء العميق، نجوم ومجرات بتكوين واقعي مهيب دون كتابة أو شعارات.",
+       "انتقال بصري هادئ بين مشاهد كونية واسعة لإبراز الامتداد والعمق، مع الحفاظ على واقعية الصورة.",
+       "لقطة ختامية واسعة تمنح إحساساً بالتأمل في عظمة الكون، دون إضافة كواكب أو أحداث محددة غير واردة في الفكرة."][index % 3] :
+      data.type === "nature" ?
+      "لقطة تأسيسية واسعة للطبيعة، ثم تفاصيل بصرية قريبة مرتبطة مباشرة بموضوع الفكرة وإضاءتها الطبيعية." :
+      data.type === "historical" ?
+      "تكوين بصري تاريخي عام متسق مع الفترة المذكورة فقط، مع تجنب اختراع شخصيات أو وقائع." :
+      "حوّل الحدث المكتوب إلى صورة مرئية محددة مرتبطة مباشرة بالفكرة، دون إدخال أشياء أو أماكن لا صلة لها بها.";
     return [
-      scene.title,
-      "الزمن: " + timeLabel(start) + " — " + timeLabel(Math.min(end, totalSeconds)) +
-        " (" + (end - start) + " ثانية)",
-      "هدف المشهد: " + scene.purpose,
-      "التوجيه البصري: " + scene.camera,
-      "التعليق المقترح للمراجعة: " + scene.narration
+      "المشهد " + (index + 1) + (part.heading ? " — " + part.heading : " — " + (labels[index] || "تطور الحدث")),
+      "الزمن: " + timeLabel(start) + " — " + timeLabel(cursor) + " (" + duration + " ثانية)",
+      "الحدث كما ورد في الفكرة: " + body,
+      "التوجيه البصري: " + visual,
+      "حركة الكاميرا: لقطة تأسيسية ثم اقتراب تدريجي، مع قطع عند تغير الفعل أو رد الفعل.",
+      "التعليق/الحوار المقترح: " + (narration || "يُستخلص التعليق من الحدث دون اختراع معلومة جديدة.")
     ].join("\n");
   }).join("\n\n");
 
-  const script = `
-━━━━━━━━━━━━━━━━━━━━
-NOKHBA CINEMA
-مخطط السيناريو وتقسيم المشاهد
-━━━━━━━━━━━━━━━━━━━━
+  const typeNames = {
+    drama: "دراما إنسانية",
+    documentary: "فيلم وثائقي",
+    advertisement: "إعلان تجاري",
+    cartoon: "رسوم متحركة",
+    "islamic-education": "تعليم إسلامي",
+    scientific: "محتوى علمي",
+    nature: "الطبيعة والحياة البرية",
+    space: "الفضاء والكون",
+    historical: "محتوى تاريخي",
+    reflective: "محتوى تأملي",
+    cultural: "محتوى ثقافي"
+  };
 
-عنوان الفيديو:
-${data.title}
-
-نوع المحتوى:
-${data.type}
-
-المدة المستهدفة:
-${data.duration}
-
-أبعاد الفيديو:
-${data.ratio}
-
-الأسلوب:
-${data.style}
-
-لغة التعليق:
-${data.language}
-
-━━━━━━━━━━━━━━━━━━━━
-الفكرة الأصلية من المستخدم
-━━━━━━━━━━━━━━━━━━━━
-
-${data.topic}
-
-━━━━━━━━━━━━━━━━━━━━
-تقسيم المشاهد والتوقيت
-━━━━━━━━━━━━━━━━━━━━
-
-${sceneText}
-
-━━━━━━━━━━━━━━━━━━━━
-قواعد المراجعة قبل الإنتاج
-━━━━━━━━━━━━━━━━━━━━
-
-1. راجع صحة كل معلومة واقعية وأضف مصادرها قبل النشر.
-2. استخدم صوراً وأصواتاً أصلية أو مرخصة فقط.
-3. لا تستخدم صورة شخص حقيقي أو شعاراً دون إذن مناسب.
-4. راجع النص والتوقيت والتعليق الصوتي قبل إنتاج الملف النهائي.
-
-━━━━━━━━━━━━━━━━━━━━
-وصف الإنتاج
-━━━━━━━━━━━━━━━━━━━━
-
-${prompt}
-
-━━━━━━━━━━━━━━━━━━━━
-تنبيه مهم:
-هذا مخطط سينمائي أولي يعمل محلياً من النص المدخل.
-لا يتصل بمزود ذكاء اصطناعي، ولا ينشئ صوراً أو فيديو أو صوتاً،
-ولا يمثل تحققاً مستقلاً من صحة المعلومات.
-━━━━━━━━━━━━━━━━━━━━
-`;
+  const script = [
+    "NOKHBA CINEMA — السيناريو السينمائي",
+    "العنوان: " + titleClean,
+    "نوع المحتوى: " + (typeNames[data.type] || data.type),
+    "المدة: " + data.duration + " | الأبعاد: " + data.ratio,
+    "الأسلوب: " + data.style + " | اللغة: " + data.language,
+    "",
+    "الفكرة الأصلية:",
+    clean,
+    "",
+    "تقسيم المشاهد:",
+    sceneText,
+    "",
+    "تعليمات الإنتاج:",
+    "حافظ على ترتيب الأحداث والشخصيات كما وردت في الفكرة. لا تضف وقائع أو حوارات منسوبة لشخصيات لم يذكرها صاحب الفكرة. استخدم إضاءة متسقة وانتقالات مفهومة وصوراً وأصواتاً أصلية أو مرخصة.",
+    "",
+    "وصف الإنتاج:",
+    "فيلم " + (typeNames[data.type] || data.type) + " بعنوان «" + titleClean + "»، مدته " + data.duration + "، بنسبة " + data.ratio + "، بأسلوب " + data.style + ". نفّذ المشاهد بالترتيب الموضح أعلاه مع الالتزام بالنص الأصلي.",
+    "",
+    "تنبيه: هذا مخطط محلي مبني على النص المدخل، وليس كتابة ذكاء اصطناعي أو تحققاً من الوقائع، ولا ينشئ ملف فيديو أو صوتاً."
+  ].join("\n");
 
   scriptOutputVersion += 1;
   $("scriptOutput").textContent = script;
+  const status = $("scriptGenerationStatus");
+  if (status) {
+    status.textContent = "تم إنشاء مخطط مشاهد مرتبط بالنص المدخل محلياً. راجعه قبل الإنتاج.";
+    status.dataset.state = "success";
+  }
+  $("scriptOutput").scrollIntoView({behavior:"smooth", block:"center"});
+}
 
-  $("scriptOutput").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
+const createScriptButton = $("createScriptButton");
+if (createScriptButton) {
+  createScriptButton.addEventListener("click", () => {
+    const status = $("scriptGenerationStatus");
+    const previousVersion = scriptOutputVersion;
+    try {
+      createScript();
+      if (scriptOutputVersion !== previousVersion && status) {
+        status.textContent = "تم إنشاء مخطط السيناريو محلياً. راجعه قبل الإنتاج والنشر.";
+        status.dataset.state = "success";
+      }
+    } catch (error) {
+      console.error("NOKHBA script generation failed", error);
+      if (status) {
+        status.textContent = "حدث خطأ أثناء إنشاء السيناريو. راجع الاتصال بالصفحة ثم أعد المحاولة.";
+        status.dataset.state = "error";
+      }
+    }
   });
 }
 
@@ -990,11 +1078,12 @@ function renderLibrary() {
 }
 
 renderLibrary();
+
+// The primary button uses its own inline handler to remain callable even if a later script fails.
 </script>
 
 
 <script type="module" src="./production/studio-router-ui.mjs"></script>
-<script src="./production/studio-script-button.js" defer></script>
 
 </body>
 </html>
