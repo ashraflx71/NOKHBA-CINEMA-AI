@@ -3,78 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090707">
-<meta name="description" content="نخبة سينما — نافذتك إلى عالم السينما والصورة والفيديو والخيال العلمي وجمال الطبيعة.">
+<meta name="theme-color" content="#08090d">
+<meta name="description" content="NOKHBA CINEMA — سينما مجانية تحترم حقوق العرض. أفلام الأكشن والمغامرة من مصادر مشاهدة قانونية.">
 <meta property="og:title" content="NOKHBA CINEMA | نخبة سينما">
-<meta property="og:description" content="حيث تلتقي الحكاية بالصورة والخيال.">
-<meta property="og:image" content="nokhba-cinema-hero.jpg">
+<meta property="og:description" content="ليلتك السينمائية تبدأ من هنا.">
 <title>NOKHBA CINEMA | نخبة سينما</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261122-home">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="نخبة سينما">
+<style>
+:root{--bg:#08090d;--panel:#11131a;--gold:#d5b16c;--muted:#a9a9b2;--line:#ffffff18}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f7f4ee;font-family:Cairo,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
+header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px}.reel{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}.brand b{display:block;letter-spacing:3px;font-size:18px}.brand small{display:block;color:var(--gold);letter-spacing:4px;font-size:10px}.nav{display:flex;gap:24px;color:#d5d3ce;font-size:13px}.nav a:hover{color:var(--gold)}.install{border:1px solid #806b43;border-radius:30px;padding:8px 14px;color:var(--gold);font:inherit;background:transparent}
+.hero{min-height:470px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 18% 48%,#5b321b80 0,transparent 38%),radial-gradient(ellipse at 80% 10%,#222b48 0,transparent 44%),linear-gradient(120deg,#0c0d13,#171116 55%,#090a0f);border-bottom:1px solid var(--line)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#08090d55 45%,#08090d 100%);pointer-events:none}.hero-inner{position:relative;z-index:1;padding:70px 0;max-width:700px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.25;margin:16px 0}.hero h1 span{color:var(--gold)}.hero p{max-width:570px;color:#c4c1bd;line-height:2;font-size:15px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:6px;background:linear-gradient(120deg,#e4c98f,#b48a49);color:#17120b;font-weight:800}.btn.secondary{background:transparent;color:#eee;border:1px solid #ffffff40}
+.section{padding:48px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}.section h2{font-size:25px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}.genre-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.genre{min-height:125px;padding:20px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#191b24,#101117);display:flex;flex-direction:column;justify-content:end}.genre strong{font-size:18px}.genre span{font-size:11px;color:var(--gold);margin-top:4px}.empty{border:1px dashed #8a7147;border-radius:12px;padding:30px;text-align:center;background:linear-gradient(130deg,#15141a,#0d0e13)}.empty .symbol{font-size:34px;color:var(--gold)}.empty h3{margin:8px 0}.empty p{color:#b7b5bd;line-height:2;font-size:13px;max-width:620px;margin:0 auto 15px}.notice{font-size:11px;color:#d7c49e}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.feature{padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.feature h3{margin:0 0 8px;color:var(--gold)}.feature p{margin:0;color:#b8b7bf;font-size:13px;line-height:2}
+footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:11px}.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:680px){header{height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto;gap:18px;padding:5px 0}.hero{min-height:430px}.hero-inner{padding:55px 0}.genre-row{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html" aria-label="NOKHBA CINEMA الصفحة الرئيسية">
-    <img class="brand-symbol" src="film-strip-logo.svg" alt="شعار نخبة سينما" width="48" height="48">
-    <span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span>
-  </a>
-  <nav class="nav" aria-label="القائمة الرئيسية">
-    <a class="current" href="index.html" aria-current="page">الرئيسية</a>
-    <a href="movies.html">الأفلام</a>
-    <a href="gallery.html">معرض النجوم</a>
-    <a href="videos.html">الفيديوهات</a>
-    <a href="request-ad.html">اطلب إعلانك</a>
-    <a href="about.html">عن نخبة سينما</a>
-  </nav>
-  <span class="edition">THE CINEMA EDITION <i>2026</i></span>
-</header>
+<div class="wrap"><header>
+<a class="brand" href="./index.html" aria-label="نخبة سينما"><span class="reel">✺</span><span><b>NOKHBA</b><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="القائمة"><a href="./index.html">الرئيسية</a><a href="./movies.html">الأفلام</a><a href="./studio.html">استوديو الفيديو</a><a href="./about.html">عن نخبة</a></nav>
+<button class="install" type="button" onclick="alert('للتثبيت: افتح قائمة المتصفح ثم اختر إضافة إلى الشاشة الرئيسية')">تثبيت الموقع</button>
+</header></div>
 <main>
-  <section class="nokhba-hero" aria-labelledby="hero-title">
-    <div class="nokhba-hero-art"><img src="nokhba-cinema-hero.jpg" alt="بكرة فيلم سينمائي ذهبية ترمز إلى نخبة سينما" fetchpriority="high"></div>
-    <div class="nokhba-hero-shade" aria-hidden="true"></div>
-    <div class="nokhba-hero-copy">
-      <span class="nokhba-eyebrow">WELCOME TO NOKHBA CINEMA</span>
-      <p class="nokhba-hero-overline">حكايات تُروى… وصور تبقى</p>
-      <h1 id="hero-title">عالم السينما<br><em>بين يديك</em></h1>
-      <p class="nokhba-hero-description">YOUR IDEAS. OUR AI. THE NEXT FRAME. اكتب فكرتك، وجهّز سيناريوك، واستكشف أدوات الاستوديو مع توضيح ما هو متاح فعلياً وما يزال قيد التطوير.</p>
-      <div class="nokhba-hero-actions">
-        <a class="nokhba-button nokhba-button-gold" href="studio.html">ابدأ مشروعك السينمائي <span aria-hidden="true">←</span></a>
-        <a class="nokhba-button nokhba-button-outline" href="movies.html">اكتشف عالم الأفلام</a>
-      </div>
-    </div>
-    <div class="nokhba-hero-foot"><span>THE ART OF CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span></div>
-  </section>
-  <section class="nokhba-intro" aria-label="مقدمة">
-    <span class="nokhba-section-label">A WORLD OF STORIES</span>
-    <h2>كل لقطة لها <em>حكاية</em></h2>
-    <p>من سحر السينما إلى اتساع الخيال، صممنا هذه المساحة لتكون نافذتك لاكتشاف الصورة والفكرة والإبداع.</p>
-  </section>
-  <section class="nokhba-discover" aria-labelledby="discover-title">
-    <div class="nokhba-section-heading">
-      <div><span class="nokhba-section-label">EXPLORE NOKHBA</span><h2 id="discover-title">اكتشف أقسام <em>نخبة سينما</em></h2></div>
-      <span class="nokhba-heading-note">اختر رحلتك القادمة</span>
-    </div>
-    <div class="nokhba-card-grid">
-      <a class="nokhba-card nokhba-card-movies" href="movies.html"><img src="nokhba-cinema-hero.jpg" alt="" loading="lazy"><span class="nokhba-card-index">01 / CINEMA</span><div><h3>عالم الأفلام</h3><p>حكايات ومغامرات على الشاشة</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="gallery.html"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/AudreyKHepburn.jpg" alt="" loading="lazy"><span class="nokhba-card-index">02 / STARS</span><div><h3>معرض النجوم</h3><p>وجوه صنعت ذاكرة السينما</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="videos.html"><img src="https://images.pexels.com/photos/36136492/pexels-photo-36136492.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" loading="lazy"><span class="nokhba-card-index">03 / VIDEOS</span><div><h3>عالم الفيديو</h3><p>شاهد واستمتع بالمحتوى المرئي</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="create-video.html"><img src="https://images.pexels.com/photos/7991579/pexels-photo-7991579.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" loading="lazy"><span class="nokhba-card-index">04 / CREATIVE STUDIO</span><div><h3>استوديو الإبداع</h3><p>أفكار لصناعة محتوى مرئي</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="science-fiction.html"><img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=85" alt="" loading="lazy"><span class="nokhba-card-index">05 / BEYOND</span><div><h3>الخيال العلمي</h3><p>رحلات إلى المستقبل وما وراءه</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="nature.html"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85" alt="" loading="lazy"><span class="nokhba-card-index">06 / NATURE</span><div><h3>عالم الطبيعة</h3><p>تأمل جمال الأرض وروائع الخلق</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-      <a class="nokhba-card" href="islamic-heritage.html"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grande_mosqu%C3%A9e_de_Kairouan.jpg?width=900" alt="" loading="lazy" decoding="async"><span class="nokhba-card-index">07 / HERITAGE</span><div><h3>التراث الإسلامي</h3><p>العمارة والفنون وشواهد الحضارة</p></div><span class="nokhba-card-arrow" aria-hidden="true">←</span></a>
-    </div>
-  </section>
-  <section class="nokhba-intro" aria-labelledby="ad-service-title"><span class="nokhba-section-label">NOKHBA AD SERVICE</span><h2 id="ad-service-title">حوّل فكرتك إلى <em>إعلان واضح وجذاب</em></h2><p>أرسل تفاصيل نشاطك، وسنراجع طلبك ونؤكد طريقة التنفيذ والمدة والتكلفة قبل البدء.</p><a class="nokhba-button nokhba-button-gold" href="request-ad.html">اطلب إعلانك عبر واتساب ←</a></section>
-  <section class="nokhba-signoff"><span class="nokhba-section-label">NOKHBA CINEMA</span><h2>الصورة فن… <em>والحكاية لا تنتهي</em></h2><a href="about.html">تعرّف على رؤيتنا وقيمنا <span aria-hidden="true">←</span></a></section>
+<section class="hero"><div class="wrap"><div class="hero-inner">
+<div class="eyebrow">NOKHBA CINEMA · YOUR MOVIE NIGHT</div>
+<h1>ليلتك السينمائية<br><span>تبدأ من هنا</span></h1>
+<p>وجهتك لعالم الأكشن والمغامرة. تجربة مشاهدة مجانية، بتصميم أنيق، واحترام كامل لحقوق أصحاب الأفلام ومصادر العرض.</p>
+<div class="actions"><a class="btn" href="./movies.html">اكتشف مكتبة الأفلام</a><a class="btn secondary" href="./about.html">تعرف على نخبة</a></div>
+</div></div></section>
+<section class="section wrap"><div class="section-head"><div><h2>اختر عالمك السينمائي</h2><p>تصنيفات المكتبة التي نبنيها بعناية</p></div><span class="notice">مجاني للزائر</span></div>
+<div class="genre-row">
+<a class="genre" href="./movies.html"><strong>أكشن</strong><span>ACTION</span></a><a class="genre" href="./movies.html"><strong>مغامرة</strong><span>ADVENTURE</span></a><a class="genre" href="./movies.html"><strong>إثارة وتشويق</strong><span>THRILLER</span></a><a class="genre" href="./movies.html"><strong>خيال علمي</strong><span>SCI-FI</span></a>
+</div></section>
+<section class="section wrap"><div class="section-head"><div><h2>مكتبة نخبة</h2><p>نضيف الأفلام بعد التحقق من حق المشاهدة ومصدر العرض</p></div></div>
+<div class="empty"><div class="symbol">✦</div><h3>نجهّز لك مكتبة تستحق الانتظار</h3><p>لن نضع في الموقع فيلماً تجريبياً أو رابطاً مجهولاً. ستظهر الأفلام هنا عندما يتوفر مصدر قانوني موثوق يسمح بالمشاهدة.</p><a class="btn" href="./movies.html">تفاصيل المكتبة</a></div>
+</section>
+<section class="section wrap"><div class="feature-grid">
+<div class="feature"><h3>مشاهدة بلا إزعاج</h3><p>سياسة نخبة: إذا توفرت إعلانات ممولة، تكون قبل بدء الفيلم فقط، دون فواصل أثناء المشاهدة.</p></div>
+<div class="feature"><h3>حقوق العرض أولاً</h3><p>لا نعرض فيلماً ولا نستخدم ملصقاً رسمياً إلا بعد التحقق من الترخيص أو الإذن ومصدره.</p></div>
+</div></section>
 </main>
-<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">مصادر الصور وتراخيصها</a></footer>
-<script src="i18n.js?v=20261128-heritage"></script>
-<script src="./pwa.js?v=1.0.0" defer></script>
-</body>
-</html>
+<footer><div class="wrap foot"><span>© NOKHBA CINEMA — الثقة قبل كل شيء</span><span>السينما · الاحترام · الحقوق</span></div></footer>
+<script src="./pwa.js" defer></script>
+</body></html>
