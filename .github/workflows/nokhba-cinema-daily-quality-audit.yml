@@ -61,6 +61,9 @@ jobs:
       - name: Test homepage Archive and Commons player bridge
         run: node --test scripts/cinema-player-bridge.test.mjs
 
+      - name: Test family film card rendering and watch action
+        run: node --test scripts/family-films.test.mjs
+
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
 
