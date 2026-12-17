@@ -21,28 +21,22 @@ function readSelection(storage) {
 
 export function initCinemaPlayerBridge({
   documentRef = globalThis.document,
-  storage = globalThis.localStorage,
-  navigate = (url) => globalThis.location.assign(url)
+  storage
 } = {}) {
-  if (!documentRef || !storage) return;
-
-  const results = documentRef.querySelector("#results");
-  if (results) {
-    results.addEventListener("click", (event) => {
-      const button = event.target?.closest?.('button[data-index]');
-      if (!button) return;
-      queueMicrotask(() => {
-        if (getArchiveEmbedUrl(readSelection(storage))) {
-          navigate("./index.html#watch");
-        }
-      });
-    });
+  let activeStorage = storage;
+  if (!activeStorage) {
+    try {
+      activeStorage = globalThis.localStorage;
+    } catch {
+      return;
+    }
   }
+  if (!documentRef || !activeStorage) return;
 
   const iframe = documentRef.querySelector("#watch .player-frame iframe");
   if (!iframe) return;
 
-  const selection = readSelection(storage);
+  const selection = readSelection(activeStorage);
   const embedUrl = getArchiveEmbedUrl(selection);
   if (!embedUrl) return;
 
