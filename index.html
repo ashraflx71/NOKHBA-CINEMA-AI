@@ -53,6 +53,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 @media(max-width:850px){.hero-copy{width:75%;padding:75px 0 100px}.hero{min-height:600px}}
 @media(max-width:600px){.hero{min-height:560px}.hero-copy{width:100%;padding:0 0 72px}.hero h1{font-size:clamp(46px,12vw,66px)}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.hero-image{object-position:58% center}}
 
+
+/* Full-screen player and licensed action hero */
+.player-screen{position:relative;min-width:0}
+.player-fullscreen{position:absolute;left:12px;bottom:12px;z-index:2;min-height:42px;padding:8px 14px;border:1px solid #ffffff70;border-radius:5px;background:#080d16e8;color:#fff;font:700 12px Cairo,Arial,sans-serif;cursor:pointer}
+.player-fullscreen:hover{background:#d51e2b;border-color:#d51e2b}
+.player-screen:fullscreen{width:100vw;height:100vh;background:#000;display:grid;place-items:center;padding:0}
+.player-screen:fullscreen .player-frame{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+.player-screen:fullscreen .player-fullscreen{bottom:18px;left:18px}
+.player-screen:fullscreen iframe{width:100%;height:100%}
+.hero-note a{color:var(--gold);text-decoration:underline}
+@media(max-width:600px){.player-fullscreen{min-height:38px;padding:6px 11px;font-size:11px}.hero-note{align-items:flex-start;flex-direction:column;gap:4px}}
+
 </style>
 </head>
 <body>
@@ -65,20 +77,20 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 </div>
 <main>
 <section class="hero" aria-labelledby="hero-title">
-<img class="hero-image" src="./assets/nokhba-action-hero.svg" alt="مشهد أكشن سينمائي أصلي من تصميم نخبة سينما" fetchpriority="high">
+<img class="hero-image" src="https://upload.wikimedia.org/wikipedia/commons/b/bc/Tears_of_Steel_frame_03_3c.jpg" alt="روبوت عملاق يهاجم مدينة أمستردام في فيلم Tears of Steel من مؤسسة Blender" fetchpriority="high">
 <div class="shell"><div class="hero-copy">
 <div class="kicker">NOKHBA CINEMA · NOW FEATURED</div>
 <h1 id="hero-title">عالم من الأكشن<br><span>والمغامرة</span></h1>
 <p>ادخل إلى عالم الصورة والحكاية. اكتشف أفلاماً أجنبية مترجمة للعربية، مع ترجمة واضحة ومزامنة ومصدر مشاهدة قانوني. نتحقق من الترجمة وحقوق العرض قبل إضافة أي فيلم إلى المكتبة.</p>
 <div class="actions"><a class="btn" href="#watch">▶ شاهد الآن</a><a class="btn secondary" href="./movies.html">ⓘ اكتشف المكتبة</a></div>
 </div></div>
-<div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>أعمال مختارة من مصادرها الرسمية</span></div>
+<div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>الصورة: Blender Foundation / Project Mango · <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_03_3c.jpg" target="_blank" rel="noopener noreferrer">مصدر الصورة</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a> — لم تُعدّل</span></div>
 </section>
 
 <section class="section shell" id="watch" aria-labelledby="player-title">
 <div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>عمل مفتوح مع مسار ترجمة عربية جزئي</p></div><span class="section-link">NOKHBA PLAYER</span></div>
 <div class="player-panel">
-<div class="player-frame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل ويكيميديا مع مسار ترجمة عربية شامية جزئي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+<div class="player-screen"><div class="player-frame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل ويكيميديا مع مسار ترجمة عربية شامية جزئي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div><button class="player-fullscreen" type="button" aria-label="عرض المشغّل بملء الشاشة">⛶ ملء الشاشة</button></div>
 <div class="player-info"><div class="kicker">ترجمة عربية شامية متاحة جزئياً · apc</div><h3>Cosmos Laundromat: First Cycle</h3><p>فيلم رسوم متحركة وخيال علمي من Blender Foundation، مدته نحو 12 دقيقة. يتوفر له مسار ترجمة عربية شامية (apc) على ويكيميديا كومنز، لكن التغطية ليست كاملة: تظهر المقاطع الحوارية حتى نحو الدقيقة السادسة، ثم توجد فجوات طويلة قبل عناوين النهاية. من قائمة CC اختر العربية الشامية (apc) لمشاهدة المقاطع المترجمة.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm" target="_blank" rel="noopener noreferrer">مصدر الفيلم والترجمة ↗</a><div class="rights">الفيلم بترخيص CC BY-SA 3.0. الترجمة العربية الشامية منشورة على ويكيميديا كومنز باسم FunLater. نعرض المشغّل الرسمي المستضاف على Commons ولا نعيد استضافة الفيديو.</div></div>
 </div>
 </section>
@@ -101,6 +113,34 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="shell license-note"><strong>الترجمة والحقوق أولاً:</strong> الأولوية للأفلام الأجنبية ذات الترجمة العربية الفعلية والمتزامنة. لا نضع شارة «مترجم للعربية» إلا بعد التحقق من مسار الترجمة وجودته، ولا نعرض عملاً محمياً إلا من مصدر مرخّص أو بموافقة صاحبه. صور Tears of Steel وملصق Sintel من Wikimedia Commons؛ راجع <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">شروط CC BY 3.0</a> وصفحات الملفات للإسناد. قد تختلف إتاحة الفيديو حسب البلد أو إعدادات الناشر. الأعمال المعروضة حالياً نماذج قانونية أولية، ولا ندّعي أن جميعها مترجم للعربية.</section>
 </main>
 <footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
+<script>
+(() => {
+  const button = document.querySelector(".player-fullscreen");
+  const screen = document.querySelector(".player-screen");
+  const frame = document.querySelector(".player-frame iframe");
+  if (!button || !screen || !frame) return;
+  const updateLabel = () => {
+    button.textContent = document.fullscreenElement === screen ? "⤢ خروج من ملء الشاشة" : "⛶ ملء الشاشة";
+  };
+  button.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === screen) {
+        await document.exitFullscreen();
+      } else if (screen.requestFullscreen) {
+        await screen.requestFullscreen();
+      } else if (frame.requestFullscreen) {
+        await frame.requestFullscreen();
+      } else {
+        button.textContent = "استخدم زر التكبير داخل مشغّل الفيديو";
+      }
+    } catch {
+      button.textContent = "استخدم زر التكبير داخل مشغّل الفيديو";
+    }
+    updateLabel();
+  });
+  document.addEventListener("fullscreenchange", updateLabel);
+})();
+</script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>
