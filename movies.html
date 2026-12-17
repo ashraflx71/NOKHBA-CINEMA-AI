@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090d">
-<meta name="description" content="مكتبة نخبة سينما للأفلام الأجنبية المترجمة للعربية من مصادر قانونية، مع التحقق من الترجمة وحقوق العرض.">
+<meta name="description" content="مكتبة نخبة سينما للأفلام الأجنبية من مصادر مشاهدة قانونية، مع التحقق من الترجمة وحقوق العرض.">
 <title>مكتبة الأفلام | NOKHBA CINEMA</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="manifest" href="./manifest.json">
@@ -21,8 +21,17 @@ a{color:#d8b775;text-decoration:none}
 .hero p{color:#b9b5b0;line-height:2;max-width:720px;margin:auto}
 .section-title{margin:34px 0 16px;color:#d8b775}
 .intro-note,.rights-note{margin:18px 0;padding:17px 19px;background:#17130f;border-right:3px solid #b38c50;color:#d8c8ad;font-size:13px;line-height:2}
+.library-tools{margin:24px 0 30px;padding:18px;border:1px solid #ffffff20;border-radius:12px;background:#11131a}
+.search-label{display:block;margin-bottom:8px;color:#e4d4b8;font-size:13px}
+.search-input{width:100%;min-height:48px;padding:12px 15px;border:1px solid #6f5a3d;border-radius:7px;background:#090b10;color:#fff;font:inherit;outline-offset:3px}
+.search-input:focus{border-color:#d8b775;outline:2px solid #d8b77555}
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.filter{border:1px solid #ffffff35;border-radius:30px;background:transparent;color:#ddd0bd;padding:8px 15px;font:inherit;font-size:12px;cursor:pointer}
+.filter.active,.filter:hover{background:#d8b775;color:#17120c;border-color:#d8b775}
+.results-line{margin:12px 0 0;color:#aaa;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:17px;margin-bottom:34px}
 .film{background:linear-gradient(145deg,#191a20,#101116);border:1px solid #ffffff20;border-radius:12px;padding:18px;min-height:270px;display:flex;flex-direction:column}
+.film[hidden]{display:none}
 .poster{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:radial-gradient(ellipse,#382b22,#08090d);margin-bottom:12px}
 .poster-fallback{width:100%;aspect-ratio:16/9;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#49311d,#12131a 72%);display:grid;place-items:center;color:#d8b775;font:700 clamp(20px,3vw,30px) Georgia,serif;letter-spacing:2px;margin-bottom:12px}
 .film h3{margin:8px 0 4px;font-size:21px}
@@ -32,8 +41,10 @@ a{color:#d8b775;text-decoration:none}
 .watch:hover{background:#d8b775;color:#111}
 .credit{font-size:11px;color:#a9a39a;line-height:1.8;margin-top:10px}
 .credit a{text-decoration:underline}
+.empty-state{padding:30px;text-align:center;border:1px dashed #8a7147;border-radius:10px;color:#c9b99f;margin:15px 0 30px}
+.empty-state[hidden]{display:none}
 footer{border-top:1px solid #ffffff20;padding:22px;color:#999;text-align:center;font-size:12px}
-@media(max-width:520px){.film{padding:14px}.hero{padding-top:45px}}
+@media(max-width:520px){.film{padding:14px}.hero{padding-top:45px}.library-tools{padding:13px}.filter{padding:7px 12px}}
 </style>
 </head>
 <body>
@@ -41,13 +52,27 @@ footer{border-top:1px solid #ffffff20;padding:22px;color:#999;text-align:center;
 <section class="hero">
 <small>NOKHBA CINEMA · OFFICIAL OPEN FILMS</small>
 <h1>مكتبة نخبة للأفلام</h1>
-<p>هدف المكتبة تقديم أفلام أجنبية بترجمة عربية واضحة ومتزامنة، من مصادر مشاهدة قانونية. لا نضع وصف «مترجم للعربية» لأي عمل قبل التحقق من توفر الترجمة فعلياً.</p>
+<p>اكتشف أعمالاً أجنبية من مصادر مشاهدة قانونية. نتحقق من الترجمة وحقوق العرض قبل اعتماد أي عنوان؛ ولا نصف فيلماً بأنه مترجم بالكامل دون التأكد من التغطية والتزامن.</p>
 </section>
 <main class="wrap">
-<div class="intro-note"><strong>حالة الترجمة:</strong> لم نعتمد حتى الآن أي فيلم بترجمة عربية كاملة مؤكدة. يتوفر لفيلم Cosmos Laundromat مسار ترجمة عربية شامية (apc)، لكن فحص التوقيت يبين أن المقاطع الحوارية تغطي جزءاً من الفيلم فقط مع فجوات طويلة؛ لذلك نصنفه «ترجمة جزئية» ولا نصفه بأنه مترجم بالكامل. أما Tears of Steel وSintel وCHARGE وAgent 327 فترجمتها العربية الكاملة لم تُثبت بعد.</div>
+<div class="intro-note"><strong>تنبيه بشأن الترجمة:</strong> لم نعتمد حتى الآن فيلماً بترجمة عربية كاملة مؤكدة. يتوفر لفيلم Cosmos Laundromat مسار ترجمة عربية شامية (apc)، لكن فحص التوقيت يبين أن المقاطع الحوارية تغطي جزءاً من الفيلم فقط مع فجوات طويلة؛ لذلك نصنفه «ترجمة جزئية». أما Tears of Steel وSintel وCHARGE وAgent 327 فترجمتها العربية الكاملة لم تُثبت بعد.</div>
+
+<section class="library-tools" aria-label="البحث والتصفية في مكتبة الأفلام">
+<label class="search-label" for="film-search">ابحث باسم الفيلم أو نوعه</label>
+<input class="search-input" id="film-search" type="search" placeholder="مثال: أكشن، مغامرة، Tears of Steel" autocomplete="off" data-film-search>
+<div class="filters" role="group" aria-label="تصفية الأفلام حسب النوع">
+<button class="filter active" type="button" data-film-filter="all" aria-pressed="true">الكل</button>
+<button class="filter" type="button" data-film-filter="action" aria-pressed="false">أكشن</button>
+<button class="filter" type="button" data-film-filter="adventure" aria-pressed="false">مغامرة</button>
+<button class="filter" type="button" data-film-filter="scifi" aria-pressed="false">خيال علمي</button>
+<button class="filter" type="button" data-film-filter="partial" aria-pressed="false">ترجمة جزئية</button>
+</div>
+<p class="results-line">عدد الأعمال الظاهرة: <strong data-film-count>5</strong></p>
+</section>
+
 <h2 class="section-title">عمل بترجمة عربية جزئية — غير مكتملة</h2>
 <section class="grid" aria-label="أعمال ذات مسار ترجمة عربية جزئي">
-<article class="film">
+<article class="film" data-film-card data-category="partial scifi adventure">
 <img class="poster" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm/960px-Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm.jpg" alt="مشهد أصلي من فيلم Cosmos Laundromat: First Cycle — Blender Foundation" loading="lazy">
 <h3>Cosmos Laundromat: First Cycle</h3><div class="meta">2015 · خيال علمي وفانتازيا · نحو 12 دقيقة</div><div class="credit" style="color:#e7c27a">مسار عربي شامي (apc) جزئي · توجد فجوات ترجمة طويلة؛ لا يُعتمد كترجمة كاملة.</div>
 <p>خروف يائس يلتقي بائعاً غريباً يعرض عليه فرصة غير متوقعة لتجربة حياة أخرى. من قائمة CC اختر العربية الشامية (apc) داخل المشغّل.</p>
@@ -55,30 +80,31 @@ footer{border-top:1px solid #ffffff20;padding:22px;color:#999;text-align:center;
 <div class="credit">الفيلم بترخيص CC BY-SA 3.0. الترجمة الشامية من ويكيميديا كومنز باسم FunLater. <a href="https://commons.wikimedia.org/wiki/TimedText:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm.apc.srt" target="_blank" rel="noopener noreferrer">مصدر ملف الترجمة ↗</a></div>
 </article>
 </section>
+
 <h2 class="section-title">أعمال مفتوحة · الترجمة العربية قيد التحقق</h2>
 <section class="grid" aria-label="عناوين مفتوحة لم يثبت اكتمال ترجمتها العربية">
-<article class="film">
+<article class="film" data-film-card data-category="action scifi">
 <img class="poster" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق فيلم Tears of Steel — Blender Foundation" loading="lazy">
 <h3>Tears of Steel</h3><div class="meta">2012 · خيال علمي وحركة · نحو 12 دقيقة</div><div class="credit">حالة الترجمة العربية: غير مؤكدة — ليس ضمن رف المترجم حالياً.</div>
 <p>فيلم خيال علمي يجمع ممثلين حقيقيين ومؤثرات بصرية، في مواجهة تهديد تكنولوجي.</p>
 <a class="watch" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer">المشاهدة من صفحة الفيلم الرسمية ↗</a>
 <div class="credit">العمل من Blender Foundation. <a href="https://studio.blender.org/remixing/" target="_blank" rel="noopener noreferrer">سياسة تراخيص أعمال Blender ↗</a></div>
 </article>
-<article class="film">
+<article class="film" data-film-card data-category="adventure">
 <img class="poster" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق فيلم Sintel — Blender Foundation" loading="lazy">
 <h3>Sintel</h3><div class="meta">2010 · فانتازيا ومغامرة · نحو 14 دقيقة</div><div class="credit">حالة الترجمة العربية: غير مؤكدة — ليس ضمن رف المترجم حالياً.</div>
 <p>رحلة فتاة تبحث عن تنين صغير؛ فيلم رسوم متحركة قصير من مشاريع Blender المفتوحة.</p>
 <a class="watch" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer">صفحة الفيلم الرسمية ↗</a>
 <div class="credit">ملصق الفيلم من Wikimedia Commons بترخيص CC BY 3.0. <a href="https://commons.wikimedia.org/wiki/File:Sintel_Poster_Paintover_clean.jpg" target="_blank" rel="noopener noreferrer">اعتماد الصورة ↗</a></div>
 </article>
-<article class="film">
+<article class="film" data-film-card data-category="action scifi">
 <div class="poster-fallback" aria-hidden="true">CHARGE</div>
 <h3>CHARGE</h3><div class="meta">2022 · أكشن وخيال علمي · نحو 3 دقائق</div><div class="credit">حالة الترجمة العربية: غير مؤكدة — ليس ضمن رف المترجم حالياً.</div>
 <p>في عالم يعاني نقص الطاقة، يتسلل رجل إلى مصنع بطاريات ويواجه روبوت حراسة خطيراً.</p>
 <a class="watch" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer">المشاهدة من قناة Blender الرسمية ↗</a>
 <div class="credit">الفيديو منشور على قناة Blender Studio الموثقة. <a href="https://studio.blender.org/blog/charge-premiere/" target="_blank" rel="noopener noreferrer">إعلان العرض الرسمي ↗</a></div>
 </article>
-<article class="film">
+<article class="film" data-film-card data-category="action adventure">
 <div class="poster-fallback" aria-hidden="true">AGENT 327</div>
 <h3>Agent 327: Operation Barbershop</h3><div class="meta">2017 · حركة وتجسس وكوميديا · نحو 4 دقائق</div><div class="credit">حالة الترجمة العربية: غير مؤكدة — ليس ضمن رف المترجم حالياً.</div>
 <p>عميل سري يدخل حلاقاً بحثاً عن معلومة، فتتحول المهمة إلى مواجهة سريعة.</p>
@@ -86,10 +112,13 @@ footer{border-top:1px solid #ffffff20;padding:22px;color:#999;text-align:center;
 <div class="credit">ترخيص العمل CC BY-ND وفق صفحة Blender Studio؛ لا نعدّل الفيلم. <a href="https://studio.blender.org/projects/agent-327/pages/about/" target="_blank" rel="noopener noreferrer">الترخيص والتعريف الرسمي ↗</a></div>
 </article>
 </section>
-<div class="rights-note"><strong>الترجمة وحقوق العرض والإعلانات:</strong> لم نعتمد بعد فيلماً بترجمة عربية كاملة مؤكدة. وجود ملف ترجمة لا يعني أن جميع الحوارات مترجمة؛ نراجع التغطية والتوقيت قبل اعتماد أي عنوان. لا نستضيف نسخاً غير مصرح بها. روابط المشاهدة تفتح المصدر الرسمي لصاحب العمل. إعلان نخبة المباشر، عند التعاقد مع معلن، سيكون قبل الانتقال إلى المشاهدة فقط؛ لا نضع فواصل داخل الفيلم. لا يوجد حالياً إعلان ممول نشط أو دخل إعلاني مضمون.</div>
+<p class="empty-state" data-film-empty hidden>لا توجد نتائج مطابقة. جرّب كلمة أخرى أو اختر «الكل».</p>
+
+<div class="rights-note"><strong>الترجمة وحقوق العرض والإعلانات:</strong> لا نستضيف نسخاً غير مصرح بها. روابط المشاهدة تفتح المصدر الرسمي لصاحب العمل. إعلان نخبة المباشر، عند التعاقد مع معلن، سيكون قبل الانتقال إلى المشاهدة فقط؛ لا نضع فواصل داخل الفيلم. لا يوجد حالياً إعلان ممول نشط أو دخل إعلاني مضمون.</div>
 <p style="color:#aaa;font-size:13px;line-height:2;margin:0 0 50px">الأفلام التجارية الطويلة لا تصبح مجانية لمجرد وجود رابط لها على الإنترنت. سنضيفها فقط من خدمة مرخّصة أو بموافقة صاحب الحقوق، مع التحقق من إتاحتها في بلد المشاهد.</p>
 </main>
 <footer>© NOKHBA CINEMA — الثقة قبل كل شيء</footer>
+<script src="./movies.js" defer></script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>
