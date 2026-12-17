@@ -56,6 +56,9 @@ jobs:
       - name: Test Archive proxy and commercial-license policy
         run: node --test scripts/archive-license-policy.test.mjs scripts/archive-worker.test.mjs
 
+      - name: Test homepage Archive player bridge
+        run: node --test scripts/cinema-player-bridge.test.mjs
+
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
 
