@@ -63,7 +63,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 /* Immersive player controls */
 .player-frame{position:relative;min-width:0}
 .player-frame:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;display:grid;place-items:center;background:#000}
-.player-frame:fullscreen iframe{width:100%;height:100%}
+.player-frame:fullscreen iframe,.player-frame:fullscreen video{width:100%;height:100%}
+.player-frame video:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain;background:#000}
 .player-fullscreen{position:absolute;top:12px;left:12px;z-index:2;padding:9px 13px;border:1px solid #ffffff80;border-radius:5px;background:#080d16d9;color:#fff;font:700 12px Cairo,Arial,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
 .player-fullscreen:hover{background:#d51e2b}
 .player-frame:fullscreen .player-fullscreen{top:18px;left:18px}
@@ -133,21 +134,41 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
     video.addEventListener("error", () => { availability.textContent = "الفيلم غير متاح حالياً داخل مخزن نخبة. لم يتم تأكيد الرفع بعد."; });
   }
   if (!frame || !button) return;
+  const isFullscreen = () =>
+    document.fullscreenElement === video || document.fullscreenElement === frame;
   const updateLabel = () => {
-    const active = document.fullscreenElement === frame;
+    const active = isFullscreen();
     button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
-    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
+    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة الفيديو");
   };
   button.addEventListener("click", async () => {
     try {
-      if (document.fullscreenElement === frame) await document.exitFullscreen();
-      else if (frame.requestFullscreen) await frame.requestFullscreen();
-      else button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (isFullscreen()) {
+        await document.exitFullscreen();
+        return;
+      }
+      // Fullscreen the film element itself, not the page or the outer player panel.
+      if (video && typeof video.requestFullscreen === "function") {
+        await video.requestFullscreen();
+      } else if (video && typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+      } else if (frame && typeof frame.requestFullscreen === "function") {
+        await frame.requestFullscreen();
+      } else {
+        button.textContent = "استخدم زر ملء الشاشة داخل الفيديو";
+      }
     } catch {
-      button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (video && typeof video.webkitEnterFullscreen === "function") {
+        try { video.webkitEnterFullscreen(); return; } catch {}
+      }
+      button.textContent = "استخدم زر ملء الشاشة داخل الفيديو";
     }
   });
   document.addEventListener("fullscreenchange", updateLabel);
+  if (video) {
+    video.addEventListener("webkitbeginfullscreen", updateLabel);
+    video.addEventListener("webkitendfullscreen", updateLabel);
+  }
 })();
 </script>
 <script src="./pwa.js" defer></script>
