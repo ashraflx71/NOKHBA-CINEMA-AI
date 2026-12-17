@@ -54,6 +54,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 @media(max-width:600px){.hero{min-height:560px}.hero-copy{width:100%;padding:0 0 72px}.hero h1{font-size:clamp(46px,12vw,66px)}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.hero-image{object-position:58% center}}
 
 
+/* Larger, clearer artwork across the home page */
+.featured-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.film-card img{aspect-ratio:4/3;object-position:center;}
+@media(max-width:850px){.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:600px){.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.film-card img{aspect-ratio:4/3}.film-meta{padding:11px}.film-meta h3{font-size:15px}}
+
 /* Immersive player controls */
 .player-frame{position:relative;min-width:0}
 .player-frame:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;display:grid;place-items:center;background:#000}
