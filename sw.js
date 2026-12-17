@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.1.0";
+const CACHE_VERSION = "v1.1.1";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -23,6 +23,8 @@ const APP_SHELL = [
   "./app.js",
   "./i18n.js",
   "./pwa.js",
+  "./cinema-player-bridge.mjs",
+  "./license-policy.mjs",
   "./manifest.json",
   "./film-strip-logo.svg",
   "./icons/nokhba-cinema.svg"

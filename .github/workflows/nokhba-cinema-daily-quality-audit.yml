@@ -47,6 +47,7 @@ jobs:
           node --check i18n.js
           node --check pwa.js
           node --check sw.js
+          node --check cinema-player-bridge.mjs
           node --check gateway/src/index.js
           node --check worker.mjs
 
@@ -55,6 +56,9 @@ jobs:
 
       - name: Test Archive proxy and commercial-license policy
         run: node --test scripts/archive-license-policy.test.mjs scripts/archive-worker.test.mjs
+
+      - name: Test homepage Archive player bridge
+        run: node --test scripts/cinema-player-bridge.test.mjs
 
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
@@ -74,6 +78,8 @@ jobs:
           test -f app.js
           test -f i18n.js
           test -f pwa.js
+          test -f cinema-player-bridge.mjs
+          test -f license-policy.mjs
 
       - name: Verify Arabic RTL document setup
         run: |
