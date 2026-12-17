@@ -74,8 +74,8 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:1
 </div></section>
 </main>
 <footer><div class="wrap foot"><span>© NOKHBA CINEMA — الثقة قبل كل شيء</span><span>السينما · الاحترام · الحقوق</span></div></footer>
-<script>
-(()=>{const screen=document.getElementById('homeCinemaScreen');const message=document.getElementById('homeCinemaMessage');try{const raw=localStorage.getItem('nokhbaCinemaHomeSelection');if(!raw)return;const item=JSON.parse(raw);if(!item||typeof item.identifier!=='string'||!/^[a-zA-Z0-9._-]+$/.test(item.identifier)||typeof item.license!=='string'||!/^https:\/\/creativecommons\\.org\/(licenses\/(by|by-sa|by-nd)\/(1\\.0|2\\.0|2\\.5|3\\.0|4\\.0)|publicdomain\/(zero\/1\\.0|mark\/1\\.0))\/?$/.test(item.license))return;screen.innerHTML='<iframe src="https://archive.org/embed/'+encodeURIComponent(item.identifier)+'" title="مشغل نخبة: '+String(item.title||'فيلم مرخّص').replace(/[&<>"\']/g,'')+'" allow="fullscreen" allowfullscreen loading="lazy"></iframe>';if(message)message.textContent='يعرض الآن: '+String(item.title||item.identifier).slice(0,120)+' — من مكتبة نخبة.'}catch{}}
-)();
+<script type="module">
+import { isCommerciallyShareableLicense } from './license-policy.mjs';
+(()=>{const screen=document.getElementById('homeCinemaScreen');const message=document.getElementById('homeCinemaMessage');try{const raw=localStorage.getItem('nokhbaCinemaHomeSelection');if(!raw)return;const item=JSON.parse(raw);if(!item||typeof item.identifier!=='string'||!/^[a-zA-Z0-9._-]+$/.test(item.identifier)||!isCommerciallyShareableLicense(item.license))return;screen.innerHTML='<iframe src="https://archive.org/embed/'+encodeURIComponent(item.identifier)+'" title="مشغل نخبة: '+String(item.title||'فيلم مرخّص').replace(/[&<>"']/g,'')+'" allow="fullscreen" allowfullscreen loading="lazy"></iframe>';if(message)message.textContent='يعرض الآن: '+String(item.title||item.identifier).slice(0,120)+' — من مكتبة نخبة.'}catch{} })();
 </script><script src="./pwa.js" defer></script>
 </body></html>
