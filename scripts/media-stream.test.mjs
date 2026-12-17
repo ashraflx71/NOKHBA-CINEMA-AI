@@ -30,7 +30,7 @@ test("same-origin media route serves the static video asset without R2", async (
   assert.equal(new URL(env.requests[0].url).pathname, "/media/sintel-extract.webm");
 });
 
-test("same-origin media route forwards HEAD and Range requests unchanged", async () => {
+test("same-origin media route forwards byte-range requests unchanged", async () => {
   const env = makeEnv(async (request) => {
     assert.equal(request.method, "GET");
     assert.equal(request.headers.get("Range"), "bytes=0-4");
@@ -51,4 +51,22 @@ test("same-origin media route forwards HEAD and Range requests unchanged", async
   assert.equal(response.status, 206);
   assert.equal(response.headers.get("Content-Range"), "bytes 0-4/10");
   assert.equal(await response.text(), "bytes");
+});
+
+test("same-origin media route forwards HEAD requests unchanged", async () => {
+  const env = makeEnv(async (request) => {
+    assert.equal(request.method, "HEAD");
+    return new Response(null, {
+      status: 200,
+      headers: { "Content-Type": "video/webm", "Content-Length": "777" },
+    });
+  });
+  const handler = createHandler();
+  const request = new Request("https://cinema.example/media/sintel-extract.webm", {
+    method: "HEAD",
+  });
+  const response = await handler(request, env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Content-Length"), "777");
+  assert.equal(await response.text(), "");
 });
