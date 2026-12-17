@@ -69,6 +69,9 @@ jobs:
       - name: Test local video audio and export safeguards
         run: node --test scripts/create-video-audio.test.mjs
 
+      - name: Test self-hosted R2 video streaming
+        run: node --test scripts/media-stream.test.mjs
+
       - name: Verify essential PWA files
         run: |
           test -f index.html
