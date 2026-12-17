@@ -60,6 +60,25 @@
     installButton = null;
   });
 
+  const archiveResults = document.querySelector("#results");
+  if (archiveResults) {
+    archiveResults.addEventListener("click", event => {
+      const button = event.target?.closest?.('button[data-index]');
+      if (!button) return;
+      queueMicrotask(() => {
+        try {
+          const selected = JSON.parse(localStorage.getItem("nokhbaCinemaHomeSelection") || "null");
+          if (selected && typeof selected.identifier === "string" &&
+              /^[a-zA-Z0-9._-]{1,120}$/.test(selected.identifier)) {
+            location.assign("./index.html#watch");
+          }
+        } catch {
+          // Storage can be unavailable; the library player remains usable.
+        }
+      });
+    });
+  }
+
   import("./cinema-player-bridge.mjs")
     .then(({ initCinemaPlayerBridge }) => initCinemaPlayerBridge())
     .catch(error => console.warn("NOKHBA Cinema: تعذر تهيئة ربط المشغّل", error));
