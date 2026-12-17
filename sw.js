@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.1.1";
+const CACHE_VERSION = "v1.1.2";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -24,6 +24,7 @@ const APP_SHELL = [
   "./i18n.js",
   "./pwa.js",
   "./cinema-player-bridge.mjs",
+  "./family-films.mjs",
   "./license-policy.mjs",
   "./manifest.json",
   "./film-strip-logo.svg",
@@ -86,9 +87,6 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Start refresh and register its lifetime synchronously while the fetch
-  // event is dispatching. Cache writes are best-effort and never replace a
-  // successful network response with an error.
   const cachePromise = caches.open(STATIC_CACHE);
   const networkPromise = fetch(request);
   event.waitUntil(Promise.all([cachePromise, networkPromise]).then(async ([cache, response]) => {
@@ -99,13 +97,10 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await cachePromise;
-    // Query strings can identify a new asset version. Never satisfy a
-    // versioned request with an older cache entry that has a different URL.
     const cached = await cache.match(request);
     if (cached) return cached;
 
     try {
-      // Reuse the already-started request when no cached copy is available.
       return await networkPromise;
     } catch {
       return Response.error();
