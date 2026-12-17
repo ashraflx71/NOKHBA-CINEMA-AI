@@ -48,12 +48,13 @@ jobs:
           node --check pwa.js
           node --check sw.js
           node --check gateway/src/index.js
+          node --check worker.mjs
 
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
 
-      - name: Test Archive commercial-license allowlist
-        run: node --test scripts/archive-license-policy.test.mjs
+      - name: Test Archive proxy and commercial-license policy
+        run: node --test scripts/archive-license-policy.test.mjs scripts/archive-worker.test.mjs
 
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
