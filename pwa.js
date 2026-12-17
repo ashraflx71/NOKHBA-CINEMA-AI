@@ -82,4 +82,8 @@
   import("./cinema-player-bridge.mjs")
     .then(({ initCinemaPlayerBridge }) => initCinemaPlayerBridge())
     .catch(error => console.warn("NOKHBA Cinema: تعذر تهيئة ربط المشغّل", error));
+
+  import("./family-films.mjs")
+    .then(({ initFamilyFilmsSection }) => initFamilyFilmsSection())
+    .catch(error => console.warn("NOKHBA Cinema: تعذر تحميل قسم الأفلام العائلية", error));
 })();
