@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isCommerciallyShareableLicense } from "../license-policy.js";
+import { isCommerciallyShareableLicense } from "../license-policy.mjs";
 
 test("allows recognized commercial Creative Commons licenses", () => {
   for (const url of [
