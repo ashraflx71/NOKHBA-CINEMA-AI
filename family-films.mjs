@@ -17,10 +17,10 @@ export function initFamilyFilmsSection({
   storage,
   navigate = url => globalThis.location.assign(url)
 } = {}) {
-  if (!documentRef || !documentRef.querySelector(".action-stills")) return null;
+  if (!documentRef || !documentRef.querySelector("#watch")) return null;
   if (documentRef.querySelector("[data-nokhba-family-films]")) return null;
 
-  const playerPanel = documentRef.querySelector("#playerTitle")?.closest(".panel");
+  const playerPanel = documentRef.querySelector("#watch .player-panel");
   if (!playerPanel || !playerPanel.parentNode) return null;
 
   const section = makeElement(documentRef, "section", "panel");
