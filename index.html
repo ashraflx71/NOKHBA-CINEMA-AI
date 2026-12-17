@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090d">
-<meta name="description" content="NOKHBA CINEMA — سينما مجانية تحترم حقوق العرض. أفلام الأكشن والمغامرة من مصادر مشاهدة قانونية.">
+<meta name="theme-color" content="#070b12">
+<meta name="description" content="نخبة سينما — واجهة سينمائية عربية لأفلام أجنبية مترجمة للعربية من مصادر قانونية، مع احترام حقوق العرض.">
 <meta property="og:title" content="NOKHBA CINEMA | نخبة سينما">
-<meta property="og:description" content="ليلتك السينمائية تبدأ من هنا.">
+<meta property="og:description" content="أفلام أجنبية بترجمة عربية موثوقة — أكشن ومغامرة وخيال علمي.">
 <title>NOKHBA CINEMA | نخبة سينما</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,62 +15,77 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
 <style>
-:root{--bg:#08090d;--panel:#11131a;--gold:#d5b16c;--muted:#a9a9b2;--line:#ffffff18}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f7f4ee;font-family:Cairo,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
-header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px}.reel{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}.brand b{display:block;letter-spacing:3px;font-size:18px}.brand small{display:block;color:var(--gold);letter-spacing:4px;font-size:10px}.nav{display:flex;gap:24px;color:#d5d3ce;font-size:13px}.nav a:hover{color:var(--gold)}.install{border:1px solid #806b43;border-radius:30px;padding:8px 14px;color:var(--gold);font:inherit;background:transparent}
-.hero{min-height:540px;display:flex;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 18% 48%,#5b321b80 0,transparent 38%),radial-gradient(ellipse at 80% 10%,#222b48 0,transparent 44%),linear-gradient(120deg,#0c0d13,#171116 55%,#090a0f);border-bottom:1px solid var(--line)}
-.hero:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#08090d 0%,#08090db8 32%,#08090d45 70%,#08090d20 100%),linear-gradient(0deg,#08090d 0%,transparent 40%,#08090d35 100%);pointer-events:none}.hero-art{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.92}.hero-inner{position:relative;z-index:2;padding:70px 0;max-width:700px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.25;margin:16px 0}.hero h1 span{color:var(--gold)}.hero p{max-width:570px;color:#c4c1bd;line-height:2;font-size:15px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 22px;border-radius:6px;background:linear-gradient(120deg,#e4c98f,#b48a49);color:#17120b;font-weight:800}.btn.secondary{background:transparent;color:#eee;border:1px solid #ffffff40}
-.section{padding:48px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}.section h2{font-size:25px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:5px 0 0}.genre-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.genre{min-height:125px;padding:20px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#191b24,#101117);display:flex;flex-direction:column;justify-content:end}.genre strong{font-size:18px}.genre span{font-size:11px;color:var(--gold);margin-top:4px}.empty{border:1px dashed #8a7147;border-radius:12px;padding:30px;text-align:center;background:linear-gradient(130deg,#15141a,#0d0e13)}.empty .symbol{font-size:34px;color:var(--gold)}.empty h3{margin:8px 0}.empty p{color:#b7b5bd;line-height:2;font-size:13px;max-width:620px;margin:0 auto 15px}.notice{font-size:11px;color:#d7c49e}
-.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.feature{padding:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.feature h3{margin:0 0 8px;color:var(--gold)}.feature p{margin:0;color:#b8b7bf;font-size:13px;line-height:2}
-footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:11px}.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-@media(max-width:680px){.hero{min-height:500px}.hero-art{object-position:58% center}.hero:after{background:linear-gradient(0deg,#08090d 0%,#08090de8 24%,#08090d55 70%,#08090d22 100%)}header{height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto;gap:18px;padding:5px 0}.hero{min-height:430px}.hero-inner{padding:55px 0}.genre-row{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
-
-.action-stills{padding-top:18px}.stills-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.still-card{position:relative;display:block;min-height:240px;overflow:hidden;border:1px solid #d5b16c55;background:#11131a}.still-card img{display:block;width:100%;height:300px;object-fit:cover;transition:transform .45s,filter .3s;filter:brightness(.8)}.still-card:hover img{transform:scale(1.035);filter:brightness(1)}.still-card span{position:absolute;inset:auto 0 0;padding:30px 18px 16px;background:linear-gradient(transparent,#08090df2);display:flex;flex-direction:column;gap:4px}.still-card b{font:700 16px Georgia,serif;letter-spacing:1.5px;color:#f1d7a4}.still-card small{font-size:11px;color:#eee}.stills-credit{font-size:10px;color:#9e9ca4;line-height:1.8;margin-top:12px}@media(max-width:680px){.stills-grid{grid-template-columns:1fr}.still-card img{height:245px}}
+:root{color-scheme:dark;--bg:#070b12;--panel:#101722;--gold:#d5b16c;--red:#d51e2b;--muted:#aab3c0;--line:#ffffff20}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--bg);color:#f7f5f0;font-family:Cairo,Arial,sans-serif}a{color:inherit;text-decoration:none}.shell{width:min(1480px,94%);margin:auto}
+.site-header{height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line);position:relative;z-index:5;background:#070b12}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}.brand-mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:23px}.brand-name b{display:block;font-size:19px;letter-spacing:2px;line-height:1.1}.brand-name small{display:block;color:var(--gold);font-size:9px;letter-spacing:4px}
+.nav{display:flex;gap:clamp(12px,2.2vw,30px);align-items:center;color:#d4d8df;font-size:13px}.nav a{padding:27px 0 22px;border-bottom:3px solid transparent}.nav a:hover,.nav a.active{color:white;border-color:var(--red)}
+.header-cta{border:1px solid #ffffff35;padding:8px 15px;border-radius:4px;color:#eee;font-size:12px}
+.hero{position:relative;min-height:620px;display:flex;align-items:center;overflow:hidden;background:#0a111b;isolation:isolate}
+.hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;z-index:-2;opacity:.86}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#070b12 0%,#070b12ed 27%,#070b1280 57%,#070b1220 100%),linear-gradient(0deg,#070b12 0%,transparent 32%,#070b1230 100%)}
+.hero-copy{width:min(650px,60%);padding:76px 0 95px;margin-right:clamp(10px,4vw,70px)}
+.kicker{color:#ef3842;font-size:12px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(48px,7vw,90px);line-height:1.12;margin:14px 0 18px;font-weight:900;text-transform:uppercase;letter-spacing:-1px}.hero h1 span{display:block;color:var(--gold)}.hero p{max-width:540px;color:#e1e3e7;font-size:15px;line-height:2.1}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;padding:11px 22px;background:var(--red);border:1px solid var(--red);border-radius:5px;color:white;font-weight:800;font-size:13px;box-shadow:0 8px 25px #d51e2b35}.btn.secondary{background:#080d16b8;border-color:#ffffff55;box-shadow:none}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.hero-note{position:absolute;bottom:19px;right:3%;left:3%;display:flex;justify-content:space-between;gap:12px;color:#d4d8df;font-size:10px}
+.section{padding:38px 0 20px}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}.section-heading h2{margin:0;font-size:23px}.section-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}.section-link{color:var(--gold);font-size:12px;white-space:nowrap}
+.player-panel{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:22px;padding:18px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(130deg,#111a27,#0b111a)}
+.player-frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.player-frame iframe{width:100%;height:100%;border:0;display:block}.player-info{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}.player-info .kicker{font-size:10px}.player-info h3{font-size:25px;line-height:1.45;margin:9px 0}.player-info p{color:#b7c0cc;font-size:12px;line-height:2}.rights{font-size:10px;color:#d4c29d;line-height:1.9;margin-top:12px}
+.featured-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.film-card{min-width:0;overflow:hidden;border:1px solid #ffffff20;border-radius:8px;background:#0f1722;transition:transform .25s,border-color .25s}.film-card:hover{transform:translateY(-4px);border-color:#d5b16c88}.film-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#161d28}.film-meta{padding:12px}.film-meta small{color:var(--gold);font-size:10px}.film-meta h3{margin:4px 0;font-size:16px}.film-meta p{margin:0;color:#aab3c0;font-size:11px;line-height:1.8}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.category{min-height:115px;padding:18px;display:flex;flex-direction:column;justify-content:end;border:1px solid #ffffff20;border-radius:7px;background:linear-gradient(140deg,#1a2635,#0d131e)}.category b{font-size:17px}.category small{color:var(--gold);letter-spacing:1.5px;font-size:10px}
+.license-note{padding:18px;border-right:3px solid var(--gold);background:#101722;color:#b9c2ce;font-size:11px;line-height:2;margin:30px 0 45px}.license-note a{color:var(--gold);text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:10px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){.hero{min-height:570px}.hero-copy{width:72%}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr))}.player-panel{grid-template-columns:1fr}.player-info{padding:4px 5px 10px}}
+@media(max-width:600px){.site-header{height:auto;min-height:70px;flex-wrap:wrap;padding:10px 0}.brand-mark{width:36px;height:36px}.brand-name b{font-size:16px}.nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;gap:22px;font-size:11px}.nav a{padding:8px 0 10px;white-space:nowrap}.header-cta{font-size:10px;padding:7px 10px}.hero{min-height:540px;align-items:end}.hero-image{object-position:58% center}.hero:before{background:linear-gradient(0deg,#070b12 0%,#070b12ed 22%,#070b1280 62%,#070b1220 100%)}.hero-copy{width:auto;margin:0;padding:0 0 65px}.hero h1{font-size:clamp(43px,12vw,62px)}.hero p{font-size:13px;line-height:2}.hero-note{font-size:8px}.section{padding:30px 0 12px}.section-heading h2{font-size:19px}.featured-row{gap:10px}.film-meta{padding:9px}.film-meta h3{font-size:14px}.film-meta p{font-size:10px}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{min-height:95px;padding:13px}.category b{font-size:15px}.player-panel{padding:10px;gap:10px}.player-info h3{font-size:20px}.shell{width:92%}.license-note{margin:22px 0 32px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap"><header>
-<a class="brand" href="./index.html" aria-label="نخبة سينما"><span class="reel">✺</span><span><b>NOKHBA</b><small>CINEMA</small></span></a>
-<nav class="nav" aria-label="القائمة"><a href="./index.html">الرئيسية</a><a href="./movies.html">الأفلام</a><a href="./studio.html">استوديو الفيديو</a><a href="./about.html">عن نخبة</a></nav>
-
-</header></div>
+<div class="shell">
+<header class="site-header">
+<a class="brand" href="./index.html" aria-label="نخبة سينما"><span class="brand-mark">✦</span><span class="brand-name"><b>NOKHBA</b><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="القائمة الرئيسية"><a class="active" href="./index.html">الرئيسية</a><a href="./movies.html">الأفلام</a><a href="./gallery.html">معرض النجوم</a><a href="#categories">التصنيفات</a><a href="./about.html">عن نخبة</a></nav>
+<a class="header-cta" href="#watch">شاهد الآن</a>
+</header>
+</div>
 <main>
-<section class="hero"><img class="hero-art" src="./assets/nokhba-action-hero.svg" alt="مشهد أكشن سينمائي أصلي من تصميم نخبة سينما" fetchpriority="high"><div class="wrap"><div class="hero-inner">
-<div class="eyebrow">NOKHBA CINEMA · YOUR MOVIE NIGHT</div>
-<h1>ليلتك السينمائية<br><span>تبدأ من هنا</span></h1>
-<p>وجهتك لعالم الأكشن والمغامرة. تجربة مشاهدة مجانية، بتصميم أنيق، واحترام كامل لحقوق أصحاب الأفلام ومصادر العرض.</p>
-<div class="actions"><a class="btn" href="./movies.html">اكتشف مكتبة الأفلام</a><a class="btn secondary" href="./about.html">تعرف على نخبة</a></div>
-</div></div></section>
-<section class="section wrap action-stills" aria-labelledby="action-stills-title">
- <div class="section-head"><div><h2 id="action-stills-title">مشاهد سينمائية تستحق الاكتشاف</h2><p>صور من أعمال مفتوحة ومصادر مشاهدة رسمية</p></div><span class="notice">أكشن · خيال · مغامرة</span></div>
- <div class="stills-grid">
-  <a class="still-card" href="./movies.html" aria-label="لقطة سينمائية من فيلم Tears of Steel">
-   <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg" alt="لقطة من فيلم Tears of Steel" loading="lazy" decoding="async">
-   <span><b>TEARS OF STEEL · FRAME 00</b><small>لقطة سينمائية · Blender Foundation</small></span>
-  </a>
-  <a class="still-card" href="./movies.html" aria-label="لقطة من فيلم Tears of Steel">
-   <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Tears_of_Steel_frame_05_6a.jpg/1280px-Tears_of_Steel_frame_05_6a.jpg" alt="لقطة سينمائية من فيلم Tears of Steel" loading="lazy" decoding="async">
-   <span><b>TEARS OF STEEL · FRAME 05</b><small>لقطة سينمائية · Blender Foundation</small></span>
-  </a>
-  <a class="still-card" href="./movies.html" aria-label="لقطة من فيلم Tears of Steel">
-   <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Tears_of_Steel_frame_09_1a.jpg/1280px-Tears_of_Steel_frame_09_1a.jpg" alt="لقطة سينمائية من فيلم Tears of Steel" loading="lazy" decoding="async">
-   <span><b>TEARS OF STEEL · FRAME 09</b><small>لقطة سينمائية · Blender Foundation</small></span>
-  </a>
- </div>
- <p class="stills-credit">لقطات الفيلم: (CC) Blender Foundation | Project Mango، من فيلم Tears of Steel، مرخصة وفق <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 3.0 (CC BY 3.0)</a>. <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_00_1c.jpg" target="_blank" rel="noopener noreferrer">مصدر لقطة المدينة</a> · <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_05_6a.jpg" target="_blank" rel="noopener noreferrer">مصدر مشهد الروبوت</a> · <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_09_1a.jpg" target="_blank" rel="noopener noreferrer">مصدر ساحة المعركة</a>. لم تُجرَ تعديلات على اللقطات.</p>
+<section class="hero" aria-labelledby="hero-title">
+<img class="hero-image" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Tears_of_Steel_frame_05_6a.jpg/1600px-Tears_of_Steel_frame_05_6a.jpg" alt="مشهد خيال علمي وحركة من فيلم Tears of Steel" fetchpriority="high">
+<div class="shell"><div class="hero-copy">
+<div class="kicker">NOKHBA CINEMA · NOW FEATURED</div>
+<h1 id="hero-title">عالم من الأكشن<br><span>والمغامرة</span></h1>
+<p>ادخل إلى عالم الصورة والحكاية. اكتشف أفلاماً أجنبية مترجمة للعربية، مع ترجمة واضحة ومزامنة ومصدر مشاهدة قانوني. نتحقق من الترجمة وحقوق العرض قبل إضافة أي فيلم إلى المكتبة.</p>
+<div class="actions"><a class="btn" href="#watch">▶ شاهد الآن</a><a class="btn secondary" href="./movies.html">ⓘ اكتشف المكتبة</a></div>
+</div></div>
+<div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>أعمال مختارة من مصادرها الرسمية</span></div>
 </section>
-<section class="section wrap"><div class="section-head"><div><h2>اختر عالمك السينمائي</h2><p>تصنيفات المكتبة التي نبنيها بعناية</p></div><span class="notice">مجاني للزائر</span></div>
-<div class="genre-row">
-<a class="genre" href="./movies.html"><strong>أكشن</strong><span>ACTION</span></a><a class="genre" href="./movies.html"><strong>مغامرة</strong><span>ADVENTURE</span></a><a class="genre" href="./movies.html"><strong>إثارة وتشويق</strong><span>THRILLER</span></a><a class="genre" href="./movies.html"><strong>خيال علمي</strong><span>SCI-FI</span></a>
-</div></section>
-<section class="section wrap"><div class="section-head"><div><h2>مكتبة نخبة</h2><p>نضيف الأفلام بعد التحقق من حق المشاهدة ومصدر العرض</p></div></div>
-<div class="empty"><div class="symbol">✦</div><h3>نجهّز لك مكتبة تستحق الانتظار</h3><p>لن نضع في الموقع فيلماً تجريبياً أو رابطاً مجهولاً. ستظهر الأفلام هنا عندما يتوفر مصدر قانوني موثوق يسمح بالمشاهدة.</p><a class="btn" href="./movies.html">تفاصيل المكتبة</a></div>
+
+<section class="section shell" id="watch" aria-labelledby="player-title">
+<div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>نضيف الأفلام المترجمة بعد التحقق من الترجمة وحقوق العرض</p></div><span class="section-link">NOKHBA PLAYER</span></div>
+<div class="player-panel">
+<div class="player-frame"><iframe src="https://www.youtube-nocookie.com/embed/UXqq0ZvbOnk?rel=0" title="CHARGE — Blender Studio official film" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<div class="player-info"><div class="kicker">FEATURED SHORT FILM</div><h3>CHARGE</h3><p>عينة تشغيل تجريبية من قناة Blender الرسمية. لم يتم التحقق من وجود ترجمة عربية لهذا الفيديو؛ لذلك لا نصنفه ضمن مكتبة الأفلام المترجمة.</p><a class="btn secondary" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer">فتح المصدر الرسمي ↗</a><div class="rights">المصدر: Blender Studio على YouTube. هذه عينة تقنية للمشغّل وليست بعدُ فيلماً معتمداً ضمن قائمة الأفلام المترجمة. لا نستضيف نسخة مستقلة منه.</div></div>
+</div>
 </section>
-<section class="section wrap"><div class="feature-grid">
-<div class="feature"><h3>مشاهدة بلا إزعاج</h3><p>سياسة نخبة: إذا توفرت إعلانات ممولة، تكون قبل بدء الفيلم فقط، دون فواصل أثناء المشاهدة.</p></div>
-<div class="feature"><h3>حقوق العرض أولاً</h3><p>لا نعرض فيلماً ولا نستخدم ملصقاً رسمياً إلا بعد التحقق من الترخيص أو الإذن ومصدره.</p></div>
-</div></section>
+
+<section class="section shell" aria-labelledby="featured-title">
+<div class="section-heading"><div><h2 id="featured-title">مختارات نخبة</h2><p>نماذج من المصادر المفتوحة — لا تُعد مترجمة إلا بعد التحقق</p></div><a class="section-link" href="./movies.html">كل المكتبة ←</a></div>
+<div class="featured-row">
+<a class="film-card" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>شاهد من صفحة المشروع الرسمية.</p></div></a>
+<a class="film-card" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق Sintel" loading="lazy"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>من مشاريع Blender المفتوحة.</p></div></a>
+<a class="film-card" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة فيلم CHARGE" loading="lazy"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>المشاهدة من قناة Blender الرسمية.</p></div></a>
+<a class="film-card" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة Agent 327" loading="lazy"><div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>المشاهدة من قناة Blender الرسمية.</p></div></a>
+</div>
+</section>
+
+<section class="section shell" id="categories" aria-labelledby="categories-title">
+<div class="section-heading"><div><h2 id="categories-title">اكتشف حسب النوع</h2><p>أبواب عالم نخبة السينمائي</p></div></div>
+<div class="categories"><a class="category" href="./movies.html"><b>أكشن</b><small>ACTION</small></a><a class="category" href="./movies.html"><b>مغامرة</b><small>ADVENTURE</small></a><a class="category" href="./movies.html"><b>خيال علمي</b><small>SCI-FI</small></a><a class="category" href="./movies.html"><b>وثائقي ورسوم متحركة</b><small>DOCUMENTARY · ANIMATION</small></a></div>
+</section>
+
+<section class="shell license-note"><strong>الترجمة والحقوق أولاً:</strong> الأولوية للأفلام الأجنبية ذات الترجمة العربية الفعلية والمتزامنة. لا نضع شارة «مترجم للعربية» إلا بعد التحقق من مسار الترجمة وجودته، ولا نعرض عملاً محمياً إلا من مصدر مرخّص أو بموافقة صاحبه. صور Tears of Steel وملصق Sintel من Wikimedia Commons؛ راجع <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">شروط CC BY 3.0</a> وصفحات الملفات للإسناد. قد تختلف إتاحة الفيديو حسب البلد أو إعدادات الناشر. الأعمال المعروضة حالياً نماذج قانونية أولية، ولا ندّعي أن جميعها مترجم للعربية.</section>
 </main>
-<footer><div class="wrap foot"><span>© NOKHBA CINEMA — الثقة قبل كل شيء</span><span>السينما · الاحترام · الحقوق</span></div></footer>
+<footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
 <script src="./pwa.js" defer></script>
-</body></html>
+</body>
+</html>
