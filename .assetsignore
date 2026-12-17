@@ -16,3 +16,4 @@ wrangler.jsonc
 .gitignore
 netlify.toml
 1795220101330(2)-1.jpg
+worker.mjs
