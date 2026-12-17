@@ -10,6 +10,12 @@
       "/api/archive/*"
     ]
   },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "nokhba-cinema-media"
+    }
+  ],
   "previews": {},
   "main": "./worker.mjs"
 }
