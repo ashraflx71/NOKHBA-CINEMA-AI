@@ -52,6 +52,9 @@ jobs:
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
 
+      - name: Test Archive commercial-license allowlist
+        run: node --test scripts/archive-license-policy.test.mjs
+
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
 
