@@ -47,6 +47,7 @@ jobs:
           node --check i18n.js
           node --check pwa.js
           node --check sw.js
+          node --check cinema-player-bridge.mjs
           node --check gateway/src/index.js
           node --check worker.mjs
 
@@ -77,6 +78,8 @@ jobs:
           test -f app.js
           test -f i18n.js
           test -f pwa.js
+          test -f cinema-player-bridge.mjs
+          test -f license-policy.mjs
 
       - name: Verify Arabic RTL document setup
         run: |
