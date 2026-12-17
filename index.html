@@ -101,27 +101,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="shell license-note"><strong>الترجمة والحقوق أولاً:</strong> الأولوية للأفلام الأجنبية ذات الترجمة العربية الفعلية والمتزامنة. لا نضع شارة «مترجم للعربية» إلا بعد التحقق من مسار الترجمة وجودته، ولا نعرض عملاً محمياً إلا من مصدر مرخّص أو بموافقة صاحبه. صور Tears of Steel وملصق Sintel من Wikimedia Commons؛ راجع <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">شروط CC BY 3.0</a> وصفحات الملفات للإسناد. قد تختلف إتاحة الفيديو حسب البلد أو إعدادات الناشر. الأعمال المعروضة حالياً نماذج قانونية أولية، ولا ندّعي أن جميعها مترجم للعربية.</section>
 </main>
 <footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
-<script type="module">
-import { isCommerciallyShareableLicense } from './license-policy.mjs';
-try {
-  const saved = JSON.parse(localStorage.getItem('nokhbaCinemaHomeSelection') || 'null');
-  if (saved && typeof saved.identifier === 'string' && /^[a-zA-Z0-9._-]+$/.test(saved.identifier) && isCommerciallyShareableLicense(saved.license)) {
-    const frame = document.querySelector('.player-frame iframe');
-    const title = document.querySelector('.player-info h3');
-    const description = document.querySelector('.player-info p');
-    const kicker = document.querySelector('.player-info .kicker');
-    const rights = document.querySelector('.player-info .rights');
-    if (frame) {
-      frame.src = 'https://archive.org/embed/' + encodeURIComponent(saved.identifier);
-      frame.title = 'مشغّل نخبة: ' + String(saved.title || 'فيلم مرخّص').slice(0, 120);
-    }
-    if (title) title.textContent = String(saved.title || saved.identifier).slice(0, 120);
-    if (description) description.textContent = 'يعرض الآن من مكتبة نخبة عبر Internet Archive. تحقق من توفر التشغيل في بلدك.';
-    if (kicker) kicker.textContent = 'المشاهدة داخل نخبة · ترخيص تجاري مسموح مبدئياً';
-    if (rights) rights.textContent = 'تم فحص رابط الترخيص آلياً كخطوة أولية فقط. يلزم التحقق اليدوي من صاحب الحقوق وشروط المادة قبل أي استخدام تجاري أو إعلاني.';
-  }
-} catch {}
-</script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>
