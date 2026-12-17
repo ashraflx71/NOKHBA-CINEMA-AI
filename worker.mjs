@@ -27,9 +27,92 @@ function cleanText(value, limit = 500) {
   return "";
 }
 
+async function serveSelfHostedFilm(request, env) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method Not Allowed", {
+      status: 405,
+      headers: { Allow: "GET, HEAD" },
+    });
+  }
+
+  const bucket = env?.MEDIA_BUCKET;
+  if (!bucket) {
+    return new Response("NOKHBA media storage is not configured yet.", {
+      status: 503,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+  const key = "tears-of-steel/tears-of-steel-1080p.webm";
+  if (request.method === "HEAD") {
+    const object = await bucket.head(key);
+    if (!object) return new Response("Not Found", { status: 404 });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set("Content-Type", "video/webm");
+    headers.set("Content-Length", String(object.size));
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Cache-Control", "public, max-age=86400");
+    headers.set("X-Content-Type-Options", "nosniff");
+    if (object.httpEtag) headers.set("ETag", object.httpEtag);
+    return new Response(null, { status: 200, headers });
+  }
+
+  let object;
+  try {
+    object = await bucket.get(key, {
+      range: request.headers.has("If-Range") ? undefined : request.headers,
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith("(10039)")) {
+      const metadata = await bucket.head(key);
+      if (!metadata) return new Response("Not Found", { status: 404 });
+      return new Response("Range Not Satisfiable", {
+        status: 416,
+        headers: { "Content-Range": "bytes */" + metadata.size },
+      });
+    }
+    throw error;
+  }
+
+  if (!object) return new Response("Not Found", { status: 404 });
+
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set("Content-Type", "video/webm");
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", "public, max-age=86400");
+  headers.set("X-Content-Type-Options", "nosniff");
+  if (object.httpEtag) headers.set("ETag", object.httpEtag);
+
+  const range = object.range;
+  if (
+    range &&
+    typeof range.offset === "number" &&
+    typeof range.length === "number" &&
+    range.length > 0 &&
+    range.length < object.size
+  ) {
+    const end = range.offset + range.length - 1;
+    headers.set("Content-Range", "bytes " + range.offset + "-" + end + "/" + object.size);
+    headers.set("Content-Length", String(range.length));
+    return new Response(object.body, { status: 206, headers });
+  }
+
+  headers.set("Content-Length", String(object.size));
+  return new Response(object.body, { status: 200, headers });
+}
+
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/media/tears-of-steel-1080p.webm") {
+      return serveSelfHostedFilm(request, env);
+    }
     if (!url.pathname.startsWith("/api/archive/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, 0);
 
