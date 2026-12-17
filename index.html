@@ -25,7 +25,39 @@ header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:
 footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:11px}.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 @media(max-width:680px){.hero{min-height:500px}.hero-art{object-position:58% center}.hero:after{background:linear-gradient(0deg,#08090d 0%,#08090de8 24%,#08090d55 70%,#08090d22 100%)}header{height:auto;min-height:72px;flex-wrap:wrap;padding:12px 0}.nav{order:3;width:100%;overflow:auto;gap:18px;padding:5px 0}.hero{min-height:430px}.hero-inner{padding:55px 0}.genre-row{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 
+.home-player{padding:34px 0 10px}.home-player-shell{background:#10121a;border:1px solid #d5b16c66;border-radius:12px;padding:18px;box-shadow:0 18px 55px #0008}.home-player-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.home-player-head h2{margin:0;font-size:23px}.home-player-head p{margin:4px 0 0;color:#aaa8b1;font-size:12px}.home-screen{aspect-ratio:16/9;max-height:570px;background:radial-gradient(ellipse at center,#29221b,#030407 68%);border:1px solid #b48a4955;border-radius:8px;overflow:hidden;display:grid;place-items:center}.home-screen iframe{width:100%;height:100%;border:0}.home-screen-placeholder{text-align:center;padding:24px;color:#d7c49e}.home-screen-placeholder strong{display:block;font-size:clamp(18px,3vw,25px);margin:10px 0;color:#f0d6a5}.home-screen-placeholder p{color:#bdb7ae;font-size:12px;line-height:2}.home-player-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.home-player-actions a{font-size:12px}.home-player-note{color:#aaa8b1;font-size:10px;line-height:1.8;margin:12px 0 0}@media(max-width:680px){.home-player-shell{padding:12px}.home-player-head h2{font-size:19px}}
 .action-stills{padding-top:18px}.stills-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.still-card{position:relative;display:block;min-height:240px;overflow:hidden;border:1px solid #d5b16c55;background:#11131a}.still-card img{display:block;width:100%;height:300px;object-fit:cover;transition:transform .45s,filter .3s;filter:brightness(.8)}.still-card:hover img{transform:scale(1.035);filter:brightness(1)}.still-card span{position:absolute;inset:auto 0 0;padding:30px 18px 16px;background:linear-gradient(transparent,#08090df2);display:flex;flex-direction:column;gap:4px}.still-card b{font:700 16px Georgia,serif;letter-spacing:1.5px;color:#f1d7a4}.still-card small{font-size:11px;color:#eee}.stills-credit{font-size:10px;color:#9e9ca4;line-height:1.8;margin-top:12px}@media(max-width:680px){.stills-grid{grid-template-columns:1fr}.still-card img{height:245px}}
+
+/* Large-screen cinematic presentation */
+@media(min-width:1200px){
+  .wrap{width:min(1500px,94%)}
+  header{height:88px}
+  .brand b{font-size:21px}
+  .nav{font-size:14px;gap:30px}
+  .hero{min-height: min(76vh,820px)}
+  .hero-inner{max-width:820px;padding:100px 0}
+  .hero h1{font-size:clamp(64px,6vw,92px);line-height:1.18}
+  .hero p{font-size:18px;max-width:680px}
+  .home-player.wrap{width:min(1600px,96%)}
+  .home-player{padding:54px 0 18px}
+  .home-player-shell{padding:28px;border-radius:18px;box-shadow:0 28px 90px #000a}
+  .home-player-head h2{font-size:32px}
+  .home-player-head p{font-size:14px}
+  .home-screen{aspect-ratio:16/9;min-height: min(72vh,900px);max-height:none;border-radius:12px}
+  .home-player-actions a{font-size:14px;padding:14px 26px}
+  .home-player-note{font-size:12px}
+  .section{padding:68px 0}
+  .section h2{font-size:32px}
+  .stills-grid{gap:24px}
+  .still-card img{height:380px}
+}
+@media(min-width:1800px){
+  .home-player.wrap{width:min(1760px,96%)}
+  .home-screen{min-height: min(76vh,1050px)}
+}
+@media(max-width:680px){
+  .home-screen{min-height:0;max-height:none;aspect-ratio:16/9}
+}
 </style>
 </head>
 <body>
@@ -41,6 +73,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:1
 <p>وجهتك لعالم الأكشن والمغامرة. تجربة مشاهدة مجانية، بتصميم أنيق، واحترام كامل لحقوق أصحاب الأفلام ومصادر العرض.</p>
 <div class="actions"><a class="btn" href="./movies.html">اكتشف مكتبة الأفلام</a><a class="btn secondary" href="./about.html">تعرف على نخبة</a></div>
 </div></div></section>
+<section class="home-player wrap" aria-labelledby="home-player-title"><div class="home-player-shell"><div class="home-player-head"><div><h2 id="home-player-title">مشغّل نخبة الرئيسي</h2><p>شاهد من هنا مباشرة — على الشاشة الرئيسية</p></div><span class="notice">16:9 · تشغيل مدمج</span></div><div class="home-screen" id="homeCinemaScreen"><div class="home-screen-placeholder"><div style="font-size:38px">▶</div><strong>شاشة نخبة السينمائية</strong><p id="homeCinemaMessage">اختر فيلماً مرخّصاً من مكتبة نخبة، وسيظهر تشغيله هنا في الصفحة الرئيسية.</p></div></div><div class="home-player-actions"><a class="btn" href="./movies.html">اختيار فيلم للمشاهدة</a><a class="btn secondary" href="./movies.html">تصفح مكتبة الأفلام</a></div><p class="home-player-note">لا يبدأ أي فيلم تلقائياً. لا يظهر في المشغّل إلا المحتوى الذي اجتاز فحص الترخيص داخل المكتبة. قد تحتاج إلى العودة لهذه الصفحة بعد اختيار الفيلم.</p></div></section>
 <section class="section wrap action-stills" aria-labelledby="action-stills-title">
  <div class="section-head"><div><h2 id="action-stills-title">مشاهد سينمائية تستحق الاكتشاف</h2><p>صور من أعمال مفتوحة ومصادر مشاهدة رسمية</p></div><span class="notice">أكشن · خيال · مغامرة</span></div>
  <div class="stills-grid">
@@ -72,5 +105,8 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9998a1;font-size:1
 </div></section>
 </main>
 <footer><div class="wrap foot"><span>© NOKHBA CINEMA — الثقة قبل كل شيء</span><span>السينما · الاحترام · الحقوق</span></div></footer>
-<script src="./pwa.js" defer></script>
+<script type="module">
+import { isCommerciallyShareableLicense } from './license-policy.mjs';
+(()=>{const screen=document.getElementById('homeCinemaScreen');const message=document.getElementById('homeCinemaMessage');try{const raw=localStorage.getItem('nokhbaCinemaHomeSelection');if(!raw)return;const item=JSON.parse(raw);if(!item||typeof item.identifier!=='string'||!/^[a-zA-Z0-9._-]+$/.test(item.identifier)||!isCommerciallyShareableLicense(item.license))return;screen.innerHTML='<iframe src="https://archive.org/embed/'+encodeURIComponent(item.identifier)+'" title="مشغل نخبة: '+String(item.title||'فيلم مرخّص').replace(/[&<>"']/g,'')+'" allow="fullscreen" allowfullscreen loading="lazy"></iframe>';if(message)message.textContent='يعرض الآن: '+String(item.title||item.identifier).slice(0,120)+' — من مكتبة نخبة.'}catch{} })();
+</script><script src="./pwa.js" defer></script>
 </body></html>
