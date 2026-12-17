@@ -1,92 +1,32 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08090d">
-<meta name="description" content="مكتبة نخبة سينما: أفلام مستقلة قصيرة من مصادرها الرسمية، مع توضيح الحقوق وروابط المشاهدة.">
-<title>مكتبة الأفلام | NOKHBA CINEMA</title>
-<link rel="stylesheet" href="./style.css">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090d">
+<meta name="description" content="مكتبة نخبة السينمائية: وثائقيات نادرة، رسوم متحركة، أسرار الكون وعجائب الخلق.">
+<title>مكتبة نخبة السينمائية | NOKHBA CINEMA</title><link rel="stylesheet" href="./style.css">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#08090d;color:#f5f0e8;font-family:Cairo,Arial,sans-serif}
-.wrap{width:min(1100px,92%);margin:auto}
-header{padding:18px 0;border-bottom:1px solid #ffffff20}
-a{color:#d8b775;text-decoration:none}
-.hero{text-align:center;padding:62px 15px 34px;background:radial-gradient(ellipse at top,#342318,#08090d 70%)}
-.hero small{color:#d8b775;letter-spacing:3px}
-.hero h1{font-size:clamp(32px,6vw,52px);margin:12px}
-.hero p{color:#b9b5b0;line-height:2;max-width:720px;margin:auto}
-.section-title{margin:34px 0 16px;color:#d8b775}
-.intro-note,.rights-note{margin:18px 0;padding:17px 19px;background:#17130f;border-right:3px solid #b38c50;color:#d8c8ad;font-size:13px;line-height:2}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:17px;margin-bottom:34px}
-.film{background:linear-gradient(145deg,#191a20,#101116);border:1px solid #ffffff20;border-radius:12px;padding:18px;min-height:270px;display:flex;flex-direction:column}
-.poster{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:radial-gradient(ellipse,#382b22,#08090d);margin-bottom:12px}
-.poster-fallback{width:100%;aspect-ratio:16/9;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,#49311d,#12131a 72%);display:grid;place-items:center;color:#d8b775;font:700 clamp(20px,3vw,30px) Georgia,serif;letter-spacing:2px;margin-bottom:12px}
-.film h3{margin:8px 0 4px;font-size:21px}
-.meta{font-size:12px;color:#d8b775;margin:4px 0 10px}
-.film p{color:#b9b5b0;font-size:14px;line-height:1.9;flex:1}
-.watch{display:inline-block;border:1px solid #8a7147;border-radius:7px;padding:10px 14px;text-align:center;margin-top:12px}
-.watch:hover{background:#d8b775;color:#111}
-.credit{font-size:11px;color:#a9a39a;line-height:1.8;margin-top:10px}
-.credit a{text-decoration:underline}
-footer{border-top:1px solid #ffffff20;padding:22px;color:#999;text-align:center;font-size:12px}
-@media(max-width:520px){.film{padding:14px}.hero{padding-top:45px}}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;background:#08090d;color:#f6f0e6;font-family:Cairo,Arial,sans-serif}.wrap{width:min(1120px,92%);margin:auto}header{padding:18px 0;border-bottom:1px solid #ffffff20}a{color:#d8b775}.hero{text-align:center;padding:55px 12px 32px;background:radial-gradient(ellipse at 50% 0,#382318,#08090d 72%)}.eyebrow{color:#d8b775;letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(30px,5vw,50px);margin:12px 0}.hero p{color:#bdb7ae;line-height:2;max-width:720px;margin:auto}.panel{background:#12131a;border:1px solid #ffffff20;border-radius:13px;padding:20px;margin:22px 0}.player{aspect-ratio:16/9;background:#030407;border:1px solid #b38c5055;border-radius:9px;overflow:hidden;display:grid;place-items:center}.player iframe{width:100%;height:100%;border:0}.placeholder{text-align:center;padding:25px;color:#d8c8ad}.placeholder strong{display:block;font-size:22px;color:#d8b775;margin:10px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.toolbar input,.toolbar select{flex:1;min-width:190px;background:#090a0e;color:#f6f0e6;border:1px solid #ffffff30;border-radius:7px;padding:12px;font:inherit}.btn{background:linear-gradient(120deg,#e4c98f,#b48a49);color:#17120b;border:0;border-radius:7px;padding:11px 20px;font:700 14px Cairo;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.status{color:#d8c8ad;font-size:13px;line-height:1.9;min-height:28px;margin-top:12px}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-top:18px}.item{background:#0b0c11;border:1px solid #ffffff20;border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:8px}.item h3{font-size:16px;margin:0;color:#f0d6a5}.item p{font-size:12px;color:#b9b5b0;line-height:1.8;margin:0;flex:1}.item small{color:#a99d8c}.item button{margin-top:6px}.notice{border-right:3px solid #b38c50;background:#1a1712;color:#d8c8ad;padding:14px 16px;line-height:2;font-size:12px;margin:20px 0}.ad-slot{border:1px dashed #796440;border-radius:8px;text-align:center;padding:13px;color:#968a78;font-size:11px;margin:16px 0}.ad-slot b{color:#d8b775;display:block;font-size:13px;margin-bottom:4px}footer{border-top:1px solid #ffffff20;padding:24px 0;color:#999;font-size:11px;margin-top:45px}@media(max-width:600px){.panel{padding:13px}.hero{padding-top:40px}.toolbar .btn{width:100%}}
+</style></head>
 <body>
-<header><div class="wrap"><a href="./index.html">← العودة إلى الرئيسية</a></div></header>
-<section class="hero">
-<small>NOKHBA CINEMA · OFFICIAL OPEN FILMS</small>
-<h1>مكتبة نخبة للأفلام</h1>
-<p>أعمال سينمائية حقيقية من صُنّاعها ومصادرها الرسمية. نبدأ بالأفلام المفتوحة والمستقلة التي يمكن مشاهدتها مجاناً، مع توضيح نوع العمل ومدته ومصدره.</p>
-</section>
+<header><div class="wrap"><a href="./index.html">← العودة إلى نخبة سينما</a></div></header>
+<section class="hero"><div class="eyebrow">NOKHBA CINEMA · CURATED KNOWLEDGE</div><h1>مكتبة نخبة السينمائية</h1><p>وثائقيات نادرة، رسوم متحركة، أسرار الكون، وآيات الله في خلقه. نعرض المصدر والترخيص بوضوح، ولا نضيف مادة لا نستطيع التحقق منها.</p></section>
 <main class="wrap">
-<div class="intro-note"><strong>تنبيه بصدق:</strong> هذه الدفعة الأولى تضم أفلاماً قصيرة وليست أفلاماً تجارية طويلة. لا نعرض أفلاماً حديثة محمية بحقوق النشر مجاناً دون ترخيص. نوسّع المكتبة فقط عندما نجد مصدراً قانونياً واضحاً.</div>
-<h2 class="section-title">أكشن وخيال علمي ومغامرة</h2>
-<section class="grid" aria-label="أفلام قصيرة من مصادرها الرسمية">
-<article class="film">
-<img class="poster" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق فيلم Tears of Steel — Blender Foundation" loading="lazy">
-<h3>Tears of Steel</h3><div class="meta">2012 · خيال علمي وحركة · نحو 12 دقيقة</div>
-<p>فيلم خيال علمي يجمع ممثلين حقيقيين ومؤثرات بصرية، في مواجهة تهديد تكنولوجي.</p>
-<a class="watch" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer">المشاهدة من صفحة الفيلم الرسمية ↗</a>
-<div class="credit">العمل من Blender Foundation. <a href="https://studio.blender.org/remixing/" target="_blank" rel="noopener noreferrer">سياسة تراخيص أعمال Blender ↗</a></div>
-</article>
-<article class="film">
-<img class="poster" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق فيلم Sintel — Blender Foundation" loading="lazy">
-<h3>Sintel</h3><div class="meta">2010 · فانتازيا ومغامرة · نحو 14 دقيقة</div>
-<p>رحلة فتاة تبحث عن تنين صغير؛ فيلم رسوم متحركة قصير من مشاريع Blender المفتوحة.</p>
-<a class="watch" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer">صفحة الفيلم الرسمية ↗</a>
-<div class="credit">ملصق الفيلم من Wikimedia Commons بترخيص CC BY 3.0. <a href="https://commons.wikimedia.org/wiki/File:Sintel_Poster_Paintover_clean.jpg" target="_blank" rel="noopener noreferrer">اعتماد الصورة ↗</a></div>
-</article>
-<article class="film">
-<div class="poster-fallback" aria-hidden="true">CHARGE</div>
-<h3>CHARGE</h3><div class="meta">2022 · أكشن وخيال علمي · نحو 3 دقائق</div>
-<p>في عالم يعاني نقص الطاقة، يتسلل رجل إلى مصنع بطاريات ويواجه روبوت حراسة خطيراً.</p>
-<a class="watch" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer">المشاهدة من قناة Blender الرسمية ↗</a>
-<div class="credit">الفيديو منشور على قناة Blender Studio الموثقة. <a href="https://studio.blender.org/blog/charge-premiere/" target="_blank" rel="noopener noreferrer">إعلان العرض الرسمي ↗</a></div>
-</article>
-<article class="film">
-<div class="poster-fallback" aria-hidden="true">AGENT 327</div>
-<h3>Agent 327: Operation Barbershop</h3><div class="meta">2017 · حركة وتجسس وكوميديا · نحو 4 دقائق</div>
-<p>عميل سري يدخل حلاقاً بحثاً عن معلومة، فتتحول المهمة إلى مواجهة سريعة.</p>
-<a class="watch" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer">المشاهدة من قناة Blender الرسمية ↗</a>
-<div class="credit">ترخيص العمل CC BY-ND وفق صفحة Blender Studio؛ لا نعدّل الفيلم. <a href="https://studio.blender.org/projects/agent-327/pages/about/" target="_blank" rel="noopener noreferrer">الترخيص والتعريف الرسمي ↗</a></div>
-</article>
-<article class="film">
-<div class="poster-fallback" aria-hidden="true">COSMOS</div>
-<h3>Cosmos Laundromat: First Cycle</h3><div class="meta">2015 · خيال علمي وفانتازيا · نحو 10 دقائق</div>
-<p>خروف يائس يلتقي بائعاً غريباً يعرض عليه فرصة غير متوقعة لتجربة حيوات متعددة.</p>
-<a class="watch" href="https://www.youtube.com/watch?v=Y-rmzh0PI3c" target="_blank" rel="noopener noreferrer">المشاهدة من قناة Blender الرسمية ↗</a>
-<div class="credit">مشروع مفتوح بترخيص Creative Commons Attribution 3.0. <a href="https://gooseberry.blender.org/license/" target="_blank" rel="noopener noreferrer">تفاصيل الترخيص ↗</a></div>
-</article>
-</section>
-<div class="rights-note"><strong>حقوق العرض والإعلانات:</strong> لا نستضيف نسخاً غير مصرح بها. روابط المشاهدة تفتح المصدر الرسمي لصاحب العمل. إعلان نخبة المباشر، عند التعاقد مع معلن، سيكون قبل الانتقال إلى المشاهدة فقط؛ لا نضع فواصل داخل الفيلم. لا يوجد حالياً إعلان ممول نشط أو دخل إعلاني مضمون.</div>
-<p style="color:#aaa;font-size:13px;line-height:2;margin:0 0 50px">الأفلام التجارية الطويلة لا تصبح مجانية لمجرد وجود رابط لها على الإنترنت. سنضيفها فقط من خدمة مرخّصة أو بموافقة صاحب الحقوق، مع التحقق من إتاحتها في بلد المشاهد.</p>
-</main>
-<footer>© NOKHBA CINEMA — الثقة قبل كل شيء</footer>
-<script src="./pwa.js" defer></script>
-</body>
-</html>
+<section class="panel" aria-labelledby="playerTitle"><h2 id="playerTitle">شاشة المشاهدة</h2><div class="player" id="player"><div class="placeholder"><div style="font-size:36px">▶</div><strong>مشغّل نخبة السينمائي</strong><span>ابحث عن مادة مرخّصة ثم اختر «شاهد داخل نخبة» لبدء التشغيل هنا.</span></div></div><div id="nowPlaying" class="status" aria-live="polite">لم يتم اختيار فيلم بعد.</div></section>
+<div class="ad-slot"><b>مساحة إعلانية مستقبلية</b>لا يوجد إعلان نشط حالياً. لن نعرض إعلاناً أو ندّعي وجود دخل قبل اعتماد شبكة إعلانية وقبول الموقع.</div>
+<section class="panel"><h2>اكتشف محتوى الأرشيف</h2><p style="color:#b9b5b0;line-height:1.9;font-size:13px">ابحث في مواد الفيديو المنشورة على Internet Archive. نتائج البحث ليست موافقة تلقائية على إعادة الاستخدام التجاري؛ نتحقق من بيانات الترخيص لكل مادة قبل تفعيل المشاهدة داخل المشغّل.</p>
+<div class="toolbar"><input id="query" type="search" placeholder="مثال: space documentary أو nature"><select id="category" aria-label="نوع المحتوى"><option value="all">كل الأقسام</option><option value="documentary">وثائقيات</option><option value="animation">رسوم متحركة</option><option value="space">الكون والفضاء</option><option value="nature">الطبيعة وعجائب الخلق</option></select><button class="btn" id="searchBtn">ابحث في الأرشيف</button></div><div id="status" class="status" aria-live="polite">اكتب كلمة بحث ثم اضغط «ابحث في الأرشيف».</div><div id="results" class="results"></div></section>
+<div class="notice"><b>الأمانة والحقوق:</b> نستبعد تراخيص NonCommercial من أي خطة ربح إعلاني، ونتجنب المواد مجهولة الحقوق. وجود المادة في الأرشيف لا يعني أنها ملكية عامة. يجب مراجعة شروط كل مادة ومصدرها قبل تحقيق الدخل.</div>
+</main><footer><div class="wrap">© NOKHBA CINEMA — الصدق وحقوق أصحاب الأعمال أولاً · مصدر البحث: Internet Archive</div></footer>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const categoryTerms={all:'',documentary:' AND (subject:documentary OR title:documentary)',animation:' AND (subject:animation OR subject:cartoon OR title:animation)',space:' AND (subject:space OR subject:astronomy OR title:universe)',nature:' AND (subject:nature OR subject:wildlife OR title:nature)'};
+function commercialLicense(url){if(!url)return false;const u=url.toLowerCase();if(/creativecommons\.org\/(licenses|publicdomain)\/(by|by-sa|zero|mark)/.test(u))return !/(by-nc|noncommercial|nc-sa|nc-nd)/.test(u);return false}
+async function searchArchive(){const q=$('#query').value.trim();if(!q){$('#status').textContent='اكتب موضوعاً للبحث أولاً.';return}$('#searchBtn').disabled=true;$('#status').textContent='جارٍ البحث في فهرس Internet Archive…';$('#results').innerHTML='';
+try{const query='mediatype:movies AND ('+q.replace(/[():]/g,' ')+')'+categoryTerms[$('#category').value];const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&rows=18&page=1&output=json';const res=await fetch(url);if(!res.ok)throw new Error('تعذر الوصول إلى خدمة البحث');const data=await res.json();const docs=data.response?.docs||[];if(!docs.length){$('#status').textContent='لم نعثر على نتائج بهذه الكلمات. جرّب عبارة إنجليزية أقصر.';return}
+$('#status').textContent='تم العثور على '+docs.length+' نتيجة. جارٍ فحص بيانات الترخيص…';const checked=await Promise.all(docs.map(async d=>{try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(d.identifier));const m=await r.json();const md=m.metadata||{};return {...d,license:md.licenseurl||md.license||'',mediatype:md.mediatype||''}}catch{return {...d,license:'',mediatype:''}}}));
+const list=checked.filter(x=>x.mediatype==='movies'||!x.mediatype);window.__nokhbaResults=list;$('#results').innerHTML=list.map((x,i)=>'<article class="item"><h3>'+esc(x.title||x.identifier)+'</h3><small>'+esc(x.year||'السنة غير محددة')+'</small><p>'+esc(String(x.description||'لا يوجد وصف متاح.').replace(/<[^>]*>/g,' ').slice(0,230))+'</p><small>الترخيص: '+esc(x.license||'غير موضح')+'</small>'+(commercialLicense(x.license)?'<button class="btn" data-index="'+i+'">شاهد داخل نخبة</button>':'<small style="color:#d5a16d">لم يُفعّل المشغّل: الترخيص التجاري غير مثبت.</small>')+'</article>').join('');
+$('#results').querySelectorAll('button[data-index]').forEach(b=>b.addEventListener('click',()=>play(window.__nokhbaResults[Number(b.dataset.index)])));$('#status').textContent='اكتمل فحص النتائج. لا تُفعّل المشاهدة المدمجة إلا للمواد ذات الترخيص الواضح المناسب.';
+}catch(e){$('#status').textContent='تعذر إكمال البحث الآن: '+e.message+'. يمكنك زيارة archive.org والبحث يدوياً.'}finally{$('#searchBtn').disabled=false}}
+function play(item){const id=String(item.identifier||'');if(!/^[a-zA-Z0-9._-]+$/.test(id))return;if(!commercialLicense(item.license)){ $('#nowPlaying').textContent='تم منع التشغيل المدمج لأن الترخيص التجاري غير مثبت.';return}$('#player').innerHTML='<iframe src="https://archive.org/embed/'+encodeURIComponent(id)+'" title="'+esc(item.title||id)+'" allow="fullscreen" allowfullscreen loading="lazy"></iframe>';$('#nowPlaying').textContent='يعرض الآن: '+(item.title||id)+' — المصدر: Internet Archive. الترخيص: '+item.license;$('#playerTitle').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#searchBtn').addEventListener('click',searchArchive);$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')searchArchive()});
+</script><script src="./pwa.js" defer></script></body></html>
