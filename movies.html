@@ -37,7 +37,7 @@
 <div class="notice"><b>الأمانة والحقوق:</b> نستبعد تراخيص NonCommercial من أي خطة ربح إعلاني، ونتجنب المواد مجهولة الحقوق. وجود المادة في الأرشيف لا يعني أنها ملكية عامة. يجب مراجعة شروط كل مادة ومصدرها قبل تحقيق الدخل.</div>
 </main><footer><div class="wrap">© NOKHBA CINEMA — الصدق وحقوق أصحاب الأعمال أولاً · مصدر البحث: Internet Archive</div></footer>
 <script type="module">
-import { isCommerciallyShareableLicense } from './license-policy.js';
+import { isCommerciallyShareableLicense } from './license-policy.mjs';
 const commercialLicense = isCommerciallyShareableLicense;
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const categoryTerms={all:'',documentary:' AND (subject:documentary OR title:documentary)',animation:' AND (subject:animation OR subject:cartoon OR title:animation)',space:' AND (subject:space OR subject:astronomy OR title:universe)',nature:' AND (subject:nature OR subject:wildlife OR title:nature)'};
