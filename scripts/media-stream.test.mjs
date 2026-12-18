@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
 import { createHandler } from "../worker.mjs";
 
 function makeEnv(assetResponse) {
@@ -14,6 +15,16 @@ function makeEnv(assetResponse) {
     },
   };
 }
+
+test("homepage and movie library reference the committed root-level video asset", () => {
+  const videoPath = new URL("../Sintel_webm_extract.webm", import.meta.url);
+  const homepage = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const library = readFileSync(new URL("../movies.html", import.meta.url), "utf8");
+
+  assert.ok(statSync(videoPath).size > 100_000, "the licensed video asset must be present and non-empty");
+  assert.match(homepage, /<source src="\/Sintel_webm_extract\.webm" type="video\/webm">/);
+  assert.match(library, /<source src="\/Sintel_webm_extract\.webm" type="video\/webm">/);
+});
 
 test("same-origin media route serves the static video asset without R2", async () => {
   const env = makeEnv(async () => new Response("licensed-video", {
