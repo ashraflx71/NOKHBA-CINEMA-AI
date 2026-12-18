@@ -27,9 +27,11 @@ function cleanText(value, limit = 500) {
   return "";
 }
 
+
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/media/")) return env.ASSETS.fetch(request);
     if (!url.pathname.startsWith("/api/archive/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, 0);
 
