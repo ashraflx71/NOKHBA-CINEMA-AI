@@ -95,12 +95,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <div class="player-panel">
 <div class="player-frame" id="cinemaPlayerFrame">
 <video id="cinemaVideo" controls playsinline preload="metadata" poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg">
-<source src="/media/sintel-extract.webm" type="video/webm">
+<source src="/Sintel_webm_extract.webm" type="video/webm">
 متصفحك لا يدعم تشغيل فيديو WebM.
 </video>
 <button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button>
 </div>
-<div class="player-info"><div class="kicker">اختبار تشغيل داخلي · مقتطف مرخّص</div><h3>Sintel · مقتطف تجريبي</h3><p>مقتطف مدته دقيقة و22 ثانية من فيلم الرسوم المتحركة المفتوح Sintel، بدقة 640×360 وحجم يقارب 7.4 ميجابايت. يُستخدم لاختبار المشغّل الداخلي فقط، وليس الفيلم الكامل.</p><p id="filmAvailability" class="rights" role="status">ملف الفيلم لم يُرفع بعد إلى مخزن نخبة؛ لن نعرضه على أنه جاهز قبل اكتمال الرفع واختبار التشغيل.</p><div class="rights">الترخيص: Creative Commons Attribution 3.0 (CC BY 3.0). الإسناد: © copyright Blender Foundation www.sintel.org. هذا المقتطف لا يتضمن ترجمة عربية موثقة؛ لذلك لا نضع شارة «مترجم».</div></div>
+<div class="player-info"><div class="kicker">اختبار تشغيل داخلي · مقتطف مرخّص</div><h3>Sintel · مقتطف تجريبي</h3><p>مقتطف مدته دقيقة و22 ثانية من فيلم الرسوم المتحركة المفتوح Sintel، بدقة 640×360 وحجم يقارب 7.4 ميجابايت. يُستخدم لاختبار المشغّل الداخلي فقط، وليس الفيلم الكامل.</p><p id="filmAvailability" class="rights" role="status">جارٍ التحقق من تحميل المقتطف التجريبي من ملفات نخبة.</p><div class="rights">الترخيص: Creative Commons Attribution 3.0 (CC BY 3.0). الإسناد: © copyright Blender Foundation www.sintel.org. هذا المقتطف لا يتضمن ترجمة عربية موثقة؛ لذلك لا نضع شارة «مترجم».</div></div>
 </div>
 </section>
 
@@ -130,7 +130,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
   const availability = document.getElementById("filmAvailability");
   if (video && availability) {
     video.addEventListener("loadedmetadata", () => { availability.textContent = "تم تحميل المقطع التجريبي المرخّص داخل نخبة. يمكنك بدء المشاهدة."; });
-    video.addEventListener("error", () => { availability.textContent = "المقطع التجريبي غير متاح داخل نخبة حالياً؛ لم يتم تأكيد رفع الملف بعد."; });
+    video.addEventListener("error", () => { availability.textContent = "تعذر تحميل المقتطف التجريبي من ملفات نخبة. نراجع مسار الملف أو حالة النشر."; });
   }
   if (!frame || !button) return;
   const updateLabel = () => {
