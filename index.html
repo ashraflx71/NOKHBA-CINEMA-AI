@@ -69,6 +69,84 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 .player-fullscreen:hover{background:#d51e2b}
 .player-frame:fullscreen .player-fullscreen{top:18px;left:18px}
 @media(max-width:600px){.player-fullscreen{top:7px;left:7px;padding:8px 10px;font-size:11px}}
+
+/* Owner-approved layout: full-bleed hero, borderless player, readable copy below */
+.hero{
+  width:100%;
+  min-height:clamp(700px,86vh,980px);
+  background:#070b12;
+}
+.hero-image{
+  opacity:1;
+  object-position:center 43%;
+  filter:saturate(1.12) contrast(1.06);
+}
+.hero:before{
+  background:linear-gradient(270deg,#070b12 0%,#070b12d9 20%,#070b1260 48%,#070b1208 100%),linear-gradient(0deg,#070b12 0%,transparent 25%,#070b1210 100%);
+}
+.hero-copy{width:min(780px,65%);padding:110px 0 140px}
+.hero h1{font-size:clamp(64px,8.5vw,120px);line-height:1.08}
+.hero p{font-size:clamp(18px,1.55vw,22px);line-height:2.15;max-width:680px}
+.player-panel{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.player-frame{
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:0;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  background:#000;
+  box-shadow:none;
+}
+.player-frame video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.player-info{
+  width:100%;
+  padding:24px 0 8px;
+  margin:0;
+  display:block;
+}
+.player-info .kicker{font-size:16px}
+.player-info h3{font-size:clamp(28px,3.2vw,42px);line-height:1.5;margin:8px 0 12px}
+.player-info p{font-size:clamp(17px,1.45vw,21px);line-height:2.15;color:#e0e5ec;max-width:1100px}
+.player-info .rights{font-size:15px;line-height:2.1;color:#e0cfaa}
+.section-heading h2{font-size:clamp(28px,3.2vw,38px)}
+.section-heading p,.section-link{font-size:16px}
+@media(max-width:850px){
+ .hero{min-height:680px}
+ .hero-copy{width:78%;padding:90px 0 120px}
+ .player-info{padding-top:20px}
+}
+@media(max-width:600px){
+ .hero{min-height:620px}
+ .hero-image{object-position:58% center}
+ .hero-copy{width:100%;padding:0 0 82px}
+ .hero h1{font-size:clamp(50px,13vw,72px)}
+ .hero p{font-size:16px;line-height:2.1}
+ .player-panel{padding:0}
+ .player-frame{width:100%;aspect-ratio:16/9;border-radius:0}
+ .player-info{padding:18px 0 8px}
+ .player-info .kicker{font-size:14px}
+ .player-info h3{font-size:26px}
+ .player-info p{font-size:16px;line-height:2.1}
+ .player-info .rights{font-size:14px}
+ .section-heading h2{font-size:24px}
+ .section-heading p,.section-link{font-size:13px}
+}
+
 </style>
 </head>
 <body>
