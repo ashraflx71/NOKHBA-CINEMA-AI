@@ -81,7 +81,8 @@ async function serveVideoAsset(request, env) {
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === VIDEO_ASSET_PATH && ["GET", "HEAD"].includes(request.method)) return serveVideoAsset(request, env);\n    if (url.pathname.startsWith("/media/")) return env.ASSETS.fetch(request);
+    if (url.pathname === VIDEO_ASSET_PATH && ["GET", "HEAD"].includes(request.method)) return serveVideoAsset(request, env);
+    if (url.pathname.startsWith("/media/")) return env.ASSETS.fetch(request);
     if (!url.pathname.startsWith("/api/archive/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, 0);
 
