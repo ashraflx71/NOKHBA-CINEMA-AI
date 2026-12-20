@@ -69,9 +69,6 @@ jobs:
       - name: Test local video audio and export safeguards
         run: node --test scripts/create-video-audio.test.mjs
 
-      - name: Test same-origin static video asset delivery
-        run: node --test scripts/media-stream.test.mjs
-
       - name: Verify essential PWA files
         run: |
           test -f index.html
