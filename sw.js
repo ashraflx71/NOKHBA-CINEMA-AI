@@ -23,7 +23,6 @@ const APP_SHELL = [
   "./app.js",
   "./i18n.js",
   "./pwa.js",
-  "./cinema-player-bridge.mjs",
   "./license-policy.mjs",
   "./manifest.json",
   "./film-strip-logo.svg",
