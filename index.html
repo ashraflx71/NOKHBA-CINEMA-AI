@@ -162,14 +162,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>أعمال مختارة من مصادرها الرسمية</span></div>
 </section>
 
-<section class="section shell" id="watch" aria-labelledby="player-title">
-<div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>عمل مفتوح مع مسار ترجمة عربية جزئي</p></div><span class="section-link">NOKHBA PLAYER</span></div>
-<div class="player-panel">
-<div class="player-frame" id="cinemaPlayerFrame"><video id="cinemaVideo" controls playsinline preload="metadata" poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/800px-Sintel_Poster_Paintover_clean.jpg"><source src="/Sintel_webm_extract.webm" type="video/webm">متصفحك لا يدعم تشغيل فيديو WebM.</video><button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button></div>
-<div class="player-info"><div class="kicker">مشاهدة داخل نخبة · فيديو مستضاف على الموقع</div><h3>Sintel — مقتطف سينمائي</h3><p>شاهد مقتطفاً من فيلم Sintel لمؤسسة Blender Foundation مباشرة داخل مشغّل نخبة، دون تحويلك إلى موقع آخر. هذا المقتطف لا يحتوي على ترجمة عربية مدمجة؛ لا نضع علامة «مترجم» إلا عند التحقق من مسار ترجمة فعلي.</p><a class="btn secondary" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer">المصدر الرسمي للفيلم ↗</a><div class="rights">Sintel من Blender Foundation، بترخيص Creative Commons Attribution 3.0 (CC BY 3.0). هذا مقتطف للعرض مع الإسناد؛ راجع المصدر الرسمي وشروط الترخيص قبل أي إعادة استخدام تجارية.</div></div>
-</div>
-</section>
-
 <section class="section shell" aria-labelledby="featured-title">
 <div class="section-heading"><div><h2 id="featured-title">مختارات نخبة</h2><p>نماذج من المصادر المفتوحة — لا تُعد مترجمة إلا بعد التحقق</p></div><a class="section-link" href="./movies.html">كل المكتبة ←</a></div>
 <div class="featured-row">
@@ -188,63 +180,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="shell license-note"><strong>الترجمة والحقوق أولاً:</strong> الأولوية للأفلام الأجنبية ذات الترجمة العربية الفعلية والمتزامنة. لا نضع شارة «مترجم للعربية» إلا بعد التحقق من مسار الترجمة وجودته، ولا نعرض عملاً محمياً إلا من مصدر مرخّص أو بموافقة صاحبه. صورة الواجهة: <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_00_1c.jpg" target="_blank" rel="noopener noreferrer">Tears of Steel frame 00 1c.jpg</a> — Blender Foundation / Project Mango، بترخيص <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. وملصق Sintel وصور Tears of Steel الإضافية من Wikimedia Commons؛ راجع صفحات الملفات لمعرفة إسناد كل صورة. قد تختلف إتاحة الفيديو حسب البلد أو إعدادات الناشر. الأعمال المعروضة حالياً نماذج قانونية أولية، ولا ندّعي أن جميعها مترجم للعربية.</section>
 </main>
 <footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
-<script>
-(() => {
-  const frame = document.getElementById("cinemaPlayerFrame");
-  const video = document.getElementById("cinemaVideo");
-  const button = document.getElementById("playerFullscreen");
-  if (!frame || !video || !button) return;
-
-  const isVideoFullscreen = () => Boolean(video.webkitDisplayingFullscreen);
-  const isFrameFullscreen = () => document.fullscreenElement === frame;
-  const updateLabel = () => {
-    const active = isFrameFullscreen() || isVideoFullscreen();
-    button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
-    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
-  };
-
-  button.addEventListener("click", async () => {
-    try {
-      if (isFrameFullscreen()) {
-        await document.exitFullscreen();
-        return;
-      }
-      if (isVideoFullscreen() && typeof video.webkitExitFullscreen === "function") {
-        video.webkitExitFullscreen();
-        return;
-      }
-
-      // iPhone/iPad Safari supports native fullscreen on the video element,
-      // but may not support fullscreen on a surrounding DIV.
-      if (!document.fullscreenEnabled && typeof video.webkitEnterFullscreen === "function") {
-        video.webkitEnterFullscreen();
-        return;
-      }
-
-      if (typeof frame.requestFullscreen === "function") {
-        await frame.requestFullscreen();
-        return;
-      }
-
-      if (typeof video.webkitEnterFullscreen === "function") {
-        video.webkitEnterFullscreen();
-        return;
-      }
-
-      button.textContent = "استخدم زر ملء الشاشة داخل أدوات الفيديو";
-    } catch {
-      if (typeof video.webkitEnterFullscreen === "function") {
-        try { video.webkitEnterFullscreen(); return; } catch {}
-      }
-      button.textContent = "تعذر ملء الشاشة؛ استخدم زر التكبير داخل الفيديو";
-    }
-  });
-
-  document.addEventListener("fullscreenchange", updateLabel);
-  video.addEventListener("webkitbeginfullscreen", updateLabel);
-  video.addEventListener("webkitendfullscreen", updateLabel);
-})();
-</script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>
