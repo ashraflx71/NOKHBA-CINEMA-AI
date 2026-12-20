@@ -39,7 +39,7 @@ async function serveVideoAsset(request, env) {
   const bytes = new Uint8Array(await asset.arrayBuffer());
   const size = bytes.byteLength;
   const range = request.headers.get("Range") || "";
-  const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
   const headers = new Headers(asset.headers);
   headers.set("Accept-Ranges", "bytes");
 
