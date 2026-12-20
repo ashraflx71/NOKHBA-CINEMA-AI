@@ -30,7 +30,9 @@
 .hero-note{position:absolute;bottom:19px;right:3%;left:3%;display:flex;justify-content:space-between;gap:12px;color:#d4d8df;font-size:10px}
 .section{padding:38px 0 20px}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}.section-heading h2{margin:0;font-size:23px}.section-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}.section-link{color:var(--gold);font-size:12px;white-space:nowrap}
 .player-panel{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:22px;padding:18px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(130deg,#111a27,#0b111a)}
-.player-frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.player-frame iframe{width:100%;height:100%;border:0;display:block}.player-info{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}.player-info .kicker{font-size:10px}.player-info h3{font-size:25px;line-height:1.45;margin:9px 0}.player-info p{color:#b7c0cc;font-size:12px;line-height:2}.rights{font-size:10px;color:#d4c29d;line-height:1.9;margin-top:12px}
+.player-frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.player-frame iframe,.player-frame video{width:100%;height:100%;border:0;display:block}
+.player-frame video{background:#000;object-fit:contain}
+.player-frame video:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.player-info{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}.player-info .kicker{font-size:10px}.player-info h3{font-size:25px;line-height:1.45;margin:9px 0}.player-info p{color:#b7c0cc;font-size:12px;line-height:2}.rights{font-size:10px;color:#d4c29d;line-height:1.9;margin-top:12px}
 .featured-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.film-card{min-width:0;overflow:hidden;border:1px solid #ffffff20;border-radius:8px;background:#0f1722;transition:transform .25s,border-color .25s}.film-card:hover{transform:translateY(-4px);border-color:#d5b16c88}.film-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#161d28}.film-meta{padding:12px}.film-meta small{color:var(--gold);font-size:10px}.film-meta h3{margin:4px 0;font-size:16px}.film-meta p{margin:0;color:#aab3c0;font-size:11px;line-height:1.8}
 .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.category{min-height:115px;padding:18px;display:flex;flex-direction:column;justify-content:end;border:1px solid #ffffff20;border-radius:7px;background:linear-gradient(140deg,#1a2635,#0d131e)}.category b{font-size:17px}.category small{color:var(--gold);letter-spacing:1.5px;font-size:10px}
 .license-note{padding:18px;border-right:3px solid var(--gold);background:#101722;color:#b9c2ce;font-size:11px;line-height:2;margin:30px 0 45px}.license-note a{color:var(--gold);text-decoration:underline}
@@ -165,8 +167,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="section shell" id="watch" aria-labelledby="player-title">
 <div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>عمل مفتوح مع مسار ترجمة عربية جزئي</p></div><span class="section-link">NOKHBA PLAYER</span></div>
 <div class="player-panel">
-<div class="player-frame" id="cinemaPlayerFrame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل ويكيميديا مع مسار ترجمة عربية شامية جزئي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe><button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button></div>
-<div class="player-info"><div class="kicker">ترجمة عربية شامية متاحة جزئياً · apc</div><h3>Cosmos Laundromat: First Cycle</h3><p>فيلم رسوم متحركة وخيال علمي من Blender Foundation، مدته نحو 12 دقيقة. يتوفر له مسار ترجمة عربية شامية (apc) على ويكيميديا كومنز، لكن التغطية ليست كاملة: تظهر المقاطع الحوارية حتى نحو الدقيقة السادسة، ثم توجد فجوات طويلة قبل عناوين النهاية. من قائمة CC اختر العربية الشامية (apc) لمشاهدة المقاطع المترجمة.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm" target="_blank" rel="noopener noreferrer">مصدر الفيلم والترجمة ↗</a><div class="rights">الفيلم بترخيص CC BY-SA 3.0. الترجمة العربية الشامية منشورة على ويكيميديا كومنز باسم FunLater. نعرض المشغّل الرسمي المستضاف على Commons ولا نعيد استضافة الفيديو.</div></div>
+<div class="player-frame" id="cinemaPlayerFrame">
+<video controls playsinline webkit-playsinline preload="metadata" poster="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/960px-Sintel_Poster_Paintover_clean.jpg" aria-label="مقطع Sintel للاختبار">
+<source src="https://upload.wikimedia.org/wikipedia/commons/2/25/Sintel_webm_extract.webm" type="video/webm">
+عذراً، متصفحك لا يدعم تشغيل فيديو WebM. افتح مصدر الفيلم من الرابط أسفل المشغّل.
+</video>
+</div>
+<div class="player-info"><div class="kicker">اختبار المشغّل · فيديو وصوت WebM</div><h3>Sintel — مقطع تجريبي</h3><p>مقطع مدته نحو 82 ثانية بدقة 640×360، بصوت مدمج. يستخدم مشغّل HTML5 الأصلي مع أزرار التحكم المدمجة ودعم العرض داخل الصفحة وملء الشاشة على الهواتف.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Sintel_webm_extract.webm" target="_blank" rel="noopener noreferrer">مصدر الفيديو والترخيص ↗</a><div class="rights">الفيلم من Durian Open Movie Project / Blender Foundation، بترخيص Creative Commons Attribution 3.0 (CC BY 3.0). يُنسب العمل إلى أصحابه مع رابط الترخيص.</div></div>
 </div>
 </section>
 
@@ -188,28 +195,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="shell license-note"><strong>الترجمة والحقوق أولاً:</strong> الأولوية للأفلام الأجنبية ذات الترجمة العربية الفعلية والمتزامنة. لا نضع شارة «مترجم للعربية» إلا بعد التحقق من مسار الترجمة وجودته، ولا نعرض عملاً محمياً إلا من مصدر مرخّص أو بموافقة صاحبه. صورة الواجهة: <a href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_00_1c.jpg" target="_blank" rel="noopener noreferrer">Tears of Steel frame 00 1c.jpg</a> — Blender Foundation / Project Mango، بترخيص <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. وملصق Sintel وصور Tears of Steel الإضافية من Wikimedia Commons؛ راجع صفحات الملفات لمعرفة إسناد كل صورة. قد تختلف إتاحة الفيديو حسب البلد أو إعدادات الناشر. الأعمال المعروضة حالياً نماذج قانونية أولية، ولا ندّعي أن جميعها مترجم للعربية.</section>
 </main>
 <footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
-<script>
-(() => {
-  const frame = document.getElementById("cinemaPlayerFrame");
-  const button = document.getElementById("playerFullscreen");
-  if (!frame || !button) return;
-  const updateLabel = () => {
-    const active = document.fullscreenElement === frame;
-    button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
-    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
-  };
-  button.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement === frame) await document.exitFullscreen();
-      else if (frame.requestFullscreen) await frame.requestFullscreen();
-      else button.textContent = "استخدم زر التكبير داخل الفيديو";
-    } catch {
-      button.textContent = "استخدم زر التكبير داخل الفيديو";
-    }
-  });
-  document.addEventListener("fullscreenchange", updateLabel);
-})();
-</script>
 <script src="./pwa.js" defer></script>
 </body>
 </html>
