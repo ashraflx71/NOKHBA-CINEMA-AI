@@ -140,6 +140,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
  .category b{font-size:17px}
 }
 
+.player-frame{position:relative;min-width:0;background:#000}.player-frame video{display:block;width:100%;height:100%;max-height:72vh;aspect-ratio:16/9;object-fit:contain;background:#000}.player-frame:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;display:grid;place-items:center;background:#000}.player-frame:fullscreen video{width:100%;height:100%;max-height:100vh;object-fit:contain}
 </style>
 </head>
 <body>
@@ -165,9 +166,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <section class="section shell" id="watch" aria-labelledby="player-title">
 <div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>عمل مفتوح مع مسار ترجمة عربية جزئي</p></div><span class="section-link">NOKHBA PLAYER</span></div>
 <div class="player-panel">
-<div class="player-frame" id="cinemaPlayerFrame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل ويكيميديا مع مسار ترجمة عربية شامية جزئي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe><button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button></div>
-<div class="player-info"><div class="kicker">ترجمة عربية شامية متاحة جزئياً · apc</div><h3>Cosmos Laundromat: First Cycle</h3><p>فيلم رسوم متحركة وخيال علمي من Blender Foundation، مدته نحو 12 دقيقة. يتوفر له مسار ترجمة عربية شامية (apc) على ويكيميديا كومنز، لكن التغطية ليست كاملة: تظهر المقاطع الحوارية حتى نحو الدقيقة السادسة، ثم توجد فجوات طويلة قبل عناوين النهاية. من قائمة CC اختر العربية الشامية (apc) لمشاهدة المقاطع المترجمة.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm" target="_blank" rel="noopener noreferrer">مصدر الفيلم والترجمة ↗</a><div class="rights">الفيلم بترخيص CC BY-SA 3.0. الترجمة العربية الشامية منشورة على ويكيميديا كومنز باسم FunLater. نعرض المشغّل الرسمي المستضاف على Commons ولا نعيد استضافة الفيديو.</div></div>
-</div>
+<div class="player-frame" id="cinemaPlayerFrame"><video id="cinemaVideo" controls playsinline preload="metadata" poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" aria-label="مقتطف مرخّص من فيلم Sintel"><source src="/Sintel_webm_extract.webm" type="video/webm">متصفحك لا يدعم تشغيل فيديو WebM.</video></div>
+<div class="player-info"><div class="kicker">مقتطف مرخّص · تشغيل داخلي</div><h3>Sintel — مقتطف تجريبي</h3><p>مشاهدة مباشرة داخل نخبة سينما لمقتطف مدته دقيقة و22 ثانية من فيلم Sintel، بدقة 640×360. هذا مقتطف اختباري وليس الفيلم الكامل، ولا يحتوي على ترجمة عربية؛ لن نضع وصف «مترجم» دون تحقق.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Sintel_webm_extract.webm" target="_blank" rel="noopener noreferrer">المصدر والترخيص ↗</a><div class="rights">© Blender Foundation — www.sintel.org · مرخّص بموجب Creative Commons Attribution 3.0 (CC BY 3.0). مقتطف للعرض التجريبي مع الإسناد.</div></div>
 </section>
 
 <section class="section shell" aria-labelledby="featured-title">
@@ -190,24 +190,15 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <footer><div class="shell foot"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
 <script>
 (() => {
-  const frame = document.getElementById("cinemaPlayerFrame");
-  const button = document.getElementById("playerFullscreen");
-  if (!frame || !button) return;
-  const updateLabel = () => {
-    const active = document.fullscreenElement === frame;
-    button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
-    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
-  };
-  button.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement === frame) await document.exitFullscreen();
-      else if (frame.requestFullscreen) await frame.requestFullscreen();
-      else button.textContent = "استخدم زر التكبير داخل الفيديو";
-    } catch {
-      button.textContent = "استخدم زر التكبير داخل الفيديو";
-    }
-  });
-  document.addEventListener("fullscreenchange", updateLabel);
+  const video = document.getElementById("cinemaVideo");
+  if (!video) return;
+  video.addEventListener("error", () => {
+    const note = document.createElement("p");
+    note.className = "rights";
+    note.setAttribute("role", "status");
+    note.textContent = "تعذر تحميل المقتطف. تحقق من الاتصال أو أعد المحاولة لاحقاً.";
+    video.parentElement.insertAdjacentElement("afterend", note);
+  }, { once: true });
 })();
 </script>
 <script src="./pwa.js" defer></script>
