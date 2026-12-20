@@ -28,10 +28,60 @@ function cleanText(value, limit = 500) {
 }
 
 
+const VIDEO_ASSET_PATH = "/Sintel_webm_extract.webm";
+
+async function serveVideoAsset(request, env) {
+  const method = request.method === "HEAD" ? "HEAD" : "GET";
+  const assetRequest = new Request(request.url, { method });
+  const asset = await env.ASSETS.fetch(assetRequest);
+  if (method === "HEAD" || !request.headers.has("Range") || !asset.ok) return asset;
+
+  const bytes = new Uint8Array(await asset.arrayBuffer());
+  const size = bytes.byteLength;
+  const range = request.headers.get("Range") || "";
+  const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+  const headers = new Headers(asset.headers);
+  headers.set("Accept-Ranges", "bytes");
+
+  if (!match || (!match[1] && !match[2])) {
+    headers.set("Content-Range", "bytes */" + size);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 416, headers });
+  }
+
+  let start;
+  let end;
+  if (!match[1]) {
+    const suffixLength = Number(match[2]);
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) {
+      headers.set("Content-Range", "bytes */" + size);
+      headers.set("Content-Length", "0");
+      return new Response(null, { status: 416, headers });
+    }
+    start = Math.max(0, size - suffixLength);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Number(match[2]) : size - 1;
+  }
+
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
+    headers.set("Content-Range", "bytes */" + size);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 416, headers });
+  }
+
+  end = Math.min(end, size - 1);
+  const body = bytes.slice(start, end + 1);
+  headers.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  headers.set("Content-Length", String(body.byteLength));
+  return new Response(body, { status: 206, headers });
+}
+
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/media/")) return env.ASSETS.fetch(request);
+    if (url.pathname === VIDEO_ASSET_PATH && ["GET", "HEAD"].includes(request.method)) return serveVideoAsset(request, env);\n    if (url.pathname.startsWith("/media/")) return env.ASSETS.fetch(request);
     if (!url.pathname.startsWith("/api/archive/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, 0);
 
