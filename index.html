@@ -147,6 +147,44 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
  .section-heading p,.section-link{font-size:13px}
 }
 
+
+/* NOKHBA CINEMA owner reference: black canvas, warm gold, cinematic poster grid */
+:root{--bg:#050505;--panel:#101010;--gold:#e0b84f;--red:#e0b84f;--muted:#c1b9a8;--line:#d5ad5540}
+body{background:#050505;color:#f8f4e9}
+.site-header{background:#050505;border-bottom:1px solid #d5ad5570}
+.brand-mark{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px #d5ad5520}
+.brand-name small{color:var(--gold)}
+.nav{color:#eee4d0}
+.nav a:hover,.nav a.active{color:var(--gold);border-color:var(--gold)}
+.header-cta{border-color:var(--gold);color:var(--gold)}
+.kicker{color:var(--gold)}
+.hero{background:#050505;min-height:clamp(450px,58vw,620px)}
+.hero-image{opacity:.94;filter:saturate(1.08) contrast(1.06)}
+.hero:before{background:linear-gradient(270deg,#050505 0%,#050505e8 23%,#05050580 52%,#05050510 100%),linear-gradient(0deg,#050505 0%,transparent 28%,#05050520 100%)}
+.hero h1 span{color:var(--gold)}
+.btn{background:linear-gradient(110deg,#f0d58b,#bd8b28);border-color:var(--gold);color:#120d04;box-shadow:0 7px 22px #d5ad5530}
+.btn.secondary{background:#090909d9;border-color:#d5ad5570;color:#f3dfaa}
+.section-heading h2{color:#f2dfae}
+.section-heading p{color:#c1b9a8}
+.section-link,.film-meta small{color:var(--gold)}
+.player-panel{background:#0b0b0b;border-color:#d5ad5540;box-shadow:0 18px 55px #0009}
+.film-card{background:#101010;border-color:#d5ad5538}
+.film-card:hover{border-color:var(--gold)}
+.film-card img{aspect-ratio:3/4;object-fit:cover}
+.film-meta h3{color:#f0d48e}
+.film-meta p{color:#c1b9a8}
+.categories .category{background:linear-gradient(140deg,#211a0d,#090909);border-color:#d5ad5540}
+.categories .category small{color:var(--gold)}
+.license-note{background:#101010;border-right-color:var(--gold);color:#c1b9a8}
+.license-note a{color:var(--gold)}
+footer{border-color:#d5ad5540;color:#b5aa91}
+@media(max-width:600px){
+ .site-header{background:#050505}
+ .hero{min-height:500px}
+ .hero:before{background:linear-gradient(0deg,#050505 0%,#050505e8 22%,#05050580 62%,#05050520 100%)}
+ .film-card img{aspect-ratio:3/4}
+}
+
 </style>
 </head>
 <body>
