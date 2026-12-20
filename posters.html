@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b12">
+<title>معرض أفيشات الأفلام | NOKHBA CINEMA</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+:root{color-scheme:dark;--bg:#070b12;--panel:#101722;--gold:#d5b16c;--red:#d51e2b;--muted:#aab3c0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f5f0;font-family:Cairo,Arial,sans-serif}
+.wrap{width:min(1480px,94%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid #ffffff25}
+.brand{color:#fff;text-decoration:none;font-weight:900;letter-spacing:2px}.brand span{display:block;color:var(--gold);font-size:11px}
+.top a:last-child{color:var(--gold);text-decoration:none}.intro{text-align:center;padding:42px 10px 25px}.intro small{color:var(--gold);letter-spacing:3px}.intro h1{font-size:clamp(32px,5vw,58px);margin:10px 0}.intro p{color:#bdc5d0;line-height:2;max-width:850px;margin:auto}
+.player-wrap{margin:18px auto 36px;max-width:1180px}.player-wrap h2{font-size:clamp(24px,3vw,36px);margin:0 0 12px}.screen{position:relative;background:#000;aspect-ratio:16/9;box-shadow:0 15px 50px #0008}.screen video{width:100%;height:100%;display:block;object-fit:contain;background:#000}.status{min-height:35px;padding:12px 2px;color:#e5d3ad;font-size:14px;line-height:1.9}
+.gallery-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:25px 0 16px}.gallery-title h2{font-size:clamp(25px,3vw,36px);margin:0}.gallery-title p{color:var(--muted);margin:5px 0 0}
+.posters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.poster{display:block;padding:0;text-align:right;color:inherit;background:#101722;border:1px solid #ffffff26;border-radius:9px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s;font:inherit}
+.poster:hover,.poster:focus-visible{transform:translateY(-4px);border-color:var(--gold);outline:none}
+.poster img{display:block;width:100%;height:clamp(230px,32vw,430px);object-fit:cover;background:#151c27}
+.poster-body{padding:14px}.poster-body small{color:var(--gold);font-size:11px}.poster-body strong{display:block;font-size:19px;margin:5px 0}.poster-body span{display:block;color:#b7c0cc;font-size:12px;line-height:1.9}
+.poster:focus-visible{box-shadow:0 0 0 3px #d5b16c80}
+.notice{margin:30px 0 45px;padding:16px 18px;border-right:3px solid var(--gold);background:#101722;color:#c2cad4;line-height:2;font-size:13px}
+footer{border-top:1px solid #ffffff20;padding:20px 0;color:#aab3c0;font-size:12px}
+@media(max-width:900px){.posters{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.poster img{height:clamp(230px,52vw,390px)}}
+@media(max-width:520px){.wrap{width:92%}.top{padding:13px 0}.intro{padding:32px 5px 18px}.poster img{height:250px}.poster-body{padding:10px}.poster-body strong{font-size:16px}.poster-body span{font-size:11px}.gallery-title{display:block}}
+</style>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="./index.html">NOKHBA<span>CINEMA</span></a><a href="./index.html">العودة إلى الرئيسية ←</a></header>
+<main class="wrap">
+<section class="intro"><small>NOKHBA CINEMA · FILM POSTER GALLERY</small><h1>معرض أفيشات الأفلام</h1><p>اختر أفيش الفيلم لتشغيل النسخة المتاحة داخل شاشة نخبة السينمائية. لا نفتح مواقع خارجية ولا ندّعي تشغيل فيلم لا توجد له نسخة عرض مستضافة ومرخّصة.</p></section>
+<section class="player-wrap" id="screen">
+<h2>شاشة نخبة السينمائية</h2>
+<div class="screen"><video id="nokhbaVideo" controls playsinline preload="metadata" poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg"><source src="/Sintel_webm_extract.webm" type="video/webm">متصفحك لا يدعم تشغيل الفيديو.</video></div>
+<div class="status" id="playStatus" role="status" aria-live="polite">اختر أفيش Sintel لبدء تشغيل المقتطف التجريبي داخل الشاشة.</div>
+</section>
+<section aria-labelledby="postersHeading">
+<div class="gallery-title"><div><h2 id="postersHeading">أفيشات مكتبة نخبة</h2><p>اضغط على صورة الفيلم لاختياره في شاشة العرض أعلاه.</p></div></div>
+<div class="posters">
+<button class="poster" type="button" data-film="sintel"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="أفيش فيلم Sintel" loading="lazy"><span class="poster-body"><small>2010 · فانتازيا ومغامرة</small><strong>Sintel</strong><span>مقتطف تجريبي مرخّص متاح للتشغيل الداخلي.</span></span></button>
+<button class="poster" type="button" data-film="tears"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="أفيش فيلم Tears of Steel" loading="lazy"><span class="poster-body"><small>2012 · خيال علمي وأكشن</small><strong>Tears of Steel</strong><span>بانتظار إضافة ملف الفيلم المرخّص إلى مخزن نخبة.</span></span></button>
+<button class="poster" type="button" data-film="charge"><img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="ملصق تعريفي لفيلم CHARGE" loading="lazy"><span class="poster-body"><small>أكشن وخيال علمي</small><strong>CHARGE</strong><span>بانتظار التحقق من حقوق العرض واستضافة النسخة.</span></span></button>
+<button class="poster" type="button" data-film="agent"><img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="ملصق تعريفي لفيلم Agent 327" loading="lazy"><span class="poster-body"><small>حركة وتجسس ورسوم متحركة</small><strong>Agent 327</strong><span>بانتظار إضافة ملف مرخّص قابل للتشغيل داخل نخبة.</span></span></button>
+</div>
+</section>
+<section class="notice"><strong>حقوق العرض:</strong> ملف Sintel الموجود حالياً مقتطف تجريبي مدته نحو دقيقة و22 ثانية، وليس الفيلم الكامل، ولا توجد ترجمة عربية موثقة له. بقية الأفلام لن تعمل قبل توفير ملفات مرخّصة والتحقق منها. أفيشات وصور التعريف لا تعني امتلاك حقوق الفيلم.</section>
+</main>
+<footer><div class="wrap">© NOKHBA CINEMA — الثقة · الفن · احترام حقوق العرض</div></footer>
+<script>
+(()=>{
+ const video=document.getElementById('nokhbaVideo'),status=document.getElementById('playStatus');
+ const films={
+  sintel:{src:'/Sintel_webm_extract.webm',title:'Sintel · المقتطف التجريبي'},
+  tears:null,charge:null,agent:null
+ };
+ document.querySelectorAll('[data-film]').forEach(card=>card.addEventListener('click',async()=>{
+  const film=films[card.dataset.film];
+  if(!film){status.textContent='هذا الفيلم غير متاح للتشغيل بعد: لم يُضف ملف عرض مرخّص له داخل مخزن نخبة. أبقينا الأفيش في المعرض دون فتح موقع خارجي.';document.getElementById('screen').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(video.getAttribute('src')!==film.src){video.pause();video.removeAttribute('src');video.innerHTML='';const source=document.createElement('source');source.src=film.src;source.type='video/webm';video.appendChild(source);video.load();}
+  status.textContent='تم اختيار '+film.title+' داخل مشغّل نخبة. جارٍ تحميل المقطع…';
+  document.getElementById('screen').scrollIntoView({behavior:'smooth',block:'start'});
+  try{await video.play();status.textContent='يُعرض الآن '+film.title+' داخل شاشة نخبة.';}catch{status.textContent='تم تحميل '+film.title+'. اضغط زر التشغيل داخل الشاشة لبدء المشاهدة.';}
+ }));
+ video.addEventListener('loadedmetadata',()=>{if(status.textContent.includes('تحميل'))status.textContent='تم تحميل المقتطف التجريبي. اضغط تشغيل للمشاهدة.';});
+ video.addEventListener('error',()=>{status.textContent='تعذر تحميل ملف الفيديو من استضافة نخبة؛ لم نؤكد التشغيل بعد.';});
+})();
+</script>
+<script src="./pwa.js" defer></script>
+</body>
+</html>

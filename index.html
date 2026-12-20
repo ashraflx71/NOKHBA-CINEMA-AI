@@ -30,7 +30,7 @@
 .hero-note{position:absolute;bottom:19px;right:3%;left:3%;display:flex;justify-content:space-between;gap:12px;color:#d4d8df;font-size:10px}
 .section{padding:38px 0 20px}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:19px}.section-heading h2{margin:0;font-size:23px}.section-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}.section-link{color:var(--gold);font-size:12px;white-space:nowrap}
 .player-panel{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:22px;padding:18px;border:1px solid #ffffff20;border-radius:9px;background:linear-gradient(130deg,#111a27,#0b111a)}
-.player-frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.player-frame iframe{width:100%;height:100%;border:0;display:block}.player-info{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}.player-info .kicker{font-size:10px}.player-info h3{font-size:25px;line-height:1.45;margin:9px 0}.player-info p{color:#b7c0cc;font-size:12px;line-height:2}.rights{font-size:10px;color:#d4c29d;line-height:1.9;margin-top:12px}
+.player-frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.player-frame iframe{width:100%;height:100%;border:0;display:block}.player-frame video{width:100%;height:100%;display:block;object-fit:contain;background:#000}.player-info{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}.player-info .kicker{font-size:10px}.player-info h3{font-size:25px;line-height:1.45;margin:9px 0}.player-info p{color:#b7c0cc;font-size:12px;line-height:2}.rights{font-size:10px;color:#d4c29d;line-height:1.9;margin-top:12px}
 .featured-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.film-card{min-width:0;overflow:hidden;border:1px solid #ffffff20;border-radius:8px;background:#0f1722;transition:transform .25s,border-color .25s}.film-card:hover{transform:translateY(-4px);border-color:#d5b16c88}.film-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#161d28}.film-meta{padding:12px}.film-meta small{color:var(--gold);font-size:10px}.film-meta h3{margin:4px 0;font-size:16px}.film-meta p{margin:0;color:#aab3c0;font-size:11px;line-height:1.8}
 .categories{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.category{min-height:115px;padding:18px;display:flex;flex-direction:column;justify-content:end;border:1px solid #ffffff20;border-radius:7px;background:linear-gradient(140deg,#1a2635,#0d131e)}.category b{font-size:17px}.category small{color:var(--gold);letter-spacing:1.5px;font-size:10px}
 .license-note{padding:18px;border-right:3px solid var(--gold);background:#101722;color:#b9c2ce;font-size:11px;line-height:2;margin:30px 0 45px}.license-note a{color:var(--gold);text-decoration:underline}
@@ -64,10 +64,88 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 .player-frame{position:relative;min-width:0}
 .player-frame:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;display:grid;place-items:center;background:#000}
 .player-frame:fullscreen iframe{width:100%;height:100%}
+.player-frame video:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain;background:#000}
 .player-fullscreen{position:absolute;top:12px;left:12px;z-index:2;padding:9px 13px;border:1px solid #ffffff80;border-radius:5px;background:#080d16d9;color:#fff;font:700 12px Cairo,Arial,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
 .player-fullscreen:hover{background:#d51e2b}
 .player-frame:fullscreen .player-fullscreen{top:18px;left:18px}
 @media(max-width:600px){.player-fullscreen{top:7px;left:7px;padding:8px 10px;font-size:11px}}
+
+/* Owner-approved layout: full-bleed hero, borderless player, readable copy below */
+.hero{
+  width:100%;
+  min-height:clamp(700px,86vh,980px);
+  background:#070b12;
+}
+.hero-image{
+  opacity:1;
+  object-position:center 43%;
+  filter:saturate(1.12) contrast(1.06);
+}
+.hero:before{
+  background:linear-gradient(270deg,#070b12 0%,#070b12d9 20%,#070b1260 48%,#070b1208 100%),linear-gradient(0deg,#070b12 0%,transparent 25%,#070b1210 100%);
+}
+.hero-copy{width:min(780px,65%);padding:110px 0 140px}
+.hero h1{font-size:clamp(64px,8.5vw,120px);line-height:1.08}
+.hero p{font-size:clamp(18px,1.55vw,22px);line-height:2.15;max-width:680px}
+.player-panel{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  width:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.player-frame{
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:0;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  background:#000;
+  box-shadow:none;
+}
+.player-frame video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.player-info{
+  width:100%;
+  padding:24px 0 8px;
+  margin:0;
+  display:block;
+}
+.player-info .kicker{font-size:16px}
+.player-info h3{font-size:clamp(28px,3.2vw,42px);line-height:1.5;margin:8px 0 12px}
+.player-info p{font-size:clamp(17px,1.45vw,21px);line-height:2.15;color:#e0e5ec;max-width:1100px}
+.player-info .rights{font-size:15px;line-height:2.1;color:#e0cfaa}
+.section-heading h2{font-size:clamp(28px,3.2vw,38px)}
+.section-heading p,.section-link{font-size:16px}
+@media(max-width:850px){
+ .hero{min-height:680px}
+ .hero-copy{width:78%;padding:90px 0 120px}
+ .player-info{padding-top:20px}
+}
+@media(max-width:600px){
+ .hero{min-height:620px}
+ .hero-image{object-position:58% center}
+ .hero-copy{width:100%;padding:0 0 82px}
+ .hero h1{font-size:clamp(50px,13vw,72px)}
+ .hero p{font-size:16px;line-height:2.1}
+ .player-panel{padding:0}
+ .player-frame{width:100%;aspect-ratio:16/9;border-radius:0}
+ .player-info{padding:18px 0 8px}
+ .player-info .kicker{font-size:14px}
+ .player-info h3{font-size:26px}
+ .player-info p{font-size:16px;line-height:2.1}
+ .player-info .rights{font-size:14px}
+ .section-heading h2{font-size:24px}
+ .section-heading p,.section-link{font-size:13px}
+}
 
 /* Owner-approved readability and large-screen player */
 .site-header{min-height:88px;height:auto;padding:10px 0}
@@ -140,13 +218,16 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
  .category b{font-size:17px}
 }
 
+
+.player-frame video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.player-frame video:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;object-fit:contain;background:#000}
 </style>
 </head>
 <body>
 <div class="shell">
 <header class="site-header">
 <a class="brand" href="./index.html" aria-label="نخبة سينما"><span class="brand-mark">✦</span><span class="brand-name"><b>NOKHBA</b><small>CINEMA</small></span></a>
-<nav class="nav" aria-label="القائمة الرئيسية"><a class="active" href="./index.html">الرئيسية</a><a href="./movies.html">الأفلام</a><a href="./gallery.html">معرض النجوم</a><a href="#categories">التصنيفات</a><a href="./about.html">عن نخبة</a></nav>
+<nav class="nav" aria-label="القائمة الرئيسية"><a class="active" href="./index.html">الرئيسية</a><a href="./movies.html">الأفلام</a><a href="./posters.html">معرض الأفيشات</a><a href="./gallery.html">معرض النجوم</a><a href="#categories">التصنيفات</a><a href="./about.html">عن نخبة</a></nav>
 <a class="header-cta" href="#watch">شاهد الآن</a>
 </header>
 </div>
@@ -163,20 +244,26 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 </section>
 
 <section class="section shell" id="watch" aria-labelledby="player-title">
-<div class="section-heading"><div><h2 id="player-title">المشغّل السينمائي</h2><p>عمل مفتوح مع مسار ترجمة عربية جزئي</p></div><span class="section-link">NOKHBA PLAYER</span></div>
+<div class="section-heading"><div><h2 id="player-title">مشغّل نخبة السينمائي</h2><p>تشغيل مباشر من مخزن نخبة — دون مشغّل أو تحويل إلى موقع آخر</p></div><span class="section-link">NOKHBA PLAYER</span></div>
 <div class="player-panel">
-<div class="player-frame" id="cinemaPlayerFrame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل ويكيميديا مع مسار ترجمة عربية شامية جزئي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe><button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button></div>
-<div class="player-info"><div class="kicker">ترجمة عربية شامية متاحة جزئياً · apc</div><h3>Cosmos Laundromat: First Cycle</h3><p>فيلم رسوم متحركة وخيال علمي من Blender Foundation، مدته نحو 12 دقيقة. يتوفر له مسار ترجمة عربية شامية (apc) على ويكيميديا كومنز، لكن التغطية ليست كاملة: تظهر المقاطع الحوارية حتى نحو الدقيقة السادسة، ثم توجد فجوات طويلة قبل عناوين النهاية. من قائمة CC اختر العربية الشامية (apc) لمشاهدة المقاطع المترجمة.</p><a class="btn secondary" href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm" target="_blank" rel="noopener noreferrer">مصدر الفيلم والترجمة ↗</a><div class="rights">الفيلم بترخيص CC BY-SA 3.0. الترجمة العربية الشامية منشورة على ويكيميديا كومنز باسم FunLater. نعرض المشغّل الرسمي المستضاف على Commons ولا نعيد استضافة الفيديو.</div></div>
+<div class="player-frame" id="cinemaPlayerFrame">
+<video id="cinemaVideo" controls playsinline preload="metadata" poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg">
+<source src="/Sintel_webm_extract.webm" type="video/webm">
+متصفحك لا يدعم تشغيل فيديو WebM.
+</video>
+<button class="player-fullscreen" id="playerFullscreen" type="button" aria-label="ملء شاشة المشغل" title="ملء الشاشة">⛶ ملء الشاشة</button>
+</div>
+<div class="player-info"><div class="kicker">اختبار تشغيل داخلي · مقتطف مرخّص</div><h3>Sintel · مقتطف تجريبي</h3><p>مقتطف مدته دقيقة و22 ثانية من فيلم الرسوم المتحركة المفتوح Sintel، بدقة 640×360 وحجم يقارب 7.4 ميجابايت. يُستخدم لاختبار المشغّل الداخلي فقط، وليس الفيلم الكامل.</p><p id="filmAvailability" class="rights" role="status">جارٍ التحقق من تحميل المقتطف التجريبي من ملفات نخبة.</p><div class="rights">الترخيص: Creative Commons Attribution 3.0 (CC BY 3.0). الإسناد: © copyright Blender Foundation www.sintel.org. هذا المقتطف لا يتضمن ترجمة عربية موثقة؛ لذلك لا نضع شارة «مترجم».</div></div>
 </div>
 </section>
 
 <section class="section shell" aria-labelledby="featured-title">
 <div class="section-heading"><div><h2 id="featured-title">مختارات نخبة</h2><p>نماذج من المصادر المفتوحة — لا تُعد مترجمة إلا بعد التحقق</p></div><a class="section-link" href="./movies.html">كل المكتبة ←</a></div>
 <div class="featured-row">
-<a class="film-card" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>شاهد من صفحة المشروع الرسمية.</p></div></a>
-<a class="film-card" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق Sintel" loading="lazy"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>من مشاريع Blender المفتوحة.</p></div></a>
-<a class="film-card" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة فيلم CHARGE" loading="lazy"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>المشاهدة من قناة Blender الرسمية.</p></div></a>
-<a class="film-card" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة Agent 327" loading="lazy"><div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>المشاهدة من قناة Blender الرسمية.</p></div></a>
+<a class="film-card" href="./movies.html"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>يُضاف للمشاهدة بعد استضافة ملف مرخّص داخل نخبة.</p></div></a>
+<a class="film-card" href="./movies.html"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق Sintel" loading="lazy"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>ملف العرض الداخلي قيد التحقق من الحقوق والاستضافة.</p></div></a>
+<a class="film-card" href="./movies.html"><img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة فيلم CHARGE" loading="lazy"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>لن يُعرض حتى تتوفر نسخة مرخّصة داخل مشغّل نخبة.</p></div></a>
+<a class="film-card" href="./movies.html"><img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة Agent 327" loading="lazy"><div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>لن يُعرض حتى تتوفر نسخة مرخّصة داخل مشغّل نخبة.</p></div></a>
 </div>
 </section>
 
@@ -192,22 +279,53 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 (() => {
   const frame = document.getElementById("cinemaPlayerFrame");
   const button = document.getElementById("playerFullscreen");
+  const video = document.getElementById("cinemaVideo");
+  const availability = document.getElementById("filmAvailability");
+  if (video && availability) {
+    video.addEventListener("loadedmetadata", () => { availability.textContent = "تم تحميل المقطع التجريبي المرخّص داخل نخبة. يمكنك بدء المشاهدة."; });
+    video.addEventListener("error", () => { availability.textContent = "تعذر تحميل المقتطف التجريبي من ملفات نخبة. نراجع مسار الملف أو حالة النشر."; });
+  }
   if (!frame || !button) return;
+  const isFullscreen = () =>
+    document.fullscreenElement === video ||
+    document.fullscreenElement === frame ||
+    Boolean(video && video.webkitDisplayingFullscreen);
   const updateLabel = () => {
-    const active = document.fullscreenElement === frame;
+    const active = isFullscreen();
     button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
-    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
+    button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة الفيديو");
   };
   button.addEventListener("click", async () => {
     try {
-      if (document.fullscreenElement === frame) await document.exitFullscreen();
-      else if (frame.requestFullscreen) await frame.requestFullscreen();
-      else button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (video && video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === "function") {
+        video.webkitExitFullscreen();
+        return;
+      }
+      if (isFullscreen()) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (video && typeof video.requestFullscreen === "function") {
+        await video.requestFullscreen();
+      } else if (video && typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+      } else if (frame && typeof frame.requestFullscreen === "function") {
+        await frame.requestFullscreen();
+      } else {
+        button.textContent = "استخدم زر ملء الشاشة داخل الفيديو";
+      }
     } catch {
-      button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (video && typeof video.webkitEnterFullscreen === "function") {
+        try { video.webkitEnterFullscreen(); return; } catch {}
+      }
+      button.textContent = "استخدم زر ملء الشاشة داخل الفيديو";
     }
   });
   document.addEventListener("fullscreenchange", updateLabel);
+  if (video) {
+    video.addEventListener("webkitbeginfullscreen", updateLabel);
+    video.addEventListener("webkitendfullscreen", updateLabel);
+  }
 })();
 </script>
 <script src="./pwa.js" defer></script>
