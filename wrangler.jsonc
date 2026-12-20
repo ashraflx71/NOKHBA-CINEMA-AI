@@ -7,7 +7,8 @@
     "not_found_handling": "404-page",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/archive/*",\n      "/Sintel_webm_extract.webm",
+      "/api/archive/*",
+      "/Sintel_webm_extract.webm",
       "/media/*"
     ]
   },
