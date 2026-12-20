@@ -191,23 +191,58 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#9ca6b4;font-size:1
 <script>
 (() => {
   const frame = document.getElementById("cinemaPlayerFrame");
+  const video = document.getElementById("cinemaVideo");
   const button = document.getElementById("playerFullscreen");
-  if (!frame || !button) return;
+  if (!frame || !video || !button) return;
+
+  const isVideoFullscreen = () => Boolean(video.webkitDisplayingFullscreen);
+  const isFrameFullscreen = () => document.fullscreenElement === frame;
   const updateLabel = () => {
-    const active = document.fullscreenElement === frame;
+    const active = isFrameFullscreen() || isVideoFullscreen();
     button.textContent = active ? "⛶ إغلاق ملء الشاشة" : "⛶ ملء الشاشة";
     button.setAttribute("aria-label", active ? "إغلاق ملء الشاشة" : "ملء شاشة المشغل");
   };
+
   button.addEventListener("click", async () => {
     try {
-      if (document.fullscreenElement === frame) await document.exitFullscreen();
-      else if (frame.requestFullscreen) await frame.requestFullscreen();
-      else button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (isFrameFullscreen()) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (isVideoFullscreen() && typeof video.webkitExitFullscreen === "function") {
+        video.webkitExitFullscreen();
+        return;
+      }
+
+      // iPhone/iPad Safari supports native fullscreen on the video element,
+      // but may not support fullscreen on a surrounding DIV.
+      if (!document.fullscreenEnabled && typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+        return;
+      }
+
+      if (typeof frame.requestFullscreen === "function") {
+        await frame.requestFullscreen();
+        return;
+      }
+
+      if (typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+        return;
+      }
+
+      button.textContent = "استخدم زر ملء الشاشة داخل أدوات الفيديو";
     } catch {
-      button.textContent = "استخدم زر التكبير داخل الفيديو";
+      if (typeof video.webkitEnterFullscreen === "function") {
+        try { video.webkitEnterFullscreen(); return; } catch {}
+      }
+      button.textContent = "تعذر ملء الشاشة؛ استخدم زر التكبير داخل الفيديو";
     }
   });
+
   document.addEventListener("fullscreenchange", updateLabel);
+  video.addEventListener("webkitbeginfullscreen", updateLabel);
+  video.addEventListener("webkitendfullscreen", updateLabel);
 })();
 </script>
 <script src="./pwa.js" defer></script>
