@@ -13,5 +13,6 @@
     ]
   },
   "previews": {},
-  "main": "./worker.mjs"
+  "main": "./worker.mjs",
+  "preview_urls": true
 }
