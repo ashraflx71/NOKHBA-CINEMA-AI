@@ -27,7 +27,6 @@ function cleanText(value, limit = 500) {
   return "";
 }
 
-
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
