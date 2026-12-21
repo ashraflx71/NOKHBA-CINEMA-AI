@@ -79,14 +79,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 
 
 
-/* Clean, borderless cinema screen */
-#watch{width:100%;max-width:none;margin:0;padding:28px 0 0}
-#watch .section-heading{display:none}
+/* Reuse the library's working embedded player in a clean, borderless cinema screen */
+#watch{width:100%;max-width:none;margin:0;padding:28px 0 0;background:#000}
 #watch .player-panel{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none}
-#watch .player-frame{width:100%;aspect-ratio:16/9;min-height:68vh;padding:0;margin:0;border:0;border-radius:0;overflow:hidden;background:#000;box-shadow:none}
-#watch .player-frame iframe{display:block;width:100%;height:100%;min-height:68vh;border:0;border-radius:0;background:#000}
-#watch .player-info{display:none}
-@media(max-width:700px){#watch{padding-top:12px}#watch .player-frame{aspect-ratio:16/9;min-height:48vh}#watch .player-frame iframe{min-height:48vh}}
+#watch #nokhbaPlayer{display:block;width:100%;aspect-ratio:16/9;min-height:68vh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#000}
+#watch #nokhbaPlayer iframe{display:block;width:100%;height:100%;min-height:68vh;border:0;border-radius:0;background:#000}
+#watch #playerStatus{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:700px){#watch{padding-top:12px}#watch #nokhbaPlayer{aspect-ratio:16/9;min-height:48vh}#watch #nokhbaPlayer iframe{min-height:48vh}}
 
 
 </style>
@@ -114,17 +113,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 
 <section id="watch" aria-label="شاشة العرض السينمائية">
 <div class="player-panel">
-<div class="player-frame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="NOKHBA CINEMA — شاشة العرض" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+<div id="nokhbaPlayer" aria-label="شاشة سوداء جاهزة لتشغيل الفيلم"></div>
+<p id="playerStatus" role="status" aria-live="polite"></p>
 </div>
 </section>
 
 <section class="section shell" aria-labelledby="featured-title">
 <div class="section-heading"><div><h2 id="featured-title">🎞 أفلام مختارة لك</h2><p>ملصقات أصلية لأعمال مفتوحة ومرخصة — افتح صفحة المصدر لكل فيلم</p></div><a class="section-link" href="./movies.html">مشاهدة الكل ←</a></div>
 <div class="featured-row" id="featuredFilms">
-<a class="film-card" data-title="tears of steel خيال علمي اكشن" href="./movies.html?play=tears" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
-<a class="film-card" data-title="sintel فانتازيا مغامرة" href="./movies.html?play=sintel" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/500px-Sintel_poster.jpg" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
-<a class="film-card" data-title="charge اكشن خيال علمي" href="./movies.html?play=charge" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Charge-movie_poster.jpg/500px-Charge-movie_poster.jpg" alt="ملصق Charge" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="spring ربيع مغامرة خيال" href="./movies.html?play=spring" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Spring2019AlphaPosterBlender.jpg/500px-Spring2019AlphaPosterBlender.jpg" alt="ملصق Spring" loading="lazy" decoding="async"><div class="film-meta"><small>2019 · فانتازيا ومغامرة</small><h3>Spring</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="tears of steel خيال علمي اكشن" href="./movies.html?play=tears" data-play-youtube="R6MlUcmOul8" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="sintel فانتازيا مغامرة" href="./movies.html?play=sintel" data-play-youtube="eRsGyueVLvQ" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/500px-Sintel_poster.jpg" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="charge اكشن خيال علمي" href="./movies.html?play=charge" data-play-youtube="UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Charge-movie_poster.jpg/500px-Charge-movie_poster.jpg" alt="ملصق Charge" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>Blender Studio · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="spring ربيع مغامرة خيال" href="./movies.html?play=spring" data-play-youtube="WhWc3b3KhnY" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Spring2019AlphaPosterBlender.jpg/500px-Spring2019AlphaPosterBlender.jpg" alt="ملصق Spring" loading="lazy" decoding="async"><div class="film-meta"><small>2019 · فانتازيا ومغامرة</small><h3>Spring</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
 <a class="film-card" data-title="elephants dream خيال علمي" href="https://studio.blender.org/projects/elephants-dream/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ElephantsDreamPoster.jpg/500px-ElephantsDreamPoster.jpg" alt="ملصق Elephants Dream" loading="lazy" decoding="async"><div class="film-meta"><small>2006 · خيال علمي</small><h3>Elephants Dream</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
 <a class="film-card" data-title="cosmos laundromat خيال علمي" href="https://studio.blender.org/projects/cosmos-laundromat/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/500px-CosmosLaundromatPoster.jpg" alt="ملصق Cosmos Laundromat" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · خيال ومغامرة</small><h3>Cosmos Laundromat</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
 </div>
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 <div class="featured-row" id="moreFilms">
 <a class="film-card" data-title="sprite fright رعب مغامرة" href="https://studio.blender.org/films/sprite-fright/" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Sprite_Fright-movie_poster.png/500px-Sprite_Fright-movie_poster.png" alt="ملصق Sprite Fright" loading="lazy" decoding="async"><div class="film-meta"><small>2021 · مغامرة وتشويق</small><h3>Sprite Fright</h3><p>Blender Studio · CC BY 4.0</p></div></a>
 <a class="film-card" data-title="the daily dweebs عائلي كوميدي" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/The_Daily_Dweebs-movie_poster.png/500px-The_Daily_Dweebs-movie_poster.png" alt="ملصق The Daily Dweebs" loading="lazy" decoding="async"><div class="film-meta"><small>2017 · كوميديا عائلية</small><h3>The Daily Dweebs</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="big buck bunny مغامرة عائلي" href="./movies.html?play=big-buck-bunny" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/500px-Big_buck_bunny_poster_big.jpg" alt="ملصق Big Buck Bunny" loading="lazy" decoding="async"><div class="film-meta"><small>2008 · كوميديا ومغامرة</small><h3>Big Buck Bunny</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="big buck bunny مغامرة عائلي" href="./movies.html?play=big-buck-bunny" data-play-youtube="YE7VzlLtp-4" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/500px-Big_buck_bunny_poster_big.jpg" alt="ملصق Big Buck Bunny" loading="lazy" decoding="async"><div class="film-meta"><small>2008 · كوميديا ومغامرة</small><h3>Big Buck Bunny</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
 <a class="film-card" data-title="coffee run كوميديا رسوم متحركة" href="https://studio.blender.org/projects/coffee-run/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Coffee_Run-movie_poster.png/500px-Coffee_Run-movie_poster.png" alt="ملصق Coffee Run" loading="lazy" decoding="async"><div class="film-meta"><small>2020 · كوميديا ومغامرة</small><h3>Coffee Run</h3><p>Blender Studio · CC BY 4.0</p></div></a>
 <a class="film-card" data-title="glass half رسوم متحركة" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png/960px-Glass_Half_-_screenshot-Min_and_Max_artwork_style.png" alt="مشهد من فيلم Glass Half" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · رسوم متحركة</small><h3>Glass Half</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
 </div>
@@ -166,6 +166,28 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
  });
  input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.hidden=true;}});
+ const cinemaScreen=document.getElementById('nokhbaPlayer');
+ const playerStatus=document.getElementById('playerStatus');
+ function playInsideNokhba(id,title){
+  if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
+  const frame=document.createElement('iframe');
+  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+  frame.title='مشاهدة '+title+' داخل نخبة سينما';
+  frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.allowFullscreen=true;
+  frame.loading='eager';
+  cinemaScreen.replaceChildren(frame);
+  playerStatus.textContent='يعمل الفيلم داخل مشغّل نخبة.';
+  document.getElementById('watch').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ document.querySelectorAll('#featuredFilms [data-play-youtube],#moreFilms [data-play-youtube]').forEach(card=>{
+  card.addEventListener('click',event=>{
+   event.preventDefault();
+   const title=card.querySelector('h3')?.textContent||'الفيلم';
+   playInsideNokhba(card.dataset.playYoutube,title);
+  });
+ });
 })();
 </script>
 
