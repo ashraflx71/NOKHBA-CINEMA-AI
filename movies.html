@@ -153,7 +153,7 @@ const homeFilmIds={'tears':'R6MlUcmOul8','sintel':'eRsGyueVLvQ','charge':'UXqq0Z
 const requestedFilm=new URLSearchParams(window.location.search).get('play');
 if(homeFilmIds[requestedFilm]){
  const id=homeFilmIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
- playEmbedded('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0',title);
+ playEmbedded('https://www.www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
 }
 document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',()=>{
  const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
@@ -164,7 +164,7 @@ document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEven
 document.querySelectorAll('[data-play-youtube]').forEach(button=>button.addEventListener('click',()=>{
  const id=button.dataset.playYoutube,title=button.dataset.filmTitle||'الفيلم';
  if(!/^[A-Za-z0-9_-]{11}$/.test(id)){ $('#playerStatus').textContent='معرّف الفيديو غير صالح.';return; }
- playEmbedded('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0',title);
+ playEmbedded('https://www.www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
  document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});
 }));
 function play(item){const id=String(item.identifier||'');if(!/^[a-zA-Z0-9._-]+$/.test(id))return;if(item.mediatype!=='movies'||!commercialLicense(item.license)||item.rightsVerified!==true){ $('#status').textContent='لا يمكن اعتماد هذه المادة؛ نوعها أو ترخيصها يحتاج إلى مراجعة.';return}playEmbedded('https://archive.org/embed/'+encodeURIComponent(id),String(item.title||id));document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});}
