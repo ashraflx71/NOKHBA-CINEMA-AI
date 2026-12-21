@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 <section id="watch" aria-label="شاشة العرض السينمائية">
 <div class="player-panel">
 <div id="nokhbaPlayer" aria-label="مشغّل نخبة السينمائي">
-<div class="player-placeholder"><strong>اختر مصدراً رسمياً لبدء المشاهدة</strong><span>سيظهر الفيلم هنا داخل شاشة نخبة السينمائية.</span></div>
+<div class="player-placeholder"><strong>اختر مصدراً رسمياً لبدء المشاهدة</strong><span>هذه الشاشة مخصصة للمصادر المرخصة التي تدعم التشغيل المباشر داخل الموقع.</span></div>
 </div>
 <div class="player-controls"><button class="btn" id="fullscreenPlayer" type="button" aria-label="فتح مشغّل الفيديو بملء الشاشة">⛶ ملء الشاشة</button></div>
 <p id="playerStatus" role="status" aria-live="polite">اختر أحد الأفلام لبدء المشاهدة داخل نخبة.</p>
@@ -204,7 +204,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
  function playEmbedded(url,title){
-  if(!/^https:\/\/(www\.youtube\.com\/embed\/|archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+  if(!/^https:\/\/(archive\\.org\\/embed\\/|video\\.blender\\.org\\/videos\\/embed\\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
    playerStatus.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
   }
   const frame=document.createElement('iframe');
