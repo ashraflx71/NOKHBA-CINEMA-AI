@@ -81,7 +81,7 @@ jobs:
           test -f cinema-player-bridge.mjs
           test -f license-policy.mjs
 
-      - name: Test homepage layout, local artwork, offline cache, and player contract
+      - name: Test homepage layout, local artwork, offline cache, and search
         run: node scripts/check-homepage-contract.mjs
 
       - name: Verify Arabic RTL document setup
