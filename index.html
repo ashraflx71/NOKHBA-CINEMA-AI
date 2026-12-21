@@ -8,73 +8,64 @@
 <meta property="og:title" content="NOKHBA CINEMA | نخبة سينما">
 <meta property="og:description" content="عالم من الأكشن والمغامرة — أفلام مختارة من مصادرها الرسمية.">
 <title>NOKHBA CINEMA | نخبة سينما</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:dark;--black:#050505;--gold:#e0b84f;--gold2:#f6d77c;--muted:#c4bcae;--line:#d9ad493d}
+:root{color-scheme:dark;--gold:#e0b84f;--gold2:#f6d77c}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;background:var(--black);color:#fff;font-family:Cairo,Arial,sans-serif}
+body{margin:0;background:#050505;color:#fff;font-family:Cairo,Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit}
 .shell{width:min(1480px,96%);margin-inline:auto}
-.site-header{min-height:96px;padding:10px 1.5%;display:flex;align-items:center;justify-content:space-between;gap:24px;background:#050505;border-bottom:2px solid #b68a2b;position:relative;z-index:5}
-.brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.brand-copy{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-style:italic;color:var(--gold2);font-size:clamp(20px,2.2vw,30px);line-height:.94;text-align:center;text-shadow:0 2px 12px #d49b2c55}
-.brand-copy span{display:block;font-size:.78em;letter-spacing:2px}
-.reel{font-size:48px;line-height:1;color:var(--gold)}
-.nav{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,30px);font-size:clamp(12px,1.1vw,16px);font-weight:700;color:#f4ead4;white-space:nowrap}
-.nav a{padding:18px 0;border-bottom:3px solid transparent}
-.nav a:hover,.nav a.active{color:var(--gold2);border-color:var(--gold)}
-.search{display:flex;align-items:center;gap:8px;border:1px solid #8d7a53;border-radius:28px;padding:7px 14px;min-width:220px;background:#090909}
-.search input{min-width:0;width:100%;border:0;outline:0;background:transparent;color:white;font-size:13px}
+.site-header{padding:10px 1.5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;border-bottom:2px solid #b68a2b}
+.brand,.hero-brand{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--gold2);text-align:center;line-height:1}
+.brand{font-size:26px}.brand span,.hero-brand span{display:block;font-size:.75em;letter-spacing:3px}
+.nav{display:flex;gap:24px;overflow-x:auto;white-space:nowrap;font-weight:700}
+.nav a{padding:12px 0;border-bottom:3px solid transparent}
+.nav a:hover,.nav .active{color:var(--gold2);border-color:var(--gold)}
+.search{display:flex;border:1px solid #8d7a53;border-radius:28px;padding:5px 14px}
+.search input{border:0;outline:0;background:none;color:#fff;min-width:0;width:100%}
 .search button{border:0;background:none;color:var(--gold2);font-size:22px;cursor:pointer}
-.hero{position:relative;isolation:isolate;min-height:clamp(520px,60vw,690px);display:flex;align-items:center;overflow:hidden;border-bottom:3px solid #a9802b;background:#080808}
-.hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2;filter:brightness(.84) saturate(1.08)}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#050505 0%,#050505f0 27%,#0505059c 51%,#05050512 100%),linear-gradient(0deg,#050505 0%,transparent 27%,#05050528 100%)}
-.hero-copy{width:min(690px,58%);margin-right:clamp(20px,5vw,78px);padding:70px 0 92px}
-.hero-brand{font-family:"Playfair Display",Georgia,serif;font-size:clamp(48px,7.2vw,98px);font-weight:800;font-style:italic;line-height:.98;color:var(--gold2);text-shadow:0 4px 22px #000}
-.hero-brand span{display:block;font-size:.72em;letter-spacing:5px;margin-right:8%}
-.hero h1{font-size:clamp(27px,3.2vw,44px);line-height:1.5;margin:24px 0 5px;font-weight:900}
-.hero p{font-size:clamp(14px,1.35vw,18px);line-height:2;color:#f3dfae;margin:5px 0 22px;max-width:620px}
-.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:13px 34px;min-width:220px;border-radius:28px;background:linear-gradient(180deg,#ffe17a,#d39408);color:#120d03;font-size:clamp(18px,2vw,26px);font-weight:900;box-shadow:0 8px 26px #d49b2c55;transition:transform .2s,filter .2s}
-.primary-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
-.hero-caption{position:absolute;bottom:16px;right:24px;padding:7px 17px;background:#050505e8;border:1px solid #d9ad4966;border-radius:5px;color:var(--gold2);font-weight:800}
-.hero-dots{position:absolute;bottom:18px;left:50%;display:flex;gap:10px;transform:translateX(-50%)}
-.hero-dots i{width:11px;height:11px;border-radius:50%;background:#aaa;display:block}
-.hero-dots i:first-child{background:#e5b52d}
-.section{padding:24px 0 38px}
-.section-heading{display:flex;align-items:center;gap:18px;margin-bottom:18px}
-.section-heading h2{margin:0;color:var(--gold2);font-size:clamp(22px,2.3vw,32px);white-space:nowrap}
-.heading-rule{height:2px;background:linear-gradient(90deg,#d5ad4a,#d5ad4a00);flex:1}
-.section-link{background:linear-gradient(180deg,#ffe17a,#d39408);color:#130e04;border-radius:25px;padding:8px 18px;font-size:13px;font-weight:900;white-space:nowrap}
-.film-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.film-card{min-width:0;border:1px solid #7d6b45;border-radius:8px;overflow:hidden;background:#0c0c0c;transition:transform .22s,border-color .22s,box-shadow .22s}
-.film-card:hover{transform:translateY(-5px);border-color:var(--gold2);box-shadow:0 12px 28px #d9ad4922}
-.film-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#151515}
-.film-meta{padding:12px 14px 15px}
-.film-meta small{color:var(--gold2);font-size:11px}
-.film-meta h3{margin:3px 0 5px;font-size:18px}
-.film-meta p{margin:0;color:#bdb6aa;font-size:12px;line-height:1.8}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.category{padding:20px;border:1px solid #9b793a;border-radius:8px;background:linear-gradient(135deg,#1b160b,#080808);font-size:18px;font-weight:800}
-.category small{display:block;color:var(--gold2);font:11px "Playfair Display",Georgia,serif;letter-spacing:2px;margin-top:4px}
-.rights-note{margin:10px auto 34px;padding:15px 18px;border-right:3px solid var(--gold);background:#100e09;color:#c8bdab;font-size:12px;line-height:2}
+.hero{position:relative;isolation:isolate;min-height:clamp(520px,55vw,690px);display:flex;align-items:center;overflow:hidden;border-bottom:3px solid #a9802b}
+.hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#050505,#050505e6 28%,transparent 75%)}
+.hero-copy{width:min(690px,60%);margin-right:6vw;padding:50px 0 80px}
+.hero-brand{font-size:clamp(46px,7vw,98px);font-weight:800}
+.hero h1{font-size:clamp(26px,3.2vw,44px);margin:20px 0 4px}
+.hero p{color:#f3dfae;line-height:2}
+.primary-button,.section-link{display:inline-block;background:linear-gradient(#ffe17a,#d39408);color:#120d03;border-radius:28px;font-weight:900;white-space:nowrap}
+.primary-button{padding:11px 44px;font-size:22px}
+.section-link{padding:6px 16px;font-size:13px}
+.hero-caption{position:absolute;bottom:16px;right:24px;padding:6px 16px;background:#050505e8;border:1px solid #d9ad4966;color:var(--gold2);font-weight:700}
+.hero-dots{position:absolute;bottom:20px;left:24px;display:flex;gap:10px;direction:ltr}
+.hero-dots button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:#aaa;cursor:pointer}
+.hero-dots button[aria-current="true"]{background:var(--gold)}
+.hero-arrow{position:absolute;top:45%;width:46px;height:46px;border-radius:50%;border:1px solid #d9ad4966;background:#050505b3;color:#fff;font-size:28px;cursor:pointer}
+.section{padding:24px 0}
+.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.section-heading h2{margin:0;color:var(--gold2);font-size:clamp(19px,2.3vw,32px)}
+.heading-rule{height:2px;background:#d5ad4a80;flex:1}
+.film-grid,.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.film-card{border:1px solid #7d6b45;border-radius:8px;overflow:hidden;background:#0c0c0c}
+.film-card[hidden]{display:none}
+.film-card:hover,.category:hover{border-color:var(--gold2)}
+.film-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.film-meta{padding:12px}.film-meta h3{margin:2px 0}.film-meta small{color:var(--gold2)}.film-meta p{margin:0;color:#bdb6aa;font-size:12px}
+.category{padding:20px;border:1px solid #9b793a;border-radius:8px;background:#15110a;font-weight:700}
+.category small{display:block;color:var(--gold2);font-size:11px}
+.empty{text-align:center;color:#d9c99f}
+.rights-note{padding:14px 18px;border-right:3px solid var(--gold);background:#100e09;color:#c8bdab;font-size:12px;line-height:2;margin-bottom:30px}
 .rights-note a{color:var(--gold2);text-decoration:underline}
-footer{border-top:1px solid var(--line);padding:22px 0;color:#aaa08f;font-size:11px}
-.footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.empty{display:none;grid-column:1/-1;text-align:center;padding:25px;color:#d9c99f}
-@media(max-width:980px){.site-header{flex-wrap:wrap;justify-content:center}.nav{order:3;width:100%;overflow-x:auto;justify-content:center}.search{min-width:190px}.hero-copy{width:66%}.film-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.site-header{gap:8px;padding:10px 3%}.brand{margin-left:auto}.reel{font-size:37px}.brand-copy{font-size:19px}.search{min-width:0;width:48%;padding:5px 10px}.search input{font-size:11px}.nav{justify-content:flex-start;gap:20px;font-size:12px}.nav a{padding:8px 0 10px}.hero{min-height:570px;align-items:end}.hero-image{object-position:57% center}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505ec 20%,#05050580 62%,#05050510 100%)}.hero-copy{width:100%;margin:0;padding:0 4% 75px}.hero-brand{font-size:clamp(45px,13vw,65px)}.hero h1{font-size:26px;margin-top:16px}.hero p{font-size:14px}.primary-button{min-width:185px;padding:11px 24px;font-size:19px}.hero-caption{right:12px;bottom:14px;font-size:12px}.hero-dots{bottom:18px}.section{padding:22px 0 28px}.section-heading{gap:9px}.section-heading h2{font-size:19px}.section-link{font-size:11px;padding:7px 12px}.film-grid{gap:10px}.film-card img{aspect-ratio:3/4}.film-meta{padding:9px}.film-meta h3{font-size:15px}.film-meta p{font-size:10px}.film-meta small{font-size:9px}.categories{grid-template-columns:repeat(2,1fr);gap:9px}.category{padding:14px;font-size:15px}.rights-note{font-size:11px}.footer-inner{justify-content:center;text-align:center}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+footer{border-top:1px solid #d9ad493d;padding:20px 0;color:#aaa08f;font-size:12px}
+footer div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:980px){.site-header{justify-content:center}.nav{order:3;width:100%}.film-grid,.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{align-items:flex-end}.hero-image{object-position:57% center}.hero:before{background:linear-gradient(0deg,#050505 20%,#05050580 65%,transparent)}.hero-copy{width:100%;margin:0;padding:0 4% 80px}.hero-arrow{top:25%}}
 </style>
 </head>
 <body>
 <header class="site-header">
-<a class="brand" href="./index.html" aria-label="NOKHBA CINEMA"><span class="brand-copy">NOKHBA<span>CINEMA</span></span><span class="reel" aria-hidden="true">🎞</span></a>
+<a class="brand" href="./index.html">NOKHBA<span>CINEMA 🎞</span></a>
 <nav class="nav" aria-label="القائمة الرئيسية">
 <a class="active" href="./index.html">⌂ الرئيسية</a>
 <a href="./movies.html">🎞 الأفلام</a>
@@ -89,65 +80,82 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#aaa08f;font-size:1
 </header>
 <main>
 <section class="hero" aria-labelledby="hero-title">
-<img class="hero-image" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg" alt="مشهد سينمائي من فيلم Tears of Steel — Blender Foundation، CC BY 3.0" fetchpriority="high">
+<img class="hero-image" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg" alt="مشهد من فيلم Tears of Steel — Blender Foundation، CC BY 3.0">
 <div class="hero-copy">
 <div class="hero-brand">NOKHBA<span>CINEMA</span></div>
 <h1 id="hero-title">عالم من الأكشن والمغامرة</h1>
 <p>ادخل إلى عالم الصورة والحكاية. اكتشف أعمالاً سينمائية مختارة من مصادرها الرسمية، مع احترام حقوق صُنّاعها.</p>
-<a class="primary-button" href="./movies.html">شاهد الآن <span aria-hidden="true">▶</span></a>
+<a class="primary-button" href="./movies.html">▶ شاهد الآن</a>
 </div>
 <div class="hero-caption">Tears of Steel · خيال علمي وحركة</div>
-<div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="hero-dots"></div>
+<button class="hero-arrow" id="prev" type="button" aria-label="السابق" style="right:14px">›</button>
+<button class="hero-arrow" id="next" type="button" aria-label="التالي" style="left:14px">‹</button>
 </section>
-<section class="section shell" aria-labelledby="featured-title">
+
+<!-- ضع هنا قسم "مشغّل نخبة السينمائي" من الملف القديم -->
+
+<section class="section shell">
 <div class="section-heading"><h2 id="featured-title">🎞 أفلام مختارة لك</h2><div class="heading-rule"></div><a class="section-link" href="./movies.html">مشاهدة الكل ❮</a></div>
-<div class="film-grid" id="film-grid">
-<a class="film-card" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer" data-title="tears of steel تيرز أوف ستيل">
-<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق فيلم Tears of Steel" loading="lazy">
-<div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>افتح صفحة المشروع الرسمية ومعلومات الفيلم.</p></div></a>
-<a class="film-card" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer" data-title="sintel سينتل">
-<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق فيلم Sintel" loading="lazy">
+<div class="film-grid">
+<a class="film-card" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer" data-title="تيرز أوف ستيل">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy">
+<div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>صفحة المشروع الرسمية ومعلومات الفيلم.</p></div></a>
+<a class="film-card" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer" data-title="سينتل">
+<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Sintel_Poster_Paintover_clean.jpg/500px-Sintel_Poster_Paintover_clean.jpg" alt="ملصق Sintel" loading="lazy">
 <div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>مغامرة سينمائية من Blender Foundation.</p></div></a>
-<a class="film-card" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer" data-title="charge تشارج">
-<img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة فيلم CHARGE" loading="lazy">
-<div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>افتح مصدر الفيلم للمشاهدة الخارجية.</p></div></a>
-<a class="film-card" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer" data-title="agent 327 العميل 327">
-<img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة فيلم Agent 327" loading="lazy">
-<div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>عمل رسوم متحركة من قناة Blender الرسمية.</p></div></a>
+<a class="film-card" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer" data-title="تشارج">
+<img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة CHARGE" loading="lazy">
+<div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>مصدر الفيلم للمشاهدة الخارجية.</p></div></a>
+<a class="film-card" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer" data-title="العميل 327">
+<img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة Agent 327" loading="lazy">
+<div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>رسوم متحركة من قناة Blender الرسمية.</p></div></a>
 </div>
-<div class="empty" id="no-results" role="status">لا توجد أفلام مطابقة لبحثك في هذه الصفحة. جرّب كلمة أخرى أو افتح المكتبة.</div>
+<p class="empty" id="no-results" role="status" hidden>لا توجد أفلام مطابقة لبحثك. جرّب كلمة أخرى أو افتح المكتبة.</p>
 </section>
-<section class="section shell" id="categories" aria-labelledby="categories-title">
-<div class="section-heading"><h2 id="categories-title">اكتشف عالم نخبة</h2><div class="heading-rule"></div><a class="section-link" href="./movies.html">دخول المكتبة ❮</a></div>
+<section class="section shell" id="categories">
+<div class="section-heading"><h2>اكتشف عالم نخبة</h2><div class="heading-rule"></div><a class="section-link" href="./movies.html">دخول المكتبة ❮</a></div>
 <div class="categories">
-<a class="category" href="./movies.html">أكشن ومغامرة<small>ACTION & ADVENTURE</small></a>
+<a class="category" href="./movies.html">أكشن ومغامرة<small>ACTION &amp; ADVENTURE</small></a>
 <a class="category" href="./movies.html">خيال علمي<small>SCIENCE FICTION</small></a>
 <a class="category" href="./movies.html">رسوم متحركة<small>ANIMATION</small></a>
-<a class="category" href="./movies.html">وثائقيات والكون<small>DOCUMENTARY & SPACE</small></a>
+<a class="category" href="./movies.html">وثائقيات والكون<small>DOCUMENTARY &amp; SPACE</small></a>
 </div>
 </section>
-<section class="shell rights-note"><strong>حقوق العرض والمصداقية:</strong> هذه الصفحة تعرض أعمالاً وروابط من مصادر خارجية؛ لا ندّعي امتلاك حقوق الأفلام أو توفر ترجمة عربية ما لم يتم التحقق منها. صورة الواجهة وملصق Tears of Steel من Blender Foundation / Project Mango بترخيص <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. راجع شروط كل مصدر قبل المشاهدة أو إعادة الاستخدام. لا يتغير مشغّل نخبة سينما الأساسي ضمن هذا التحديث.</section>
+<div class="shell rights-note"><strong>حقوق العرض والمصداقية:</strong> هذه الصفحة تعرض أعمالاً وروابط من مصادر خارجية، ولا ندّعي امتلاك حقوق الأفلام أو توفر ترجمة عربية ما لم يتم التحقق منها. صورة الواجهة وملصق Tears of Steel من Blender Foundation / Project Mango بترخيص <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. راجع شروط كل مصدر قبل المشاهدة أو إعادة الاستخدام.</div>
 </main>
-<footer><div class="shell footer-inner"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
+<footer><div class="shell"><span>© NOKHBA CINEMA — نخبة سينما</span><span>الثقة · الفن · احترام حقوق العرض</span><a href="./about.html">عن المشروع</a></div></footer>
 <script>
 (function(){
-const form=document.getElementById('site-search');
-const input=document.getElementById('search-input');
-const cards=Array.from(document.querySelectorAll('.film-card'));
-const empty=document.getElementById('no-results');
-function filterFilms(){
- const q=input.value.trim().toLocaleLowerCase();
- let visible=0;
- cards.forEach(card=>{
-  const match=!q||(card.dataset.title||'').toLocaleLowerCase().includes(q)||card.textContent.toLocaleLowerCase().includes(q);
-  card.hidden=!match;
-  if(match)visible++;
- });
- empty.style.display=visible?'none':'block';
- document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
+const $=s=>document.querySelector(s);
+const cards=[...document.querySelectorAll('.film-card')];
+const input=$('#search-input');
+function filter(){
+ const q=input.value.trim().toLowerCase();
+ cards.forEach(c=>c.hidden=!(c.dataset.title+' '+c.textContent).toLowerCase().includes(q));
+ $('#no-results').hidden=cards.some(c=>!c.hidden);
 }
-form.addEventListener('submit',function(event){event.preventDefault();filterFilms();});
-input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.style.display='none';}});
+input.addEventListener('input',filter);
+$('#site-search').addEventListener('submit',e=>{e.preventDefault();filter();$('#featured-title').scrollIntoView({behavior:'smooth'});});
+
+const image=$('.hero-image'),caption=$('.hero-caption'),dots=$('.hero-dots');
+const slides=[{src:image.src,alt:image.alt,text:caption.textContent},
+ ...cards.slice(1).map(c=>({src:c.querySelector('img').src,alt:c.querySelector('img').alt,text:c.querySelector('h3').textContent}))];
+let current=0;
+function show(n){
+ current=(n+slides.length)%slides.length;
+ const s=slides[current];
+ image.src=s.src;image.alt=s.alt;caption.textContent=s.text;
+ [...dots.children].forEach((d,i)=>d.setAttribute('aria-current',i===current));
+}
+slides.forEach((s,i)=>{
+ const b=document.createElement('button');
+ b.type='button';b.setAttribute('aria-label','الشريحة '+(i+1));b.onclick=()=>show(i);
+ dots.append(b);
+});
+$('#prev').onclick=()=>show(current-1);
+$('#next').onclick=()=>show(current+1);
+show(0);
 })();
 </script>
 <script src="./pwa.js" defer></script>
