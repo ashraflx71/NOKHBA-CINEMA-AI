@@ -56,10 +56,10 @@ button,input{font:inherit}
 .section-heading h2{margin:0;color:#f5d37d;font-size:clamp(22px,2.4vw,31px)}
 .section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .section-link{color:var(--gold);font-size:13px;white-space:nowrap}
-.featured-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.featured-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .film-card{min-width:0;overflow:hidden;border:1px solid #d5b16c66;border-radius:9px;background:#0b0b0b;transition:transform .25s,border-color .25s,box-shadow .25s}
 .film-card:hover{transform:translateY(-5px);border-color:#ffdc78;box-shadow:0 12px 30px #d5a72d20}
-.film-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#161616;transition:transform .3s}
+.film-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#161616;transition:transform .3s}
 .film-card:hover img{transform:scale(1.035)}
 .film-meta{padding:13px}
 .film-meta small{color:var(--gold);font-size:11px}
@@ -73,7 +73,7 @@ button,input{font:inherit}
 .license-note a{color:var(--gold);text-decoration:underline}
 footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:11px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:1050px){.site-header{flex-wrap:wrap}.nav{order:3;width:100%;justify-content:center}.nav a{padding:8px 0 10px}.search{min-width:170px}.hero-copy{width:67%}}
+@media(max-width:1050px){.site-header{flex-wrap:wrap}.nav{order:3;width:100%;justify-content:center}.nav a{padding:8px 0 10px}.search{min-width:170px}.hero-copy{width:67%}.featured-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.shell{width:92%}.site-header{gap:10px;padding:10px 0}.brand-mark{width:43px;height:43px;font-size:23px}.brand-name b{font-size:19px}.brand-name small{font-size:10px}.header-tools{margin-right:auto}.search{min-width:0;width:145px;padding:3px 8px}.search input{font-size:10px}.header-cta{font-size:10px;padding:8px 10px}.nav{justify-content:flex-start;overflow-x:auto;gap:22px;font-size:12px}.nav a{padding:8px 0 10px}.hero{min-height:560px;align-items:end}.hero-image{object-position:57% center}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505eb 24%,#05050578 64%,#05050518 100%)}.hero-copy{width:100%;margin:0;padding:0 0 70px}.hero h1{font-size:clamp(43px,12vw,62px)}.hero p{font-size:14px;line-height:2}.btn{min-height:49px;padding:10px 20px;font-size:14px}.hero-note{font-size:8px;bottom:10px}.hero-dots{bottom:28px}.section{padding:29px 0 13px}.section-heading h2{font-size:21px}.section-heading p,.section-link{font-size:11px}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.film-meta{padding:10px}.film-meta h3{font-size:15px}.film-meta p{font-size:10px}.film-meta small{font-size:9px}.categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category{min-height:95px;padding:13px}.category b{font-size:15px}.license-note{font-size:10px;margin:20px 0 30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
@@ -96,7 +96,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 </div>
 <main>
 <section class="hero" aria-labelledby="hero-title">
-<img class="hero-image" src="./assets/nokhba-action-hero.svg" alt="لوحة أكشن أصلية لنخبة سينما، بطل أمام مدينة ليلية" fetchpriority="high">
+<img class="hero-image" src="https://commons.wikimedia.org/wiki/Special:FilePath/Tears_of_Steel_frame_03_3c.jpg?width=1600" data-fallback="./assets/nokhba-action-hero.svg" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="مشهد أكشن مرخص من فيلم Tears of Steel يظهر روبوتاً عملاقاً يهاجم أمستردام — Blender Foundation، CC BY 3.0" fetchpriority="high">
 <div class="shell"><div class="hero-copy">
 <div class="kicker">NOKHBA CINEMA · عالم من الحكايات</div>
 <h1 id="hero-title">عالم من الأكشن<br><span>والمغامرة</span></h1>
@@ -114,15 +114,27 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  </div>
 </section>
 <section class="section shell" aria-labelledby="featured-title">
-<div class="section-heading"><div><h2 id="featured-title">🎞 أفلام مختارة لك</h2><p>أعمال مفتوحة ومختارة — تفاصيل المصدر والترخيص واضحة</p></div><a class="section-link" href="./movies.html">مشاهدة الكل ←</a></div>
+<div class="section-heading"><div><h2 id="featured-title">🎞 أفلام مختارة لك</h2><p>ملصقات أصلية لأعمال مفتوحة ومرخصة — افتح صفحة المصدر لكل فيلم</p></div><a class="section-link" href="./movies.html">مشاهدة الكل ←</a></div>
 <div class="featured-row" id="featuredFilms">
-<a class="film-card" data-title="tears of steel خيال علمي اكشن" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/960px-Tos-poster.png" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>صفحة المشروع والمشاهدة الرسمية.</p></div></a>
-<a class="film-card" data-title="sintel فانتازيا مغامرة" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sintel_poster.jpg?width=500" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>شاهد من صفحة المشروع الرسمية.</p></div></a>
-<a class="film-card" data-title="charge اكشن خيال علمي" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="صورة فيلم CHARGE" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>افتح مصدر الفيلم للمشاهدة.</p></div></a>
-<a class="film-card" data-title="agent 327 حركة تجسس رسوم متحركة" href="https://www.youtube.com/watch?v=mN0zPOpADL4" target="_blank" rel="noopener noreferrer"><img src="https://img.youtube.com/vi/mN0zPOpADL4/hqdefault.jpg" alt="صورة Agent 327" loading="lazy" decoding="async"><div class="film-meta"><small>2017 · حركة وتجسس</small><h3>Agent 327</h3><p>المشاهدة من قناة Blender الرسمية.</p></div></a>
+<a class="film-card" data-title="tears of steel خيال علمي اكشن" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tos-poster.png?width=500" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="sintel فانتازيا مغامرة" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sintel_poster.jpg?width=500" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="charge اكشن خيال علمي" href="https://studio.blender.org/films/charge/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Charge-movie_poster.jpg?width=500" alt="ملصق Charge" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>Blender Studio · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="spring ربيع مغامرة خيال" href="https://studio.blender.org/films/spring/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Spring2019AlphaPosterBlender.jpg?width=500" alt="ملصق Spring" loading="lazy" decoding="async"><div class="film-meta"><small>2019 · فانتازيا ومغامرة</small><h3>Spring</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="elephants dream خيال علمي" href="https://studio.blender.org/films/elephants-dream/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ElephantsDreamPoster.jpg?width=500" alt="ملصق Elephants Dream" loading="lazy" decoding="async"><div class="film-meta"><small>2006 · خيال علمي</small><h3>Elephants Dream</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="cosmos laundromat خيال علمي" href="https://studio.blender.org/films/cosmos-laundromat/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cosmos_Laundromat_Victor_Poster.jpg?width=500" alt="ملصق Cosmos Laundromat" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · خيال ومغامرة</small><h3>Cosmos Laundromat</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
 </div>
-<p id="searchEmpty" hidden style="color:#e7b83f;text-align:center;padding:18px">لا توجد أفلام مطابقة في هذه القائمة.</p>
 </section>
+<section class="section shell" aria-labelledby="adventure-title">
+<div class="section-heading"><div><h2 id="adventure-title">🌟 مغامرات وأفلام مميزة</h2><p>مجموعة إضافية من مكتبة الأفلام المفتوحة</p></div><a class="section-link" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer">مكتبة Blender الرسمية ←</a></div>
+<div class="featured-row" id="moreFilms">
+<a class="film-card" data-title="sprite fright رعب مغامرة" href="https://studio.blender.org/films/sprite-fright/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sprite_Fright-movie_poster.jpg?width=500" alt="ملصق Sprite Fright" loading="lazy" decoding="async"><div class="film-meta"><small>2021 · مغامرة وتشويق</small><h3>Sprite Fright</h3><p>Blender Studio · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="the daily dweebs عائلي كوميدي" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Daily_Dweebs-movie_poster.png?width=500" alt="ملصق The Daily Dweebs" loading="lazy" decoding="async"><div class="film-meta"><small>2017 · كوميديا عائلية</small><h3>The Daily Dweebs</h3><p>Blender Studio · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="big buck bunny مغامرة عائلي" href="https://studio.blender.org/projects/big-buck-bunny/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Big_buck_bunny_poster_big.jpg?width=500" alt="ملصق Big Buck Bunny" loading="lazy" decoding="async"><div class="film-meta"><small>2008 · كوميديا ومغامرة</small><h3>Big Buck Bunny</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<a class="film-card" data-title="hero اكشن رسوم متحركة" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hero_-_screenshot-hero_red.png?width=500" alt="مشهد من فيلم Hero" loading="lazy" decoding="async"><div class="film-meta"><small>2018 · حركة ورسوم متحركة</small><h3>Hero</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
+<a class="film-card" data-title="glass half رسوم متحركة" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png?width=500" alt="مشهد من فيلم Glass Half" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · رسوم متحركة</small><h3>Glass Half</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+</div>
+</section>
+<p id="searchEmpty" hidden style="color:#e7b83f;text-align:center;padding:18px">لا توجد أفلام مطابقة في هذه القوائم.</p>
 <section class="section shell" id="categories" aria-labelledby="categories-title">
 <div class="section-heading"><div><h2 id="categories-title">اكتشف حسب النوع</h2><p>اختر بوابتك إلى عالم نخبة السينمائي</p></div></div>
 <div class="categories"><a class="category" href="./movies.html"><b>أكشن</b><small>ACTION</small></a><a class="category" href="./movies.html"><b>مغامرة</b><small>ADVENTURE</small></a><a class="category" href="./movies.html"><b>خيال علمي</b><small>SCI-FI</small></a><a class="category" href="./movies.html"><b>وثائقي ورسوم متحركة</b><small>DOCUMENTARY · ANIMATION</small></a></div>
