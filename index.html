@@ -209,8 +209,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  }
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
- const cinemaScreen=document.getElementById('nokhbaPlayer');
- const playerStatus=document.getElementById('playerStatus');
  function playInsideNokhba(id,title){
   if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
   const frame=document.createElement('iframe');
