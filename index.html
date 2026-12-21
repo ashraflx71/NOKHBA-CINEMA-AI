@@ -79,14 +79,11 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 
 
 
-/* Fullscreen control for the homepage cinema screen */
+/* Fullscreen the actual playing iframe, not the page section */
 #watch{position:relative}
 #cinemaFullscreenButton{position:absolute;z-index:3;top:18px;right:18px;padding:10px 16px;border:1px solid #e7b83f;background:#090909;color:#f6d887;border-radius:6px;font:700 14px Cairo,Arial,sans-serif;cursor:pointer}
 #cinemaFullscreenButton:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#watch:fullscreen,#watch:-webkit-full-screen{width:100vw;height:100vh;max-width:none;margin:0;padding:0;display:grid;place-items:center;background:#000}
-#watch:fullscreen #nokhbaPlayer,#watch:-webkit-full-screen #nokhbaPlayer{width:100vw;height:100vh;min-height:0;aspect-ratio:auto}
-#watch:fullscreen #nokhbaPlayer iframe,#watch:-webkit-full-screen #nokhbaPlayer iframe{width:100%;height:100%;min-height:0}
-#watch:fullscreen #cinemaFullscreenButton,#watch:-webkit-full-screen #cinemaFullscreenButton{top:12px;right:12px}
+#nokhbaPlayer iframe:fullscreen,#nokhbaPlayer iframe:-webkit-full-screen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-height:100vh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;z-index:2147483647!important}
 @media(max-width:700px){#cinemaFullscreenButton{top:8px;right:8px;padding:8px 11px;font-size:12px}}
 
 /* Reuse the library's working embedded player in a clean, borderless cinema screen */
@@ -177,27 +174,36 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
  });
  input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.hidden=true;}});
- const cinemaSection=document.getElementById('watch');
  const fullscreenButton=document.getElementById('cinemaFullscreenButton');
+ const cinemaScreen=document.getElementById('nokhbaPlayer');
+ const playerStatus=document.getElementById('playerStatus');
  async function toggleCinemaFullscreen(){
+  const frame=cinemaScreen.querySelector('iframe');
+  const active=document.fullscreenElement||document.webkitFullscreenElement;
   try{
-   if(document.fullscreenElement===cinemaSection||document.webkitFullscreenElement===cinemaSection){
+   if(active===frame){
     if(document.exitFullscreen)await document.exitFullscreen();
     else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-   }else if(cinemaSection.requestFullscreen){
-    await cinemaSection.requestFullscreen();
-   }else if(cinemaSection.webkitRequestFullscreen){
-    cinemaSection.webkitRequestFullscreen();
-   }else{
-    playerStatus.textContent='المتصفح لا يدعم ملء شاشة هذه المنطقة؛ استخدم زر ملء الشاشة داخل مشغّل الفيديو إن ظهر.';
+    return;
    }
+   if(!frame){
+    playerStatus.textContent='اختر فيلماً أولاً، ثم اضغط ملء الشاشة لتكبير الفيديو نفسه.';
+    return;
+   }
+   const request=frame.requestFullscreen||frame.webkitRequestFullscreen;
+   if(!request){
+    playerStatus.textContent='هذا المتصفح لا يسمح بتكبير إطار الفيديو من الصفحة. استخدم زر ملء الشاشة داخل فيديو YouTube.';
+    return;
+   }
+   await request.call(frame);
   }catch(error){
-   playerStatus.textContent='تعذر فتح ملء الشاشة من المتصفح؛ استخدم زر ملء الشاشة داخل مشغّل الفيديو إن ظهر.';
+   playerStatus.textContent='رفض المتصفح ملء الشاشة. شغّل الفيلم أولاً ثم استخدم زر التكبير داخل الفيديو.';
   }
  }
  fullscreenButton.addEventListener('click',toggleCinemaFullscreen);
  function updateFullscreenLabel(){
-  const active=document.fullscreenElement===cinemaSection||document.webkitFullscreenElement===cinemaSection;
+  const frame=cinemaScreen.querySelector('iframe');
+  const active=!!frame&&(document.fullscreenElement===frame||document.webkitFullscreenElement===frame);
   fullscreenButton.textContent=active?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';
   fullscreenButton.setAttribute('aria-label',active?'الخروج من ملء الشاشة':'ملء الشاشة');
  }
