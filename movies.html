@@ -134,7 +134,12 @@ if(homeFilmIds[requestedFilm]){
  playEmbedded('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0',title);
 }
 document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',()=>{
- const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';\n if(!/^[0-9a-f-]{36}$/i.test(id)){ $('#playerStatus').textContent='معرّف فيديو PeerTube غير صالح.';return; }\n playEmbedded('https://video.blender.org/videos/embed/'+id,title);\n document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});\n}));\ndocument.querySelectorAll('[data-play-youtube]').forEach(button=>button.addEventListener('click',()=>{
+ const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
+ if(!/^[0-9a-f-]{36}$/i.test(id)){ $('#playerStatus').textContent='معرّف فيديو PeerTube غير صالح.';return; }
+ playEmbedded('https://video.blender.org/videos/embed/'+id,title);
+ document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+document.querySelectorAll('[data-play-youtube]').forEach(button=>button.addEventListener('click',()=>{
  const id=button.dataset.playYoutube,title=button.dataset.filmTitle||'الفيلم';
  if(!/^[A-Za-z0-9_-]{11}$/.test(id)){ $('#playerStatus').textContent='معرّف الفيديو غير صالح.';return; }
  playEmbedded('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0',title);
