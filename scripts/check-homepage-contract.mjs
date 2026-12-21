@@ -9,8 +9,10 @@ assert.match(html, /<html[^>]*lang=["']ar["'][^>]*dir=["']rtl["']|<html[^>]*dir=
   "Homepage must remain Arabic RTL.");
 assert.match(html, /<section[^>]+class=["'][^"']*hero[^"']*["']/i,
   "The cinematic hero section must exist.");
-assert.match(html, /src=["']\.\/assets\/nokhba-action-hero\.svg["']/,
-  "Homepage must use the original local NOKHBA action artwork.");
+assert.match(html, /data-fallback=["']\.\/assets\/nokhba-action-hero\.svg["']/,
+  "Homepage must retain its local hero fallback.");
+assert.match(html, /Tears_of_Steel_frame_03_3c\.jpg/,
+  "Homepage must use the verified licensed live-action hero still.");
 assert.ok(existsSync("assets/nokhba-action-hero.svg"),
   "The local action artwork file must exist.");
 assert.match(html, /id=["']watch["']/,
@@ -21,8 +23,10 @@ assert.match(html, /class=["']player-info["'][\s\S]*?<h3[\s\S]*?<p[\s\S]*class=[
   "The player title, description, and rights notice must remain available to the player bridge.");
 assert.match(html, /id=["']featuredFilms["']/,
   "Featured films section must exist.");
-assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 4,
-  "At least four curated film cards must be present.");
+assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
+  "At least ten curated licensed film cards must be present.");
+assert.match(html, /aspect-ratio:2\/3/,
+  "Film artwork must use portrait poster proportions.");
 assert.match(html, /id=["']categories["']/,
   "Film categories section must exist.");
 assert.match(html, /id=["']filmSearch["']/,
@@ -35,4 +39,4 @@ assert.match(pwa, /import\(["']\.\/cinema-player-bridge\.mjs["']\)/,
   "PWA entry point must continue initializing the existing player bridge.");
 assert.ok(!html.includes("ضع هنا قسم"), "No old placeholder section may remain.");
 
-console.log("Homepage contract OK: RTL, original hero, offline asset, player bridge, films, categories, and search.");
+console.log("Homepage contract OK: RTL, licensed action hero with local fallback, offline asset, player bridge, 10+ posters, categories, and search.");
