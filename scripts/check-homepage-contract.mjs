@@ -16,6 +16,18 @@ assert.match(html, /src=["\']https:\/\/commons\.wikimedia\.org\/wiki\/Special:Fi
 assert.ok(existsSync("assets/nokhba-action-hero.svg"),
   "The local action artwork file must exist.");
 assert.match(html, /id=["']featuredFilms["']/,
+
+const featuredPosterUrls = [
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/500px-Sintel_poster.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Charge-movie_poster.jpg/500px-Charge-movie_poster.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Spring2019AlphaPosterBlender.jpg/500px-Spring2019AlphaPosterBlender.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ElephantsDreamPoster.jpg/500px-ElephantsDreamPoster.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/500px-CosmosLaundromatPoster.jpg"
+];
+for (const posterUrl of featuredPosterUrls) {
+  assert.ok(html.includes(posterUrl), 'Homepage must use the verified direct poster thumbnail: ' + posterUrl);
+}
   "Featured films section must exist.");
 assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
   "At least ten curated licensed film cards must be present.");
