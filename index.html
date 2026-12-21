@@ -57,7 +57,7 @@ button,input{font:inherit}
 .section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .section-link{color:var(--gold);font-size:13px;white-space:nowrap}
 .featured-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.film-card{min-width:0;overflow:hidden;border:1px solid #d5b16c66;border-radius:9px;background:#0b0b0b;transition:transform .25s,border-color .25s,box-shadow .25s}
+.film-card{display:block;width:100%;text-align:right;color:inherit;font:inherit;cursor:pointer;min-width:0;overflow:hidden;border:1px solid #d5b16c66;border-radius:9px;background:#0b0b0b;transition:transform .25s,border-color .25s,box-shadow .25s}
 .film-card:hover{transform:translateY(-5px);border-color:#ffdc78;box-shadow:0 12px 30px #d5a72d20}
 .film-card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#161616;transition:transform .3s}
 .film-card:hover img{transform:scale(1.035)}
@@ -116,22 +116,22 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 <section class="section shell" aria-labelledby="featured-title">
 <div class="section-heading"><div><h2 id="featured-title">🎞 أفلام مختارة لك</h2><p>ملصقات أصلية لأعمال مفتوحة ومرخصة — افتح صفحة المصدر لكل فيلم</p></div><a class="section-link" href="./movies.html">مشاهدة الكل ←</a></div>
 <div class="featured-row" id="featuredFilms">
-<a class="film-card" data-title="tears of steel خيال علمي اكشن" href="https://studio.blender.org/projects/tears-of-steel/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tos-poster.png?width=500" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
-<a class="film-card" data-title="sintel فانتازيا مغامرة" href="https://studio.blender.org/projects/sintel/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sintel_poster.jpg?width=500" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
-<a class="film-card" data-title="charge اكشن خيال علمي" href="https://studio.blender.org/films/charge/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Charge-movie_poster.jpg?width=500" alt="ملصق Charge" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="spring ربيع مغامرة خيال" href="https://studio.blender.org/films/spring/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Spring2019AlphaPosterBlender.jpg?width=500" alt="ملصق Spring" loading="lazy" decoding="async"><div class="film-meta"><small>2019 · فانتازيا ومغامرة</small><h3>Spring</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="elephants dream خيال علمي" href="https://studio.blender.org/projects/elephants-dream/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ElephantsDreamPoster.jpg?width=500" alt="ملصق Elephants Dream" loading="lazy" decoding="async"><div class="film-meta"><small>2006 · خيال علمي</small><h3>Elephants Dream</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="cosmos laundromat خيال علمي" href="https://studio.blender.org/projects/cosmos-laundromat/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/CosmosLaundromatPoster.jpg?width=500" alt="ملصق Cosmos Laundromat" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · خيال ومغامرة</small><h3>Cosmos Laundromat</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tos-poster.png?width=500" alt="ملصق Tears of Steel" loading="lazy" decoding="async"><div class="film-meta"><small>2012 · خيال علمي وحركة</small><h3>Tears of Steel</h3><p>Blender Foundation · CC BY 3.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sintel_poster.jpg?width=500" alt="ملصق Sintel" loading="lazy" decoding="async"><div class="film-meta"><small>2010 · فانتازيا ومغامرة</small><h3>Sintel</h3><p>Blender Foundation · CC BY 3.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Charge-movie_poster.jpg?width=500" alt="ملصق Charge" loading="lazy" decoding="async"><div class="film-meta"><small>2022 · أكشن وخيال علمي</small><h3>CHARGE</h3><p>Blender Studio · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Spring2019AlphaPosterBlender.jpg?width=500" alt="ملصق Spring" loading="lazy" decoding="async"><div class="film-meta"><small>2019 · فانتازيا ومغامرة</small><h3>Spring</h3><p>Blender Foundation · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ElephantsDreamPoster.jpg?width=500" alt="ملصق Elephants Dream" loading="lazy" decoding="async"><div class="film-meta"><small>2006 · خيال علمي</small><h3>Elephants Dream</h3><p>Blender Foundation · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/CosmosLaundromatPoster.jpg?width=500" alt="ملصق Cosmos Laundromat" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · خيال ومغامرة</small><h3>Cosmos Laundromat</h3><p>Blender Foundation · CC BY 3.0</p></div></button>
 </div>
 </section>
 <section class="section shell" aria-labelledby="adventure-title">
 <div class="section-heading"><div><h2 id="adventure-title">🌟 مغامرات وأفلام مميزة</h2><p>مجموعة إضافية من مكتبة الأفلام المفتوحة</p></div><a class="section-link" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer">مكتبة Blender الرسمية ←</a></div>
 <div class="featured-row" id="moreFilms">
-<a class="film-card" data-title="sprite fright رعب مغامرة" href="https://studio.blender.org/films/sprite-fright/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sprite_Fright-movie_poster.jpg?width=500" alt="ملصق Sprite Fright" loading="lazy" decoding="async"><div class="film-meta"><small>2021 · مغامرة وتشويق</small><h3>Sprite Fright</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="the daily dweebs عائلي كوميدي" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Daily_Dweebs-movie_poster.png?width=500" alt="ملصق The Daily Dweebs" loading="lazy" decoding="async"><div class="film-meta"><small>2017 · كوميديا عائلية</small><h3>The Daily Dweebs</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="big buck bunny مغامرة عائلي" href="https://studio.blender.org/projects/big-buck-bunny/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Big_buck_bunny_poster_big.jpg?width=500" alt="ملصق Big Buck Bunny" loading="lazy" decoding="async"><div class="film-meta"><small>2008 · كوميديا ومغامرة</small><h3>Big Buck Bunny</h3><p>Blender Foundation · CC BY 3.0</p></div></a>
-<a class="film-card" data-title="coffee run كوميديا رسوم متحركة" href="https://studio.blender.org/projects/coffee-run/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coffee_Run-movie_poster.png?width=500" alt="ملصق Coffee Run" loading="lazy" decoding="async"><div class="film-meta"><small>2020 · كوميديا ومغامرة</small><h3>Coffee Run</h3><p>Blender Studio · CC BY 4.0</p></div></a>
-<a class="film-card" data-title="glass half رسوم متحركة" href="https://studio.blender.org/films/" target="_blank" rel="noopener noreferrer"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png?width=500" alt="مشهد من فيلم Glass Half" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · رسوم متحركة</small><h3>Glass Half</h3><p>Blender Foundation · CC BY 4.0</p></div></a>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sprite_Fright-movie_poster.jpg?width=500" alt="ملصق Sprite Fright" loading="lazy" decoding="async"><div class="film-meta"><small>2021 · مغامرة وتشويق</small><h3>Sprite Fright</h3><p>Blender Studio · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_Daily_Dweebs-movie_poster.png?width=500" alt="ملصق The Daily Dweebs" loading="lazy" decoding="async"><div class="film-meta"><small>2017 · كوميديا عائلية</small><h3>The Daily Dweebs</h3><p>Blender Studio · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Big_buck_bunny_poster_big.jpg?width=500" alt="ملصق Big Buck Bunny" loading="lazy" decoding="async"><div class="film-meta"><small>2008 · كوميديا ومغامرة</small><h3>Big Buck Bunny</h3><p>Blender Foundation · CC BY 3.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coffee_Run-movie_poster.png?width=500" alt="ملصق Coffee Run" loading="lazy" decoding="async"><div class="film-meta"><small>2020 · كوميديا ومغامرة</small><h3>Coffee Run</h3><p>Blender Studio · CC BY 4.0</p></div></button>
+<button class="film-card" type="button"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png?width=500" alt="مشهد من فيلم Glass Half" loading="lazy" decoding="async"><div class="film-meta"><small>2015 · رسوم متحركة</small><h3>Glass Half</h3><p>Blender Foundation · CC BY 4.0</p></div></button>
 </div>
 </section>
 <p id="searchEmpty" hidden style="color:#e7b83f;text-align:center;padding:18px">لا توجد أفلام مطابقة في هذه القوائم.</p>
@@ -161,6 +161,52 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
  });
  input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.hidden=true;}});
+ const watchStatus=document.querySelector('#watch .player-info p');
+ const watchHeading=document.querySelector('#watch .player-info h3');
+ const watchRights=document.querySelector('#watch .player-info .rights');
+ let playerBridge=null;
+ import('./cinema-player-bridge.mjs').then(module=>{playerBridge=module;}).catch(()=>{});
+ document.getElementById('featuredFilms').addEventListener('click',event=>chooseFilm(event));
+ document.getElementById('moreFilms').addEventListener('click',event=>chooseFilm(event));
+ async function chooseFilm(event){
+  const card=event.target.closest('button.film-card');
+  if(!card)return;
+  const title=card.querySelector('h3')?.textContent?.trim();
+  if(!title)return;
+  document.getElementById('watch').scrollIntoView({behavior:'smooth',block:'start'});
+  watchHeading.textContent=title;
+  watchStatus.textContent='جارٍ البحث عن نسخة قابلة للتضمين والتحقق من بيانات الترخيص…';
+  watchRights.textContent='لن نفتح موقعاً خارجياً، ولن نفعّل التشغيل قبل اجتياز فحص الترخيص.';
+  card.disabled=true;
+  try{
+   const response=await fetch('/api/archive/search?q='+encodeURIComponent(title)+'&category=all',{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('تعذر البحث في فهرس الأفلام');
+   const data=await response.json();
+   const docs=(data.response?.docs||[]).slice(0,12);
+   let approved=null;
+   for(const doc of docs){
+    if(!doc.identifier)continue;
+    const metaResponse=await fetch('/api/archive/metadata/'+encodeURIComponent(doc.identifier),{headers:{Accept:'application/json'}});
+    if(!metaResponse.ok)continue;
+    const metadata=(await metaResponse.json()).metadata||{};
+    const license=metadata.licenseurl||metadata.license||'';
+    if(metadata.mediatype==='movies'&&playerBridge?.getArchiveEmbedUrl({identifier:doc.identifier,license})){
+     approved={identifier:doc.identifier,title:metadata.title||doc.title||title,license};
+     break;
+    }
+   }
+   if(!approved)throw new Error('لم نعثر على نسخة فيديو بترخيص واضح يسمح بالتضمين. لم نفتح أي رابط خارجي.');
+   localStorage.setItem('nokhbaCinemaHomeSelection',JSON.stringify(approved));
+   if(!playerBridge)playerBridge=await import('./cinema-player-bridge.mjs');
+   playerBridge.initCinemaPlayerBridge();
+   watchStatus.textContent='تم تحميل مصدر الفيديو المرخّص داخل مشغّل نخبة. اضغط تشغيل داخل إطار المشغّل.';
+   watchRights.textContent='المصدر: Internet Archive · الترخيص: '+approved.license+' · لا نعيد استضافة الفيديو.';
+  }catch(error){
+   watchStatus.textContent=error.message||'تعذر تشغيل هذا العمل داخل المشغّل حالياً.';
+   watchRights.textContent='لم يتم تحويلك إلى موقع خارجي. جرّب عملاً آخر من المكتبة.';
+  }finally{card.disabled=false;}
+ }
+
 })();
 </script>
 
