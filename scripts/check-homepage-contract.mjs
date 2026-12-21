@@ -24,7 +24,12 @@ const featuredPosterUrls = [
   "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Charge-movie_poster.jpg/500px-Charge-movie_poster.jpg",
   "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Spring2019AlphaPosterBlender.jpg/500px-Spring2019AlphaPosterBlender.jpg",
   "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ElephantsDreamPoster.jpg/500px-ElephantsDreamPoster.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/500px-CosmosLaundromatPoster.jpg"
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/500px-CosmosLaundromatPoster.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Sprite_Fright-movie_poster.png/500px-Sprite_Fright-movie_poster.png",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/The_Daily_Dweebs-movie_poster.png/500px-The_Daily_Dweebs-movie_poster.png",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/500px-Big_buck_bunny_poster_big.jpg",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Coffee_Run-movie_poster.png/500px-Coffee_Run-movie_poster.png",
+  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png/960px-Glass_Half_-_screenshot-Min_and_Max_artwork_style.png"
 ];
 for (const posterUrl of featuredPosterUrls) {
   assert.ok(html.includes(posterUrl), "Homepage must use the verified direct poster thumbnail: " + posterUrl);
