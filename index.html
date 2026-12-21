@@ -79,6 +79,16 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 
 
 
+/* Fullscreen control for the homepage cinema screen */
+#watch{position:relative}
+#cinemaFullscreenButton{position:absolute;z-index:3;top:18px;right:18px;padding:10px 16px;border:1px solid #e7b83f;background:#090909;color:#f6d887;border-radius:6px;font:700 14px Cairo,Arial,sans-serif;cursor:pointer}
+#cinemaFullscreenButton:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#watch:fullscreen,#watch:-webkit-full-screen{width:100vw;height:100vh;max-width:none;margin:0;padding:0;display:grid;place-items:center;background:#000}
+#watch:fullscreen #nokhbaPlayer,#watch:-webkit-full-screen #nokhbaPlayer{width:100vw;height:100vh;min-height:0;aspect-ratio:auto}
+#watch:fullscreen #nokhbaPlayer iframe,#watch:-webkit-full-screen #nokhbaPlayer iframe{width:100%;height:100%;min-height:0}
+#watch:fullscreen #cinemaFullscreenButton,#watch:-webkit-full-screen #cinemaFullscreenButton{top:12px;right:12px}
+@media(max-width:700px){#cinemaFullscreenButton{top:8px;right:8px;padding:8px 11px;font-size:12px}}
+
 /* Reuse the library's working embedded player in a clean, borderless cinema screen */
 #watch{width:100%;max-width:none;margin:0;padding:28px 0 0;background:#000}
 #watch .player-panel{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none}
@@ -113,6 +123,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 
 <section id="watch" aria-label="شاشة العرض السينمائية">
 <div class="player-panel">
+<button id="cinemaFullscreenButton" type="button" aria-label="ملء الشاشة">⛶ ملء الشاشة</button>
 <div id="nokhbaPlayer" aria-label="شاشة سوداء جاهزة لتشغيل الفيلم"></div>
 <p id="playerStatus" role="status" aria-live="polite"></p>
 </div>
@@ -166,6 +177,32 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
  });
  input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.hidden=true;}});
+ const cinemaSection=document.getElementById('watch');
+ const fullscreenButton=document.getElementById('cinemaFullscreenButton');
+ async function toggleCinemaFullscreen(){
+  try{
+   if(document.fullscreenElement===cinemaSection||document.webkitFullscreenElement===cinemaSection){
+    if(document.exitFullscreen)await document.exitFullscreen();
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+   }else if(cinemaSection.requestFullscreen){
+    await cinemaSection.requestFullscreen();
+   }else if(cinemaSection.webkitRequestFullscreen){
+    cinemaSection.webkitRequestFullscreen();
+   }else{
+    playerStatus.textContent='المتصفح لا يدعم ملء شاشة هذه المنطقة؛ استخدم زر ملء الشاشة داخل مشغّل الفيديو إن ظهر.';
+   }
+  }catch(error){
+   playerStatus.textContent='تعذر فتح ملء الشاشة من المتصفح؛ استخدم زر ملء الشاشة داخل مشغّل الفيديو إن ظهر.';
+  }
+ }
+ fullscreenButton.addEventListener('click',toggleCinemaFullscreen);
+ function updateFullscreenLabel(){
+  const active=document.fullscreenElement===cinemaSection||document.webkitFullscreenElement===cinemaSection;
+  fullscreenButton.textContent=active?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';
+  fullscreenButton.setAttribute('aria-label',active?'الخروج من ملء الشاشة':'ملء الشاشة');
+ }
+ document.addEventListener('fullscreenchange',updateFullscreenLabel);
+ document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
  const cinemaScreen=document.getElementById('nokhbaPlayer');
  const playerStatus=document.getElementById('playerStatus');
  function playInsideNokhba(id,title){
