@@ -73,3 +73,28 @@ Before choosing a payment provider, verify that it currently onboards an Egypt-b
 3. What legal/business/tax requirements apply to this specific paid streaming activity?
 4. Which titles have written SVOD rights for the intended countries and subtitle rights?
 5. Which licensed media host can enforce access without exposing unrestricted source files?
+
+## Arabic films and series catalogue expansion
+
+The editorial catalogue should cover Arabic and international works without implying that a listing grants streaming rights.
+
+### Planned catalogue sections
+
+- Arabic films: Egyptian, Levantine, Gulf, and Maghrebi cinema.
+- Arabic series: Egyptian, Syrian, Gulf, Levantine, and pan-Arab productions.
+- International series with Arabic subtitles or dubbing only where localization rights and subtitle quality are verified.
+- Arabic classics, documentaries, animation, and cultural programming where the relevant rights permit the intended use.
+
+### Rights-first acquisition routes
+
+- Approach rights holders and authorized distributors directly for written AVOD (ad-supported), SVOD (subscription), or TVOD (rental/purchase) permissions as applicable.
+- Potential industry contacts to investigate, not pre-approved suppliers: Rotana Studios for Arabic film catalogues; Aroma Studios for Egyptian films and series. Availability, pricing, territory, exclusivity, and SVOD permission must be confirmed title by title.
+- A public video on YouTube, a broadcaster's channel, or a streaming service is not permission to copy, embed, download, rehost, monetize, or translate it.
+- For works offered through an official player, embed only where the provider's terms and rights expressly allow it; otherwise link to the official viewing page and do not gate or monetize that external playback as NOKHBA content.
+- Public-domain status and commercial reuse must be checked under the law applicable to the work and territory; do not assume that age or an online upload makes a film free to use.
+
+### Metadata required for every title
+
+Record title, original title, production country, year, language, synopsis source, rights holder, distributor, licence document reference, permitted territories, permitted platform/use (AVOD/SVOD/TVOD), licence start/end dates, subtitle/dubbing rights, poster/artwork licence, playback/hosting restrictions, and review status.
+
+A title remains unpublished or marked “official link only” until its rights status is verified. Never advertise a title as “included with membership” unless the signed licence expressly permits SVOD for the intended territory and term.
