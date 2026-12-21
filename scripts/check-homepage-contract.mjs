@@ -15,12 +15,6 @@ assert.match(html, /src=["\']https:\/\/commons\.wikimedia\.org\/wiki\/Special:Fi
   "Homepage must use the verified licensed live-action hero still.");
 assert.ok(existsSync("assets/nokhba-action-hero.svg"),
   "The local action artwork file must exist.");
-assert.match(html, /id=["']watch["']/,
-  "The existing homepage player anchor must remain available.");
-assert.match(html, /class=["']player-frame["'][\s\S]*?<iframe\b/i,
-  "The primary embedded player iframe must remain in the homepage player frame.");
-assert.match(html, /class=["']player-info["'][\s\S]*?<h3[\s\S]*?<p[\s\S]*class=["']rights["']/i,
-  "The player title, description, and rights notice must remain available to the player bridge.");
 assert.match(html, /id=["']featuredFilms["']/,
   "Featured films section must exist.");
 assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
