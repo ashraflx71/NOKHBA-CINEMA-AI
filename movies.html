@@ -62,6 +62,13 @@ header{padding:24px 0;font-size:17px}
 }
 
 .film-library .film-card{overflow:hidden}.film-image-play{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;text-align:inherit}.film-image-play:focus-visible{outline:2px solid #e4c98f;outline-offset:3px}.film-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#171820;border:1px solid #d5b16c55}.film-card small{color:#d6bd91;line-height:1.8}.film-card .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+
+/* True fullscreen for the cinema player; keep the working video source unchanged */
+#nokhbaPlayer:fullscreen,#nokhbaPlayer:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-height:100vh!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden!important;display:block!important}
+#nokhbaPlayer:fullscreen iframe,#nokhbaPlayer:-webkit-full-screen iframe{display:block!important;width:100%!important;height:100%!important;min-height:100%!important;border:0!important}
+#nokhbaPlayer:fullscreen .placeholder,#nokhbaPlayer:-webkit-full-screen .placeholder{height:100%;display:grid;place-content:center;text-align:center}
+#fullscreenPlayer{cursor:pointer;touch-action:manipulation}
+@media(max-width:700px){#nokhbaPlayer:fullscreen,#nokhbaPlayer:-webkit-full-screen{width:100vw!important;height:100dvh!important}}
 </style></head>
 <body>
 <header><div class="wrap"><a href="./index.html">← العودة إلى نخبة سينما</a></div></header>
@@ -73,6 +80,7 @@ header{padding:24px 0;font-size:17px}
 <div class="player" id="nokhbaPlayer" style="aspect-ratio:16/9;min-height:220px;background:#030407;border:1px solid #b38c5055;border-radius:12px;overflow:hidden">
 <div class="placeholder" id="playerPlaceholder"><strong>اختر فيلماً لبدء المشاهدة</strong><span>سيظهر الفيديو هنا من مشغّله الرسمي المضمّن، دون مغادرة نخبة.</span></div>
 </div>
+<div class="player-controls" style="display:flex;justify-content:flex-end;gap:10px;margin:10px 0"><button class="btn" id="fullscreenPlayer" type="button" aria-label="فتح مشغّل الفيديو بملء الشاشة">⛶ ملء الشاشة</button></div>
 <p class="status" id="playerStatus" aria-live="polite">اختر «شاهد داخل نخبة» أسفل أحد الأفلام.</p>
 </section>
 <section class="action-stills" aria-labelledby="action-title">
@@ -115,6 +123,20 @@ $('#status').textContent='تم العثور على '+docs.length+' نتيجة. �
 const list=checked.filter(x=>x.mediatype==='movies');window.__nokhbaResults=list;$('#results').innerHTML=list.map((x,i)=>'<article class="item"><h3>'+esc(x.title||x.identifier)+'</h3><small>'+esc(x.year||'السنة غير محددة')+'</small><p>'+esc(String(x.description||'لا يوجد وصف متاح.').replace(/<[^>]*>/g,' ').slice(0,230))+'</p><small>الترخيص: '+esc(x.license||'غير موضح')+'</small>'+'<small style="color:#d5a16d">المشاهدة معلّقة للمراجعة: رابط الترخيص وحده لا يثبت هوية صاحب الحقوق أو صلاحية الرافع.</small>'+'</article>').join('');
 $('#results').querySelectorAll('button[data-index]').forEach(b=>b.addEventListener('click',()=>play(window.__nokhbaResults[Number(b.dataset.index)])));$('#status').textContent='اكتمل فحص النتائج. لا تُفعّل المشاهدة المدمجة إلا للمواد ذات الترخيص الواضح المناسب.';
 }catch(e){$('#status').textContent='تعذر إكمال البحث الآن: '+e.message+'. يمكنك زيارة archive.org والبحث يدوياً.'}finally{$('#searchBtn').disabled=false}}
+const fullscreenButton=$('#fullscreenPlayer');
+const cinemaPlayer=$('#nokhbaPlayer');
+async function enterCinemaFullscreen(){
+ if(!cinemaPlayer)return;
+ try{
+  const request=cinemaPlayer.requestFullscreen||cinemaPlayer.webkitRequestFullscreen;
+  if(!request){$('#playerStatus').textContent='المتصفح لا يدعم ملء الشاشة لهذه الصفحة. جرّب فتح الموقع في Chrome وتحديثه.';return;}
+  await request.call(cinemaPlayer);
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){/* Orientation lock is optional and browser-controlled. */}
+ }catch(_){$('#playerStatus').textContent='لم يسمح المتصفح بملء الشاشة. افتح الصفحة في Chrome وجرّب مرة أخرى.';}
+}
+if(fullscreenButton)fullscreenButton.addEventListener('click',enterCinemaFullscreen);
+document.addEventListener('fullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.fullscreenElement===cinemaPlayer?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(_){}}});
+document.addEventListener('webkitfullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.webkitFullscreenElement===cinemaPlayer?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';});
 function playEmbedded(url,title){
  const player=$('#nokhbaPlayer'),status=$('#playerStatus');
  if(!player||!/^https:\/\/(www\.youtube-nocookie\.com\/embed\/|archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
