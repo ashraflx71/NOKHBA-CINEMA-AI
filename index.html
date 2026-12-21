@@ -179,6 +179,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   watchRights.textContent='لن نفتح موقعاً خارجياً، ولن نفعّل التشغيل قبل اجتياز فحص الترخيص.';
   card.disabled=true;
   try{
+   if(!playerBridge)playerBridge=await import('./cinema-player-bridge.mjs');
    const response=await fetch('/api/archive/search?q='+encodeURIComponent(title)+'&category=all',{headers:{Accept:'application/json'}});
    if(!response.ok)throw new Error('تعذر البحث في فهرس الأفلام');
    const data=await response.json();
