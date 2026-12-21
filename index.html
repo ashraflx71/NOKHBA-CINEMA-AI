@@ -179,20 +179,27 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  const fullscreenButton=document.getElementById('fullscreenPlayer');
  const cinemaPlayer=document.getElementById('nokhbaPlayer');
  const playerStatus=document.getElementById('playerStatus');
- async function enterCinemaFullscreen(){
+ async function toggleCinemaFullscreen(){
   if(!cinemaPlayer)return;
+  const active=document.fullscreenElement===cinemaPlayer||document.webkitFullscreenElement===cinemaPlayer;
   try{
+   if(active){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)await exit.call(document);
+    return;
+   }
    const request=cinemaPlayer.requestFullscreen||cinemaPlayer.webkitRequestFullscreen;
    if(!request){playerStatus.textContent='المتصفح لا يدعم ملء الشاشة لهذه الشاشة. جرّب فتح الموقع في Chrome وتحديثه.';return;}
    await request.call(cinemaPlayer);
    try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){/* Orientation lock is optional. */}
-  }catch(_){playerStatus.textContent='لم يسمح المتصفح بملء الشاشة. جرّب مرة أخرى من Chrome.';}
+  }catch(_){playerStatus.textContent='لم يسمح المتصفح بتغيير وضع الشاشة. جرّب مرة أخرى من Chrome.';}
  }
- fullscreenButton.addEventListener('click',enterCinemaFullscreen);
+ fullscreenButton.addEventListener('click',toggleCinemaFullscreen);
  function updateFullscreenLabel(){
   const active=document.fullscreenElement===cinemaPlayer||document.webkitFullscreenElement===cinemaPlayer;
   fullscreenButton.textContent=active?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';
-  if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(_){}}
+  fullscreenButton.setAttribute('aria-label',active?'الخروج من ملء الشاشة':'فتح مشغّل الفيديو بملء الشاشة');
+  if(!active&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(_){}}
  }
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
