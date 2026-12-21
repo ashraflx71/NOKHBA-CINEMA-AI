@@ -77,6 +77,35 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 @media(max-width:700px){.shell{width:92%}.site-header{gap:10px;padding:10px 0}.brand-mark{width:43px;height:43px;font-size:23px}.brand-name b{font-size:19px}.brand-name small{font-size:10px}.header-tools{margin-right:auto}.search{min-width:0;width:145px;padding:3px 8px}.search input{font-size:10px}.header-cta{font-size:10px;padding:8px 10px}.nav{justify-content:flex-start;overflow-x:auto;gap:22px;font-size:12px}.nav a{padding:8px 0 10px}.hero{min-height:560px;align-items:end}.hero-image{object-position:57% center}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505eb 24%,#05050578 64%,#05050518 100%)}.hero-copy{width:100%;margin:0;padding:0 0 70px}.hero h1{font-size:clamp(43px,12vw,62px)}.hero p{font-size:14px;line-height:2}.btn{min-height:49px;padding:10px 20px;font-size:14px}.hero-note{font-size:8px;bottom:10px}.hero-dots{bottom:28px}.section{padding:29px 0 13px}.section-heading h2{font-size:21px}.section-heading p,.section-link{font-size:11px}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.film-meta{padding:10px}.film-meta h3{font-size:15px}.film-meta p{font-size:10px}.film-meta small{font-size:9px}.categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category{min-height:95px;padding:13px}.category b{font-size:15px}.license-note{font-size:10px;margin:20px 0 30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
+
+
+.player-panel{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.8fr);gap:18px;padding:16px;border:1px solid #8d713c;border-radius:10px;background:linear-gradient(130deg,#17130b,#090909);box-shadow:0 18px 55px #0008}
+.player-frame{aspect-ratio:16/9;min-width:0;background:#000;border:1px solid #8e713b;border-radius:7px;overflow:hidden}
+.player-frame iframe{display:block;width:100%;height:100%;min-height:220px;border:0}
+.player-info{display:flex;flex-direction:column;justify-content:center;padding:10px}
+.player-info .kicker{color:var(--gold2);font-size:11px;font-weight:700}
+.player-info h3{font-size:clamp(19px,2.2vw,27px);line-height:1.5;margin:8px 0;color:var(--gold2)}
+.player-info p{color:#d0c8b9;font-size:13px;line-height:2}
+.player-info .rights{margin-top:8px;padding-top:10px;border-top:1px solid #d9ad4940;color:#b9ae9b;font-size:11px;line-height:1.9}
+@media(max-width:850px){.player-panel{grid-template-columns:1fr;padding:10px;gap:8px}.player-info{padding:8px 5px}.player-frame iframe{min-height:190px}}
+
+
+/* Egyptian classic cinema treatment — decorative frame only; player source and controls stay untouched */
+#watch .section-heading h2{color:#f3d78a;text-shadow:0 2px 12px #b17b2638}
+#watch .section-heading .section-link{background:linear-gradient(135deg,#f8df9a,#b47a20);color:#1a1005;border:1px solid #f8df9a;letter-spacing:1px}
+#watch .player-panel{position:relative;isolation:isolate;gap:22px;padding:clamp(12px,2vw,22px);border:1px solid #b88a3d;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#7c18222a,transparent 55%),linear-gradient(135deg,#1a080b 0%,#090707 42%,#17090b 100%);box-shadow:0 20px 60px #000b,inset 0 0 0 3px #d2a94a22,inset 0 0 35px #8c172018}
+#watch .player-panel:before{content:"";position:absolute;inset:7px;border:1px solid #d8b65b55;border-radius:8px;pointer-events:none;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 13px,#d5ad4a08 13px 15px)}
+#watch .player-frame{position:relative;isolation:isolate;aspect-ratio:16/9;min-width:0;padding:10px;border:8px solid transparent;border-radius:8px;overflow:hidden;background:linear-gradient(#000,#000) padding-box,linear-gradient(135deg,#f5dc91 0%,#81551b 18%,#3c080e 35%,#d6ad50 52%,#4b0910 72%,#f2d37d 100%) border-box;box-shadow:0 0 0 2px #4a2e12,0 0 0 4px #c59a43,0 12px 30px #000b}
+#watch .player-frame iframe{position:relative;z-index:1;display:block;width:100%;height:100%;min-height:220px;border:1px solid #9f7938;background:#000}
+#watch .player-frame:before{content:"";position:absolute;z-index:2;pointer-events:none;inset:0;background:radial-gradient(circle,#ffe8a5 0 2px,transparent 3px) 4px 3px/24px 8px repeat-x,radial-gradient(circle,#ffe8a5 0 2px,transparent 3px) 4px calc(100% - 3px)/24px 8px repeat-x;opacity:.9}
+#watch .player-info{position:relative;padding:clamp(12px,2vw,24px);border-right:2px solid #b88a3d}
+#watch .player-info:before{content:"✦  زخارف سينمائية مصرية  ✦";display:block;margin-bottom:10px;color:#c9a45a;font-size:10px;letter-spacing:2px;font-weight:700}
+#watch .player-info .kicker{color:#e7c879}
+#watch .player-info h3{color:#f1d58a;text-shadow:0 2px 12px #9b6a2530}
+#watch .player-info .rights{border-top-color:#d1a84b55}
+@media(max-width:850px){#watch .player-panel{padding:12px;gap:14px}#watch .player-frame{padding:6px;border-width:6px}#watch .player-frame iframe{min-height:190px}#watch .player-info{border-right:0;border-top:1px solid #b88a3d;padding:14px 6px 6px}}
+@media(max-width:600px){#watch .player-frame{padding:4px;border-width:5px;border-radius:6px}#watch .player-frame iframe{min-height:0}#watch .player-info:before{font-size:9px;letter-spacing:1px}}
+
 </style>
 </head>
 <body>
@@ -98,6 +127,23 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 </div></div>
 <div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>أعمال مختارة من مصادرها الرسمية</span></div>
 <div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<section class="section shell" id="watch" aria-labelledby="player-title">
+<div class="section-heading">
+<div><h2 id="player-title">المشغّل السينمائي</h2><p>شاهد العمل داخل نخبة سينما</p></div>
+<span class="section-link">NOKHBA PLAYER</span>
+</div>
+<div class="player-panel">
+<div class="player-frame"><iframe src="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm?embedplayer=yes" title="Cosmos Laundromat — مشغّل نخبة السينمائي" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+<div class="player-info">
+<div class="kicker">ترجمة عربية شامية متاحة جزئياً · apc</div>
+<h3>Cosmos Laundromat: First Cycle</h3>
+<p>فيلم رسوم متحركة وخيال علمي من Blender Foundation. يتوفر له مسار ترجمة عربية شامية (apc) على ويكيميديا كومنز، لكن التغطية جزئية وليست ترجمة كاملة. من إعدادات الترجمة في المشغّل اختر العربية الشامية (apc) للمقاطع المتاحة.</p>
+<a class="section-link" href="https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm" target="_blank" rel="noopener noreferrer">مصدر الفيلم والترجمة ↗</a>
+<div class="rights">المصدر: Wikimedia Commons. الفيلم بترخيص CC BY-SA 3.0. الترجمة العربية الشامية منشورة على ويكيميديا كومنز باسم FunLater. لا نعيد استضافة الفيديو.</div>
+</div>
+</div>
 </section>
 
 <section class="section shell" aria-labelledby="featured-title">
