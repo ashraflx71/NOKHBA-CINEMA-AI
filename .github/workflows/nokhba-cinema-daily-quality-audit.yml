@@ -81,6 +81,9 @@ jobs:
           test -f cinema-player-bridge.mjs
           test -f license-policy.mjs
 
+      - name: Test homepage layout, local artwork, offline cache, and player contract
+        run: node scripts/check-homepage-contract.mjs
+
       - name: Verify Arabic RTL document setup
         run: |
           grep -Eiq '<html[^>]*lang=["\x27]ar["\x27][^>]*dir=["\x27]rtl["\x27]|<html[^>]*dir=["\x27]rtl["\x27][^>]*lang=["\x27]ar["\x27]' index.html
