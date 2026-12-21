@@ -139,7 +139,7 @@ document.addEventListener('fullscreenchange',()=>{if(fullscreenButton)fullscreen
 document.addEventListener('webkitfullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.webkitFullscreenElement===cinemaPlayer?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';});
 function playEmbedded(url,title){
  const player=$('#nokhbaPlayer'),status=$('#playerStatus');
- if(!player||!/^https:\/\/(www\.youtube-nocookie\.com\/embed\/|archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+ if(!player||!/^https:\/\/(www\.youtube\.com\/embed\/|archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
   status.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
  }
  const frame=document.createElement('iframe');
