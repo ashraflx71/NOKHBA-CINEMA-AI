@@ -214,9 +214,11 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   const frame=document.createElement('iframe');
   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
   frame.title='مشاهدة '+title+' داخل نخبة سينما';
-  frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+  frame.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen');
+  frame.setAttribute('allowfullscreen','');
   frame.allowFullscreen=true;
+  frame.referrerPolicy='strict-origin-when-cross-origin';
   frame.loading='eager';
   cinemaScreen.replaceChildren(frame);
   playerStatus.textContent='يعمل الفيلم داخل مشغّل نخبة.';
