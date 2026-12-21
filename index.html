@@ -223,7 +223,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   event.preventDefault();
   const id=button.dataset.playYoutube,title=button.querySelector('h3')?.textContent||button.dataset.filmTitle||'الفيلم';
   if(!/^[A-Za-z0-9_-]{11}$/.test(id)){playerStatus.textContent='معرّف الفيديو غير صالح.';return;}
-  playEmbedded('https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0',title);
+  playEmbedded('https://www.www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
   document.getElementById('watch').scrollIntoView({behavior:'smooth',block:'start'});
  }));
  document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
