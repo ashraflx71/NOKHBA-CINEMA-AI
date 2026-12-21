@@ -204,7 +204,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
  function playEmbedded(url,title){
-  if(!/^https:\/\/(archive\\.org\\/embed\\/|video\\.blender\\.org\\/videos\\/embed\\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+  if(!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
    playerStatus.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
   }
   const frame=document.createElement('iframe');
