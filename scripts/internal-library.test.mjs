@@ -25,3 +25,16 @@ test("playback is gated by approval and same-site media paths", () => {
   assert.match(page, /url\.pathname\.startsWith\("\/media\/"\)/, "normalized paths must remain inside /media/");
   assert.match(page, /video\.src=safePath\(item\.mediaPath\)/);
 });
+
+test("rights gate requires commercial permission, territory, and review evidence", () => {
+  assert.match(page, /rights\.commercialUse===true/);
+  assert.match(page, /rights\.territory/);
+  assert.match(page, /rights\.evidenceRef/);
+  assert.match(page, /allowedCategories\.has\(item\.category\)/);
+});
+
+test("media paths reject encoded or non-local paths", () => {
+  assert.match(page, /\^\\\/media\\\//);
+  assert.match(page, /url\.pathname===value/);
+  assert.match(page, /value\.split\("\/"\)\.includes\("\.\."\)/);
+});
