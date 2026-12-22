@@ -111,10 +111,8 @@ header{padding:24px 0;font-size:17px}
 <section class="panel" id="catalog-search"><h2>ابحث في المكتبة السينمائية</h2><p style="color:#b9b5b0;line-height:1.9;font-size:13px">بحث موحد في Internet Archive ومكتبة الكونغرس وأفلام Blender المفتوحة. النتائج للتعريف والفحص فقط؛ لا تعني الموافقة على العرض أو إعادة الاستخدام التجاري.</p>
 <div class="toolbar"><label for="query">موضوع البحث</label><input id="query" type="search" maxlength="120" placeholder="مثال: space documentary أو nature"><label for="catalogSource">المصدر</label><select id="catalogSource" aria-label="مصدر البحث"><option value="archive">Internet Archive</option><option value="loc">مكتبة الكونغرس</option><option value="blender">Blender Open Movies</option></select><label for="category">التصنيف</label><select id="category" aria-label="نوع المحتوى"><option value="all">كل الأقسام</option><option value="action">أكشن ومغامرات</option><option value="documentary">وثائقيات</option><option value="animation">رسوم متحركة</option><option value="space">الكون والفضاء</option><option value="historical">تاريخ وتراث</option><option value="nature">الطبيعة</option></select><button class="btn" id="searchBtn" type="button">ابحث في المصادر</button></div><div id="status" class="status" aria-live="polite">اختر المصدر والتصنيف، ثم اكتب موضوع البحث.</div><div id="results" class="results" aria-live="polite"></div></section>
 <div class="notice"><b>الأمانة والحقوق:</b> نستبعد تراخيص NonCommercial من أي خطة ربح إعلاني، ونتجنب المواد مجهولة الحقوق. وجود المادة في الأرشيف لا يعني أنها ملكية عامة. يجب مراجعة شروط كل مادة ومصدرها قبل تحقيق الدخل.</div>
-</main><footer><div class="wrap">© NOKHBA CINEMA — الصدق وحقوق أصحاب الأعمال أولاً · مصدر البحث: Internet Archive</div></footer>
+</main><footer><div class="wrap">© NOKHBA CINEMA — الصدق وحقوق أصحاب الأعمال أولاً · مصادر البحث: Internet Archive وLibrary of Congress وBlender Studio</div></footer>
 <script type="module">
-import { isCommerciallyShareableLicense } from './license-policy.mjs';
-const commercialLicense = isCommerciallyShareableLicense;
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function searchArchive(){
@@ -190,6 +188,5 @@ document.querySelectorAll('[data-play-youtube]').forEach(button=>button.addEvent
  playEmbedded('https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
  document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});
 }));
-function play(item){const id=String(item.identifier||'');if(!/^[a-zA-Z0-9._-]+$/.test(id))return;if(item.mediatype!=='movies'||!commercialLicense(item.license)||item.rightsVerified!==true){ $('#status').textContent='لا يمكن اعتماد هذه المادة؛ نوعها أو ترخيصها يحتاج إلى مراجعة.';return}playEmbedded('https://archive.org/embed/'+encodeURIComponent(id),String(item.title||id));document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});}
 $('#searchBtn').addEventListener('click',searchArchive);$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')searchArchive()});
 </script><script src="./pwa.js" defer></script><script type="module" src="./film-rights-ui.mjs"></script></body></html>
