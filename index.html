@@ -87,6 +87,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 #watch #nokhbaPlayer{display:block;width:100%;aspect-ratio:16/9;min-height:68vh;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#000}
 #watch #nokhbaPlayer iframe{display:block;width:100%;height:100%;min-height:68vh;border:0;background:#000}
 #watch .player-placeholder{min-height:inherit;height:100%;display:grid;place-content:center;text-align:center;gap:12px;color:#d8c8ad;padding:24px}
+#watch .player-frame{width:100%;height:100%;min-height:inherit}
+#watch .player-frame iframe{display:block;width:100%;height:100%;min-height:inherit;border:0;background:#000}
+#watch [hidden]{display:none!important}
 #watch .player-placeholder strong{font-size:clamp(20px,3vw,32px);color:#d8b775}
 #watch .player-controls{display:flex;justify-content:flex-end;padding:10px 18px;background:#000}
 #fullscreenPlayer{border:1px solid #e7b83f;background:#090909;color:#f6d887;cursor:pointer}
@@ -127,7 +130,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 <section id="watch" aria-label="شاشة العرض السينمائية">
 <div class="player-panel">
 <div id="nokhbaPlayer" aria-label="مشغّل نخبة السينمائي">
-<div class="player-placeholder"><strong>اختر مصدراً رسمياً لبدء المشاهدة</strong><span>هذه الشاشة مخصصة للمصادر المرخصة التي تدعم التشغيل المباشر داخل الموقع.</span></div>
+<div class="player-frame"><iframe title="مشغّل نخبة السينمائي" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy" hidden></iframe></div>
+<div class="player-placeholder"><strong>اختر فيلماً من الأفلام المختارة لبدء المشاهدة</strong><span>سيعمل الفيلم من مصدره الرسمي داخل شاشة نخبة السينمائية.</span></div>
 </div>
 <div class="player-controls"><button class="btn" id="fullscreenPlayer" type="button" aria-label="فتح مشغّل الفيديو بملء الشاشة">⛶ ملء الشاشة</button></div>
 <p id="playerStatus" role="status" aria-live="polite">اختر أحد الأفلام لبدء المشاهدة داخل نخبة.</p>
@@ -222,22 +226,30 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
  function playEmbedded(url,title){
-  if(!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+  if(!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/|www\.youtube\.com\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
    playerStatus.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
   }
-  const frame=document.createElement('iframe');
+  const frame=cinemaPlayer.querySelector('.player-frame iframe');
+  const placeholder=cinemaPlayer.querySelector('.player-placeholder');
+  if(!frame){playerStatus.textContent='مشغّل الصفحة الرئيسية غير جاهز؛ حدّث الصفحة وحاول مجدداً.';return;}
   frame.src=url;
   frame.title='مشاهدة '+title+' داخل نخبة سينما';
-  frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
-  frame.setAttribute('allow',frame.allow);
-  frame.referrerPolicy='strict-origin-when-cross-origin';
-  frame.allowFullscreen=true;
-  frame.loading='eager';
-  frame.style.cssText='display:block;width:100%;height:100%;min-height:220px;border:0';
+  frame.hidden=false;
+  if(placeholder)placeholder.hidden=true;
   cinemaSection.style.display='block';
-  cinemaPlayer.replaceChildren(frame);
   playerStatus.textContent='تم فتح مشغّل المصدر داخل نخبة. قد يمنع الناشر التضمين؛ إذا لم يظهر الفيديو فهذه قيود من المصدر.';
  }
+ const homeFilmIds={'sintel':'eRsGyueVLvQ','charge':'UXqq0ZvbOnk','spring':'WhWc3b3KhnY','elephants-dream':'ePVe9FzuFfQ','cosmos-laundromat':'Y-rmzh0PI3c','sprite-fright':'_cMxraX_5RE','daily-dweebs':'RJnKaAtBPhA','big-buck-bunny':'YE7VzlLtp-4','coffee-run':'PVGeM40dABA','glass-half':'lqiN98z6Dak'};
+ const homePeerTubeIds={'tears':'8533ea43-4271-4a57-9694-e9d0b35e1aa1'};
+ document.querySelectorAll('#featuredFilms a.film-card[href*="play="],#moreFilms a.film-card[href*="play="]').forEach(card=>card.addEventListener('click',event=>{
+  event.preventDefault();
+  const requested=new URL(card.href,window.location.href).searchParams.get('play');
+  const title=card.querySelector('h3')?.textContent?.trim()||'الفيلم';
+  if(homePeerTubeIds[requested])playEmbedded('https://video.blender.org/videos/embed/'+homePeerTubeIds[requested],title);
+  else if(homeFilmIds[requested])playEmbedded('https://www.youtube.com/embed/'+homeFilmIds[requested]+'?autoplay=1&rel=0',title);
+  else {playerStatus.textContent='مصدر هذا الفيلم غير متاح للتشغيل المدمج حالياً.';return;}
+  cinemaSection.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
  document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
   event.preventDefault();
   const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
