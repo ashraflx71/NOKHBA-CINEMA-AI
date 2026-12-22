@@ -3,39 +3,47 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", import.meta.url), "utf8"));
-const page = await readFile(new URL("../movies.html", import.meta.url), "utf8");
+const legacyPage = await readFile(new URL("../movies.html", import.meta.url), "utf8");
+const libraryPage = await readFile(new URL("../licensed-library.html", import.meta.url), "utf8");
 
-test("catalog defines every requested library section", () => {
+test("existing cinema player remains available on the original movies page", () => {
+  assert.match(legacyPage, /id="nokhbaPlayer"/);
+  assert.match(legacyPage, /function playEmbedded\(url,title\)/);
+  assert.match(legacyPage, /data-play-youtube/);
+  assert.match(legacyPage, /data-play-peertube/);
+  assert.match(legacyPage, /licensed-library\.html/);
+});
+
+test("the separate rights-gated catalog defines every requested section without inventing titles", () => {
   const ids = catalog.categories.map((category) => category.id);
   for (const id of ["arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
     assert.ok(ids.includes(id), "missing category: " + id);
   }
   assert.deepEqual(catalog.items, [], "new catalog must not invent unlicensed titles");
+  assert.match(libraryPage, /fetch\("\.\/library\/catalog\.json"/);
 });
 
-test("public library page has no external viewing providers or iframe embeds", () => {
-  assert.doesNotMatch(page, /<iframe|youtube\.com|archive\.org|video\.blender\.org|wikimedia\.org|commons\.wikimedia/i);
-  assert.match(page, /fetch\("\.\/library\/catalog\.json"/);
+test("the new rights-gated library has no external viewing providers or iframe embeds", () => {
+  assert.doesNotMatch(libraryPage, /<iframe|youtube\.com|archive\.org|video\.blender\.org|wikimedia\.org|commons\.wikimedia/i);
 });
 
-test("playback is gated by approval and same-site media paths", () => {
-  assert.match(page, /rights\.status==="approved"/);
-  assert.match(page, /startsWith\("\/media\/"\)/);
-  assert.match(page, /new URL\(value,location\.origin\)/);
-  assert.match(page, /url\.pathname\.startsWith\("\/media\/"\)/, "normalized paths must remain inside /media/");
-  assert.match(page, /video\.src=safePath\(item\.mediaPath\)/);
+test("playback in the new library is gated by approval and same-site media paths", () => {
+  assert.match(libraryPage, /rights\.status==="approved"/);
+  assert.match(libraryPage, /startsWith\("\/media\/"\)/);
+  assert.match(libraryPage, /new URL\(value,location\.origin\)/);
+  assert.match(libraryPage, /url\.pathname===value/);
+  assert.match(libraryPage, /video\.src=safePath\(item\.mediaPath\)/);
 });
 
 test("rights gate requires commercial permission, territory, and review evidence", () => {
-  assert.match(page, /rights\.commercialUse===true/);
-  assert.match(page, /rights\.territory/);
-  assert.match(page, /rights\.evidenceRef/);
-  assert.match(page, /allowedCategories\.has\(item\.category\)/);
+  assert.match(libraryPage, /rights\.commercialUse===true/);
+  assert.match(libraryPage, /rights\.territory/);
+  assert.match(libraryPage, /rights\.evidenceRef/);
+  assert.match(libraryPage, /allowedCategories\.has\(item\.category\)/);
 });
 
 test("media paths reject encoded or non-local paths", () => {
-  assert.ok(page.includes("A-Za-z0-9._/-"), "media path allowlist must be restrictive");
-  assert.ok(page.includes("url.pathname===value"), "encoded or normalized paths must be rejected");
-  assert.ok(page.includes('value.split') && page.includes('includes("..")'), "parent traversal must be rejected");
-  assert.match(page, /includes\("\.\."\)/);
+  assert.ok(libraryPage.includes("A-Za-z0-9._/-"), "media path allowlist must be restrictive");
+  assert.ok(libraryPage.includes("url.pathname===value"), "encoded or normalized paths must be rejected");
+  assert.ok(libraryPage.includes('value.split') && libraryPage.includes('includes("..")'), "parent traversal must be rejected");
 });
