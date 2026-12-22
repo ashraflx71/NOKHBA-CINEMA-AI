@@ -1,6 +1,8 @@
 name: Free Security Scanning
 
 on:
+  push:
+    branches: [main, "feat/**", "feature/**", "fix/**", "security/**"]
   pull_request:
     branches: [main]
   schedule:
