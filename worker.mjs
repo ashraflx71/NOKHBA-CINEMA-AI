@@ -111,7 +111,8 @@ export function createHandler(fetchImpl = fetch) {
         } else {
           endpoint = new URL("https://www.loc.gov/collections/national-screening-room/");
           endpoint.searchParams.set("fo", "json");
-          endpoint.searchParams.set("q", query);
+          const locCategoryTerms = { action: "action adventure", documentary: "documentary", animation: "animation cartoon", space: "space astronomy universe", historical: "history heritage", nature: "nature wildlife" };
+          endpoint.searchParams.set("q", [query, locCategoryTerms[category] || ""].filter(Boolean).join(" "));
           endpoint.searchParams.set("c", "18");
         }
         const response = await fetchImpl(endpoint.toString(), {
