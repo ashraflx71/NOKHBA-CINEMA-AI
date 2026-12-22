@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-22",
+  "categories": [
+    { "id": "arabic-films", "title": "أفلام عربية ومصرية" },
+    { "id": "arabic-series", "title": "مسلسلات عربية ومصرية" },
+    { "id": "masr-theatre", "title": "مسرح مصر والمسرحيات" },
+    { "id": "documentaries", "title": "الأفلام الوثائقية" },
+    { "id": "animation", "title": "الرسوم المتحركة" }
+  ],
+  "items": []
+}
