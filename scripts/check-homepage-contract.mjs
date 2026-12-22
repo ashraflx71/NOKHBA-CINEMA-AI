@@ -60,7 +60,7 @@ assert.match(html, /homeFilmIds=\{/,
 assert.match(html, /homePeerTubeIds=\{/,
   "Homepage must map Tears of Steel to its official PeerTube source.");
 assert.match(html, /#featuredFilms a\.film-card[\s\S]*?addEventListener\(["\']click["\']/,
-  "Featured homepage film cards must start playback without leaving the homepage.");
+  "Supported homepage film cards must start playback without leaving the homepage.");
 const movieLibrary = readFileSync("movies.html", "utf8");
 const homepageYoutubeMap = html.match(/const homeFilmIds=\{([^}]+)\}/)?.[1] || "";
 const homepagePeerTubeMap = html.match(/const homePeerTubeIds=\{([^}]+)\}/)?.[1] || "";
