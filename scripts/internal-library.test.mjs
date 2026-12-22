@@ -22,5 +22,6 @@ test("playback is gated by approval and same-site media paths", () => {
   assert.match(page, /rights\.status==="approved"/);
   assert.match(page, /startsWith\("\/media\/"\)/);
   assert.match(page, /new URL\(value,location\.origin\)/);
+  assert.match(page, /url\.pathname\.startsWith\("\/media\/"\)/, "normalized paths must remain inside /media/");
   assert.match(page, /video\.src=safePath\(item\.mediaPath\)/);
 });
