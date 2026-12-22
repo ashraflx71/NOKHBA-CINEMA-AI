@@ -60,7 +60,7 @@ footer{border-top:1px solid #ffffff20;padding:24px 0;color:#999;font-size:12px;m
  const $=s=>document.querySelector(s);
  const categories=[{id:"all",title:"كل المكتبة"},{id:"arabic-films",title:"أفلام عربية ومصرية"},{id:"arabic-series",title:"مسلسلات عربية ومصرية"},{id:"masr-theatre",title:"مسرح مصر والمسرحيات"},{id:"documentaries",title:"وثائقيات"},{id:"animation",title:"رسوم متحركة"}];
  let items=[],active="all";
- const safePath=value=>{if(typeof value!=="string"||!value.startsWith("/media/")||value.startsWith("//")||value.includes(".."))return null;try{const url=new URL(value,location.origin);return url.origin===location.origin?url.pathname:null}catch{return null}};
+ const safePath=value=>{if(typeof value!=="string"||!value.startsWith("/media/")||value.startsWith("//")||value.includes(".."))return null;try{const url=new URL(value,location.origin);return url.origin===location.origin&&url.pathname.startsWith("/media/")?url.pathname:null}catch{return null}};
  const approved=item=>item&&item.rights&&item.rights.status==="approved"&&item.rights.basis&&item.rights.reviewedAt&&item.rights.evidenceRef&&safePath(item.mediaPath)&&safePath(item.posterPath);
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function renderCategories(){ $("#categories").innerHTML=categories.map(c=>'<button class="category" type="button" data-category="'+c.id+'" aria-pressed="'+(active===c.id)+'">'+c.title+'</button>').join("");$("#categories").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.category;renderCategories();renderItems()}));}
