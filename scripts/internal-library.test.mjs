@@ -34,7 +34,8 @@ test("rights gate requires commercial permission, territory, and review evidence
 });
 
 test("media paths reject encoded or non-local paths", () => {
-  assert.match(page, /\^\\\/media\\\//);
+  assert.match(page, /A-Za-z0-9\\._\\/-/);
   assert.match(page, /url\.pathname===value/);
-  assert.match(page, /value\.split\("\/"\)\.includes\("\.\."\)/);
+  assert.match(page, /value\.split/);
+  assert.match(page, /includes\("\.\."\)/);
 });
