@@ -61,6 +61,19 @@ assert.match(html, /homePeerTubeIds=\{/,
   "Homepage must map Tears of Steel to its official PeerTube source.");
 assert.match(html, /#featuredFilms a\.film-card[\s\S]*?addEventListener\(["\']click["\']/,
   "Featured homepage film cards must start playback without leaving the homepage.");
+const movieLibrary = readFileSync("movies.html", "utf8");
+const homepageYoutubeMap = html.match(/const homeFilmIds=\{([^}]+)\}/)?.[1] || "";
+const homepagePeerTubeMap = html.match(/const homePeerTubeIds=\{([^}]+)\}/)?.[1] || "";
+const libraryYoutubeIds = new Set([...movieLibrary.matchAll(/data-play-youtube=["']([^"']+)["']/g)].map(match => match[1]));
+const libraryPeerTubeIds = new Set([...movieLibrary.matchAll(/data-play-peertube=["']([^"']+)["']/g)].map(match => match[1]));
+for (const [, videoId] of homepageYoutubeMap.matchAll(/'[^']+':'([^']+)'/g)) {
+  assert.ok(libraryYoutubeIds.has(videoId), "Homepage YouTube source must also exist in the curated movie library: " + videoId);
+}
+for (const [, videoId] of homepagePeerTubeMap.matchAll(/'[^']+':'([^']+)'/g)) {
+  assert.ok(libraryPeerTubeIds.has(videoId), "Homepage PeerTube source must also exist in the curated movie library: " + videoId);
+}
+assert.match(html, /else\{\s*return;\s*\}/,
+  "Unverified homepage film cards must keep their normal library link instead of attempting playback.");
 const libraryPages = [
   "movies.html", "videos.html", "nature.html", "science-fiction.html",
   "animation.html", "comedy.html", "islamic-heritage.html",
