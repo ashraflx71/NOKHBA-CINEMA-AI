@@ -65,3 +65,55 @@ test("rejects non-GET archive requests and serves other paths from static assets
   const asset = await handler(new Request("https://cinema.example/movies.html"), makeEnv());
   assert.equal(await asset.text(), "asset");
 });
+
+
+test("unified catalog keeps Blender films as review-only records with source license links", async () => {
+  const handler = createHandler(async () => { throw new Error("Blender catalog must not download or scrape files"); });
+  const response = await handler(new Request("https://cinema.example/api/catalog/search?source=blender&q=Spring&category=animation"), makeEnv());
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.source, "blender");
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].title, "Spring");
+  assert.equal(body.items[0].declaredLicense, "CC BY 4.0");
+  assert.equal(body.items[0].rightsStatus, "review_required");
+  assert.equal(body.items[0].downloadAllowed, false);
+  assert.match(body.items[0].rightsUrl, /^https:\/\//);
+});
+
+test("unified catalog uses the official Library of Congress JSON endpoint and never grants reuse automatically", async () => {
+  let calledUrl;
+  const handler = createHandler(async (input) => {
+    calledUrl = new URL(input);
+    return Response.json({ results: [
+      { id: "https://www.loc.gov/item/abc/", title: "Historic Film", date: "1920", description: "Archive film", rights: "Rights assessment required", url: "https://www.loc.gov/item/abc/" },
+      { id: "https://example.com/bad", title: "Bad", url: "https://example.com/bad" },
+    ] });
+  });
+  const response = await handler(new Request("https://cinema.example/api/catalog/search?source=loc&q=history&category=historical"), makeEnv());
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(calledUrl.origin, "https://www.loc.gov");
+  assert.equal(calledUrl.searchParams.get("fo"), "json");
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].rightsStatus, "review_required");
+  assert.equal(body.items[0].downloadAllowed, false);
+});
+
+test("unified Archive catalog carries declared license metadata but leaves every item for rights review", async () => {
+  let calledUrl;
+  const handler = createHandler(async (input) => {
+    calledUrl = new URL(input);
+    return Response.json({ response: { docs: [
+      { identifier: "public-film-1", title: "Film", year: "1930", licenseurl: "https://creativecommons.org/publicdomain/mark/1.0/" },
+    ] } });
+  });
+  const response = await handler(new Request("https://cinema.example/api/catalog/search?source=archive&q=history&category=historical"), makeEnv());
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(calledUrl.origin, "https://archive.org");
+  assert.ok(calledUrl.searchParams.getAll("fl[]").includes("licenseurl"));
+  assert.equal(body.items[0].declaredLicense, "https://creativecommons.org/publicdomain/mark/1.0/");
+  assert.equal(body.items[0].rightsStatus, "review_required");
+  assert.equal(body.items[0].downloadAllowed, false);
+});
