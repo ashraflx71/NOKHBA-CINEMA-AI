@@ -51,6 +51,16 @@ assert.match(pwa, /import\(["']\.\/cinema-player-bridge\.mjs["']\)/,
 assert.ok(!html.includes("ضع هنا قسم"), "No old placeholder section may remain.");
 
 
+assert.match(html, /class=["\']player-frame["\'][^>]*>[\s\S]*?<iframe[^>]*hidden/i,
+  "Homepage must provide the iframe mount required by the player bridge.");
+assert.match(html, /querySelector\(["\']\.player-frame iframe["\']\)/,
+  "Homepage playback must reuse the stable iframe mount.");
+assert.match(html, /homeFilmIds=\{/,
+  "Homepage must map its curated film cards to their official video IDs.");
+assert.match(html, /homePeerTubeIds=\{/,
+  "Homepage must map Tears of Steel to its official PeerTube source.");
+assert.match(html, /#featuredFilms a\.film-card[\s\S]*?addEventListener\(["\']click["\']/,
+  "Featured homepage film cards must start playback without leaving the homepage.");
 const libraryPages = [
   "movies.html", "videos.html", "nature.html", "science-fiction.html",
   "animation.html", "comedy.html", "islamic-heritage.html",
