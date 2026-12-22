@@ -50,4 +50,28 @@ assert.match(pwa, /import\(["']\.\/cinema-player-bridge\.mjs["']\)/,
   "PWA entry point must continue initializing the existing player bridge.");
 assert.ok(!html.includes("ضع هنا قسم"), "No old placeholder section may remain.");
 
+
+const libraryPages = [
+  "movies.html", "videos.html", "nature.html", "science-fiction.html",
+  "animation.html", "comedy.html", "islamic-heritage.html",
+  "posters.html", "gallery.html", "marketplace.html", "about.html"
+];
+for (const page of libraryPages) {
+  assert.ok(existsSync(page), `Library page must exist: ${page}`);
+  const pageHtml = readFileSync(page, "utf8");
+  assert.match(pageHtml, /<nav[^>]+class=["'][^"']*nokhba-library-nav/i,
+    `${page} must include the shared library navigation.`);
+  assert.match(pageHtml, /href=["']\.\/?style\.css["']/i,
+    `${page} must load the shared stylesheet.`);
+  for (const destination of ["index.html", ...libraryPages]) {
+    assert.ok(pageHtml.includes(`href="./${destination}"`) || pageHtml.includes(`href="${destination}"`),
+      `${page} must link to ${destination} in the library navigation.`);
+  }
+  assert.ok(!/<style id=["']nokhba-library-navigation["']>/i.test(pageHtml),
+    `${page} must not duplicate the shared navigation CSS inline.`);
+}
+const sharedStyles = readFileSync("style.css", "utf8");
+assert.match(sharedStyles, /\.nokhba-library-nav\s*\{/,
+  "Shared library navigation styles must live in style.css.");
+
 console.log("Homepage contract OK: RTL, licensed action hero with local fallback, offline asset, player bridge, 10+ posters, categories, and search.");
