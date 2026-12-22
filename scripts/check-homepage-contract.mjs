@@ -51,7 +51,7 @@ assert.match(pwa, /import\(["']\.\/cinema-player-bridge\.mjs["']\)/,
 assert.ok(!html.includes("ضع هنا قسم"), "No old placeholder section may remain.");
 
 
-assert.match(html, /class=["\']player-frame["\'][^>]*>[\s\S]*?<iframe[^>]*hidden/i,
+assert.match(html, /#watch\\{display:block/,\n  "Homepage player section must be visible before a film is selected.");\nassert.match(html, /class=["\']player-frame["\'][^>]*>[\s\S]*?<iframe[^>]*hidden/i,
   "Homepage must provide the iframe mount required by the player bridge.");
 assert.match(html, /querySelector\(["\']\.player-frame iframe["\']\)/,
   "Homepage playback must reuse the stable iframe mount.");
