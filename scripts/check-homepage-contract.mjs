@@ -61,7 +61,7 @@ for (const page of libraryPages) {
   const pageHtml = readFileSync(page, "utf8");
   assert.match(pageHtml, /<nav[^>]+class=["'][^"']*nokhba-library-nav/i,
     `${page} must include the shared library navigation.`);
-  assert.match(pageHtml, /href=["']\.\/?style\.css["']/i,
+  assert.match(pageHtml, /href=["'](?:\.\/)?style\.css["']/i,
     `${page} must load the shared stylesheet.`);
   for (const destination of ["index.html", ...libraryPages]) {
     assert.ok(pageHtml.includes(`href="./${destination}"`) || pageHtml.includes(`href="${destination}"`),
