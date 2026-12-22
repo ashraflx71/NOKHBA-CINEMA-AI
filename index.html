@@ -239,15 +239,20 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   cinemaSection.style.display='block';
   playerStatus.textContent='تم فتح مشغّل المصدر داخل نخبة. قد يمنع الناشر التضمين؛ إذا لم يظهر الفيديو فهذه قيود من المصدر.';
  }
- const homeFilmIds={'sintel':'eRsGyueVLvQ','charge':'UXqq0ZvbOnk','spring':'WhWc3b3KhnY','elephants-dream':'ePVe9FzuFfQ','cosmos-laundromat':'Y-rmzh0PI3c','sprite-fright':'_cMxraX_5RE','daily-dweebs':'RJnKaAtBPhA','big-buck-bunny':'YE7VzlLtp-4','coffee-run':'PVGeM40dABA','glass-half':'lqiN98z6Dak'};
+ const homeFilmIds={'sintel':'eRsGyueVLvQ','charge':'UXqq0ZvbOnk','spring':'WhWc3b3KhnY','big-buck-bunny':'YE7VzlLtp-4'};
  const homePeerTubeIds={'tears':'8533ea43-4271-4a57-9694-e9d0b35e1aa1'};
  document.querySelectorAll('#featuredFilms a.film-card[href*="play="],#moreFilms a.film-card[href*="play="]').forEach(card=>card.addEventListener('click',event=>{
-  event.preventDefault();
   const requested=new URL(card.href,window.location.href).searchParams.get('play');
   const title=card.querySelector('h3')?.textContent?.trim()||'الفيلم';
-  if(homePeerTubeIds[requested])playEmbedded('https://video.blender.org/videos/embed/'+homePeerTubeIds[requested],title);
-  else if(homeFilmIds[requested])playEmbedded('https://www.youtube.com/embed/'+homeFilmIds[requested]+'?autoplay=1&rel=0',title);
-  else {playerStatus.textContent='مصدر هذا الفيلم غير متاح للتشغيل المدمج حالياً.';return;}
+  if(homePeerTubeIds[requested]){
+   event.preventDefault();
+   playEmbedded('https://video.blender.org/videos/embed/'+homePeerTubeIds[requested],title);
+  }else if(homeFilmIds[requested]){
+   event.preventDefault();
+   playEmbedded('https://www.youtube.com/embed/'+homeFilmIds[requested]+'?autoplay=1&rel=0',title);
+  }else{
+   return;
+  }
   cinemaSection.scrollIntoView({behavior:'smooth',block:'start'});
  }));
  document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
