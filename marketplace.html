@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090707">
+<meta name="description" content="سوق نخبة للأفلام: اعرض فيلمك للمشترين، ونخبة وسيط عرض يحصل على عمولته بعد البيع وفق اتفاق مكتوب.">
+<title>سوق الأفلام | NOKHBA CINEMA</title>
+<link rel="stylesheet" href="style.css?v=20261216-market">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
+<style>
+.market-hero{padding:54px 18px 42px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#49331d 0,#17100d 48%,#090707 100%)}
+.market-hero h1{color:#f4eadb;font-size:clamp(30px,5vw,48px);margin:12px 0}
+.market-hero p{max-width:760px;margin:auto;color:#c7b9a8;line-height:2}
+.market-wrap{width:min(980px,94%);margin:30px auto 72px}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.market-step,.market-panel,.empty-market{padding:20px;background:#17120f;border:1px solid #9a794744}
+.market-step b{display:block;color:#dfbd7b;font-size:22px;margin-bottom:8px}
+.market-step h2,.market-panel h2{color:#f1dfc3;font-size:19px;margin:4px 0 10px}
+.market-step p,.market-panel p,.market-panel li{color:#c7b9a8;line-height:2;font-size:14px}
+.empty-market{text-align:center;padding:32px 18px;border-style:dashed}
+.empty-market strong{display:block;color:#e0bd78;font-size:20px;margin-bottom:8px}
+.market-panel{margin-top:22px;padding:clamp(18px,4vw,30px)}
+.market-panel ul{padding-right:22px}
+.market-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.market-form label{display:block;color:#e7d5b8;font-size:13px}
+.market-form input,.market-form select,.market-form textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #6e5637;border-radius:7px;background:#0e0b09;color:#f5eadb;font:inherit}
+.market-form textarea{min-height:92px;resize:vertical}
+.market-form .wide{grid-column:1/-1}
+.market-check{display:flex!important;align-items:flex-start;gap:10px;line-height:1.8}
+.market-check input{width:auto;margin:4px 0 0}
+.market-submit{border:0;border-radius:8px;padding:14px 22px;background:linear-gradient(120deg,#b28a43,#f0d28f);color:#17120a;font-weight:bold;font:inherit;cursor:pointer}
+.market-note{padding:14px;border-right:3px solid #b38c50;background:#211a12;color:#e4d4bb;line-height:2;font-size:13px;margin-top:16px}
+.market-muted{color:#b8a995;font-size:12px;line-height:1.9}
+@media(max-width:700px){.market-grid{grid-template-columns:1fr}.market-form{grid-template-columns:1fr}.market-form .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="index.html"><img class="brand-symbol" src="film-strip-logo.svg" alt="شعار نخبة سينما" width="48" height="48"><span class="brand-wordmark"><strong>NOKHBA</strong><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="القائمة الرئيسية"><a href="index.html">الرئيسية</a><a href="movies.html">المشاهدة المجانية</a><a href="marketplace.html" aria-current="page">سوق الأفلام</a><a href="gallery.html">معرض النجوم</a><a href="about.html">عن نخبة سينما</a></nav>
+<span class="edition">THE CINEMA EDITION <i>2026</i></span>
+</header>
+<main>
+<section class="market-hero"><span class="section-kicker">NOKHBA CINEMA · FILM MARKET</span><h1>فيلمك يصل إلى مشتريه</h1><p>منصة لعرض الأفلام التي يملك أصحابها حق بيعها أو ترخيصها. صاحب الفيلم يعرض عمله، والمشتري يتواصل لإتمام الشراء وفق شروط واضحة، ونخبة تحصل على عمولتها بعد إتمام البيع.</p></section>
+<section class="market-wrap">
+<div class="market-grid">
+<article class="market-step"><b>01</b><h2>صاحب الفيلم يعرض</h2><p>يرسل بيانات الفيلم وإثبات حقه في البيع أو التوزيع، ويحدد السعر ونوع الحق المعروض.</p></article>
+<article class="market-step"><b>02</b><h2>المشتري يختار</h2><p>يتعرف على الفيلم والسعر وما سيحصل عليه تحديداً قبل اتخاذ قرار الشراء.</p></article>
+<article class="market-step"><b>03</b><h2>نخبة تحصل على عمولة</h2><p>لا تشتري نخبة الأفلام ولا تدفع ثمنها. تستحق عمولتها بعد إتمام البيع وفق اتفاق مكتوب مسبقاً.</p></article>
+</div>
+<div class="empty-market"><strong>قائمة الأفلام المعروضة للبيع قيد التجهيز</strong><p class="market-muted">لا توجد حالياً عروض بيع معتمدة منشورة. لن نعرض فيلماً للبيع قبل مراجعة الحقوق وشروط العرض.</p></div>
+<section class="market-panel">
+<h2>ما الذي يمكن عرضه؟</h2>
+<ul>
+<li>فيلم تملكه أو تملك تفويضاً مكتوباً ببيعه أو ترخيصه.</li>
+<li>نسخة رقمية للشراء، أو حق مشاهدة لمدة محددة، أو ترخيص استخدام محدد.</li>
+<li>يجب تحديد البلد أو النطاق الجغرافي، ومدة الحق، وما إذا كان التحميل أو البث أو إعادة الاستخدام مسموحاً.</li>
+</ul>
+<div class="market-note"><strong>حماية الحقوق:</strong> لا يكفي امتلاك ملف الفيديو. يجب أن تملك حق البيع أو التوزيع أو الترخيص الذي تعرضه. لا نعرض أفلاماً مقرصنة أو مواد لا يملك مقدمها الإذن القانوني بها.</div>
+</section>
+<section class="market-panel">
+<h2>صاحب فيلم؟ قدّم عملك للمراجعة</h2>
+<p>املأ البيانات التالية. سيتم فتح رسالة واتساب بالمعلومات التي كتبتها لإرسالها ومراجعتها. لا يتم نشر الفيلم تلقائياً ولا تُقبل الملفات أو العروض قبل التحقق من الحقوق والاتفاق.</p>
+<form class="market-form" id="filmSubmission">
+<label>اسم صاحب الحقوق أو الشركة<input name="owner" required maxlength="120" autocomplete="name"></label>
+<label>عنوان الفيلم<input name="title" required maxlength="160"></label>
+<label>السعر المطلوب بالجنيه المصري<input name="price" type="number" required min="0.01" step="0.01" inputmode="decimal" placeholder="مثال: 1000"></label>
+<label>نوع العرض<select name="offer" required><option value="">اختر نوع الحق</option><option>شراء نسخة رقمية</option><option>حق مشاهدة لمدة محددة</option><option>ترخيص استخدام</option></select></label>
+<label class="wide">رابط معاينة أو صفحة الفيلم (إن وجد)<input name="preview" type="url" placeholder="https://"></label>
+<label class="wide">تفاصيل الحقوق والمدة والنطاق الجغرافي<textarea name="rights" required maxlength="1200" placeholder="ما الحق الذي تبيعه؟ وفي أي دول؟ ولمدة كم؟"></textarea></label>
+<label class="wide">إثبات الملكية أو التفويض (وصف أو رابط آمن)<textarea name="proof" required maxlength="800" placeholder="اذكر نوع المستند أو رابط صفحة التفويض؛ لا ترسل بيانات حساسة."></textarea></label>
+<label class="wide market-check"><input type="checkbox" name="confirm" required><span>أقر بأنني أملك الحقوق اللازمة للبيع أو الترخيص، أو أحمل تفويضاً صحيحاً، وأوافق على مراجعة العرض قبل نشره.</span></label>
+<div class="wide"><button class="market-submit" type="submit">إرسال بيانات الفيلم للمراجعة عبر واتساب</button></div>
+</form>
+<p class="market-muted">لا تضع كلمات مرور أو أرقام بطاقات أو مستندات هوية حساسة في الرسالة. يتم طلب مستندات التحقق عند الحاجة عبر وسيلة مناسبة.</p>
+</section>
+<section class="market-panel">
+<h2>كيف تُحسب عمولة نخبة؟</h2>
+<p>نسبة العمولة وطريقة حسابها وموعد استحقاقها تُحدد كتابةً مع صاحب الحقوق قبل نشر العرض. لا توجد نسبة نهائية معلنة أو خصم تلقائي حالياً.</p>
+<p class="market-muted">لا يوجد حتى الآن نظام دفع إلكتروني أو تقسيم تلقائي للمبالغ داخل الموقع. لن نعلن إتمام عملية شراء أو استلام أموال إلا بعد توفير وسيلة دفع وتسوية حقيقية واختبارها.</p>
+</section>
+</section>
+</main>
+<footer><span>© 2026 NOKHBA CINEMA</span><span>الثقة · الفن · احترام حقوق الصورة</span><a href="about.html">عن نخبة سينما</a></footer>
+<script>
+(() => {
+ const form=document.getElementById('filmSubmission');
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!form.reportValidity()) return;
+  const data=new FormData(form);
+  const message=[
+   'السلام عليكم، أريد تقديم فيلم لسوق NOKHBA CINEMA للمراجعة.',
+   'صاحب الحقوق/الشركة: '+data.get('owner'),
+   'عنوان الفيلم: '+data.get('title'),
+   'السعر المطلوب بالجنيه: '+data.get('price'),
+   'نوع العرض: '+data.get('offer'),
+   'رابط المعاينة: '+(data.get('preview')||'غير متاح'),
+   'تفاصيل الحقوق: '+data.get('rights'),
+   'إثبات الملكية/التفويض: '+data.get('proof'),
+   'أؤكد امتلاكي الحقوق اللازمة أو وجود تفويض صحيح.'
+  ].join('\n');
+  window.location.href='https://wa.me/201280208018?text='+encodeURIComponent(message);
+ });
+})();
+</script>
+<script src="./pwa.js?v=1.0.0" defer></script>
+</body>
+</html>
