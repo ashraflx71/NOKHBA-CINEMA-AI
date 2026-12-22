@@ -46,11 +46,6 @@ export function initCinemaPlayerBridge({
 
   iframe.src = embedUrl;
   iframe.title = "مشغّل نخبة — " + title;
-  iframe.hidden = false;
-  const placeholder = documentRef.querySelector("#watch .player-placeholder");
-  if (placeholder) placeholder.hidden = true;
-  const watchSection = documentRef.querySelector("#watch");
-  if (watchSection) watchSection.style.display = "block";
 
   const heading = documentRef.querySelector("#watch .player-info h3");
   if (heading) heading.textContent = title;
