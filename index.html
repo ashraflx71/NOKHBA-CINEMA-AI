@@ -211,7 +211,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  document.addEventListener('fullscreenchange',updateFullscreenLabel);
  document.addEventListener('webkitfullscreenchange',updateFullscreenLabel);
  function playEmbedded(url,title){
-  if(!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+  if(!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/|www\.youtube\.com\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
    playerStatus.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
   }
   const frame=document.createElement('iframe');
@@ -227,6 +227,31 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
   cinemaPlayer.replaceChildren(frame);
   playerStatus.textContent='تم فتح مشغّل المصدر داخل نخبة. قد يمنع الناشر التضمين؛ إذا لم يظهر الفيديو فهذه قيود من المصدر.';
  }
+ const homepageFilmSources={
+  'tears':{provider:'blender',id:'8533ea43-4271-4a57-9694-e9d0b35e1aa1'},
+  'sintel':{provider:'youtube',id:'eRsGyueVLvQ'},
+  'charge':{provider:'youtube',id:'UXqq0ZvbOnk'},
+  'spring':{provider:'youtube',id:'WhWc3b3KhnY'},
+  'big-buck-bunny':{provider:'youtube',id:'YE7VzlLtp-4'},
+  'elephants-dream':{provider:'youtube',id:'ePVe9FzuFfQ'},
+  'cosmos-laundromat':{provider:'youtube',id:'Y-rmzh0PI3c'},
+  'sprite-fright':{provider:'youtube',id:'_cMxraX_5RE'},
+  'daily-dweebs':{provider:'youtube',id:'RJnKaAtBPhA'},
+  'coffee-run':{provider:'youtube',id:'PVGeM40dABA'},
+  'glass-half':{provider:'youtube',id:'lqiN98z6Dak'}
+ };
+ document.querySelectorAll('a.film-card[href*="?play="]').forEach(card=>card.addEventListener('click',event=>{
+  const url=new URL(card.href,window.location.href);
+  const key=url.searchParams.get('play'),source=homepageFilmSources[key];
+  if(!source)return;
+  event.preventDefault();
+  const title=card.querySelector('h3')?.textContent?.trim()||key.replace(/-/g,' ');
+  const embed=source.provider==='blender'
+   ?'https://video.blender.org/videos/embed/'+source.id
+   :'https://www.youtube.com/embed/'+source.id+'?autoplay=1&rel=0';
+  playEmbedded(embed,title);
+  cinemaSection.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
  document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
   event.preventDefault();
   const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
