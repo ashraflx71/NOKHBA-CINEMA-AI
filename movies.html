@@ -108,8 +108,8 @@ header{padding:24px 0;font-size:17px}
 <article class="item film-card"><button class="film-image-play" type="button" data-play-youtube="WhWc3b3KhnY" data-film-title="شاهد الفيلم داخل نخبة"><img class="film-cover" src="https://studio.blender.org/files/public/thumbnail/ea/65/ea65feaacf95911f39844e2ea97e68b5_m.webp" alt="مشهد من فيلم Spring: الراعية الصغيرة في الغابة" loading="lazy" decoding="async"></button><h3>Spring · الطبيعة وعجائب الخلق</h3><p>راعية وكلبها يواجهان أرواحاً قديمة في حكاية شاعرية. 7 دقائق و44 ثانية · بلا حوار · CC BY 4.0.</p><small>لا يحتاج إلى ترجمة حوارية؛ الفيلم بلا حوار.</small><small>المصدر الرسمي: Blender Studio · الترخيص: CC BY 4.0</small><button class="btn" type="button" data-play-youtube="WhWc3b3KhnY" data-film-title="Spring">▶ شاهد داخل نخبة</button></article>
 </div></section>
 <div class="ad-slot"><b>مساحة إعلانية مستقبلية</b>لا يوجد إعلان نشط حالياً. لن نعرض إعلاناً أو ندّعي وجود دخل قبل اعتماد شبكة إعلانية وقبول الموقع.</div>
-<section class="panel"><h2>اكتشف محتوى الأرشيف</h2><p style="color:#b9b5b0;line-height:1.9;font-size:13px">ابحث في فهرس Internet Archive. نتائج البحث وبيانات الترخيص فحص أولي وليست إثباتاً قانونياً لحقوق العرض؛ لا نفعّل التشغيل إلا بعد فحص الترخيص.</p>
-<div class="toolbar"><label for="query">موضوع البحث</label><input id="query" type="search" placeholder="مثال: space documentary أو nature"><select id="category" aria-label="نوع المحتوى"><option value="all">كل الأقسام</option><option value="documentary">وثائقيات</option><option value="animation">رسوم متحركة</option><option value="space">الكون والفضاء</option><option value="nature">الطبيعة وعجائب الخلق</option></select><button class="btn" id="searchBtn">ابحث في الأرشيف</button></div><div id="status" class="status" aria-live="polite">اكتب كلمة بحث ثم اضغط «ابحث في الأرشيف».</div><div id="results" class="results"></div></section>
+<section class="panel" id="catalog-search"><h2>ابحث في المكتبة السينمائية</h2><p style="color:#b9b5b0;line-height:1.9;font-size:13px">بحث موحد في Internet Archive ومكتبة الكونغرس وأفلام Blender المفتوحة. النتائج للتعريف والفحص فقط؛ لا تعني الموافقة على العرض أو إعادة الاستخدام التجاري.</p>
+<div class="toolbar"><label for="query">موضوع البحث</label><input id="query" type="search" maxlength="120" placeholder="مثال: space documentary أو nature"><label for="catalogSource">المصدر</label><select id="catalogSource" aria-label="مصدر البحث"><option value="archive">Internet Archive</option><option value="loc">مكتبة الكونغرس</option><option value="blender">Blender Open Movies</option></select><label for="category">التصنيف</label><select id="category" aria-label="نوع المحتوى"><option value="all">كل الأقسام</option><option value="action">أكشن ومغامرات</option><option value="documentary">وثائقيات</option><option value="animation">رسوم متحركة</option><option value="space">الكون والفضاء</option><option value="historical">تاريخ وتراث</option><option value="nature">الطبيعة</option></select><button class="btn" id="searchBtn" type="button">ابحث في المصادر</button></div><div id="status" class="status" aria-live="polite">اختر المصدر والتصنيف، ثم اكتب موضوع البحث.</div><div id="results" class="results" aria-live="polite"></div></section>
 <div class="notice"><b>الأمانة والحقوق:</b> نستبعد تراخيص NonCommercial من أي خطة ربح إعلاني، ونتجنب المواد مجهولة الحقوق. وجود المادة في الأرشيف لا يعني أنها ملكية عامة. يجب مراجعة شروط كل مادة ومصدرها قبل تحقيق الدخل.</div>
 </main><footer><div class="wrap">© NOKHBA CINEMA — الصدق وحقوق أصحاب الأعمال أولاً · مصدر البحث: Internet Archive</div></footer>
 <script type="module">
@@ -117,12 +117,31 @@ import { isCommerciallyShareableLicense } from './license-policy.mjs';
 const commercialLicense = isCommerciallyShareableLicense;
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-async function searchArchive(){const q=$('#query').value.trim();if(!q){$('#status').textContent='اكتب موضوعاً للبحث أولاً.';return}$('#searchBtn').disabled=true;$('#status').textContent='جارٍ البحث في فهرس Internet Archive…';$('#results').innerHTML='';
-try{const category=$('#category').value;const url='/api/archive/search?q='+encodeURIComponent(q)+'&category='+encodeURIComponent(category);const res=await fetch(url);if(!res.ok)throw new Error('تعذر الوصول إلى خدمة البحث');const data=await res.json();const docs=data.response?.docs||[];if(!docs.length){$('#status').textContent='لم نعثر على نتائج بهذه الكلمات. جرّب عبارة إنجليزية أقصر.';return}
-$('#status').textContent='تم العثور على '+docs.length+' نتيجة. جارٍ فحص بيانات الترخيص…';const checked=await Promise.all(docs.map(async d=>{try{const r=await fetch('/api/archive/metadata/'+encodeURIComponent(d.identifier));const m=await r.json();const md=m.metadata||{};return {...d,license:md.licenseurl||md.license||'',mediatype:md.mediatype||''}}catch{return {...d,license:'',mediatype:''}}}));
-const list=checked.filter(x=>x.mediatype==='movies');window.__nokhbaResults=list;$('#results').innerHTML=list.map((x,i)=>'<article class="item"><h3>'+esc(x.title||x.identifier)+'</h3><small>'+esc(x.year||'السنة غير محددة')+'</small><p>'+esc(String(x.description||'لا يوجد وصف متاح.').replace(/<[^>]*>/g,' ').slice(0,230))+'</p><small>الترخيص: '+esc(x.license||'غير موضح')+'</small>'+'<small style="color:#d5a16d">المشاهدة معلّقة للمراجعة: رابط الترخيص وحده لا يثبت هوية صاحب الحقوق أو صلاحية الرافع.</small>'+'</article>').join('');
-$('#results').querySelectorAll('button[data-index]').forEach(b=>b.addEventListener('click',()=>play(window.__nokhbaResults[Number(b.dataset.index)])));$('#status').textContent='اكتمل فحص النتائج. لا تُفعّل المشاهدة المدمجة إلا للمواد ذات الترخيص الواضح المناسب.';
-}catch(e){$('#status').textContent='تعذر إكمال البحث الآن: '+e.message+'. يمكنك زيارة archive.org والبحث يدوياً.'}finally{$('#searchBtn').disabled=false}}
+async function searchArchive(){
+ const q=$('#query').value.trim();
+ if(!q){$('#status').textContent='اكتب موضوع البحث أولاً.';return}
+ const source=$('#catalogSource').value,category=$('#category').value;
+ const button=$('#searchBtn');button.disabled=true;
+ $('#status').textContent='جارٍ البحث في '+({archive:'Internet Archive',loc:'مكتبة الكونغرس',blender:'Blender Open Movies'}[source])+'…';
+ $('#results').replaceChildren();
+ try{
+  const endpoint='/api/catalog/search?q='+encodeURIComponent(q)+'&source='+encodeURIComponent(source)+'&category='+encodeURIComponent(category);
+  const response=await fetch(endpoint,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('خدمة البحث غير متاحة حالياً ('+response.status+')');
+  const data=await response.json(),items=Array.isArray(data.items)?data.items:[];
+  if(!items.length){$('#status').textContent='لم نعثر على نتائج. جرّب عبارة بحث أخرى أو مصدراً مختلفاً.';return}
+  $('#results').innerHTML=items.map(item=>{
+   const title=esc(item.title||'عنوان غير متاح'),description=esc(String(item.description||'لا يوجد وصف متاح.').replace(/<[^>]*>/g,' ').slice(0,300));
+   const year=esc(item.year||'السنة غير محددة'),license=esc(item.declaredLicense||'غير موضح من المصدر');
+   const sourceName=esc({archive:'Internet Archive',loc:'مكتبة الكونغرس',blender:'Blender Open Movies'}[item.source]||item.source);
+   const safeUrl=typeof item.url==='string'&&/^https:\/\//i.test(item.url)?item.url:'';
+   const safeRights=typeof item.rightsUrl==='string'&&/^https:\/\//i.test(item.rightsUrl)?item.rightsUrl:'';
+   return '<article class="item"><h3>'+title+'</h3><small>'+year+' · المصدر: '+sourceName+'</small><p>'+description+'</p><small>الترخيص المعلن: '+license+'</small><small style="display:block;color:#e7b83f;margin-top:8px">الحالة: قيد مراجعة الحقوق — المشاهدة والتنزيل غير متاحين قبل الاعتماد.</small><p>'+(safeUrl?'<a href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">فتح صفحة المصدر الرسمية</a>':'')+(safeRights?' · <a href="'+esc(safeRights)+'" target="_blank" rel="noopener noreferrer">مراجعة معلومات الحقوق</a>':'')+'</p></article>';
+  }).join('');
+  $('#status').textContent='ظهرت '+items.length+' نتيجة. جميع النتائج قيد مراجعة الحقوق، ولا يوجد تشغيل أو تنزيل تلقائي.';
+ }catch(error){$('#status').textContent='تعذر إكمال البحث: '+esc(error.message)+'. حاول لاحقاً.'}
+ finally{button.disabled=false}
+}
 const fullscreenButton=$('#fullscreenPlayer');
 const cinemaPlayer=$('#nokhbaPlayer');
 async function enterCinemaFullscreen(){
