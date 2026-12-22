@@ -158,7 +158,7 @@ if(selectedGenre){
  const notice=$('#genreNotice');
  if(validGenres.includes(selectedGenre)){
   let shown=0;
-  cards.forEach(card=>{const match=card.dataset.genres.split(/\\s+/).includes(selectedGenre);card.hidden=!match;if(match)shown++;});
+  cards.forEach(card=>{const match=card.dataset.genres.split(/\s+/).includes(selectedGenre);card.hidden=!match;if(match)shown++;});
   notice.hidden=false;
   notice.textContent=shown?'التصنيف المختار: '+genreLabels[selectedGenre]+' — تظهر الآن '+shown+' أعمال من المكتبة.':'لا توجد أعمال معتمدة حالياً في هذا التصنيف؛ نضيف المحتوى بعد التحقق من المصدر وحقوق العرض.';
  }else{
