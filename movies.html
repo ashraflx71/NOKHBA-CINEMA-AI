@@ -142,7 +142,7 @@ document.addEventListener('fullscreenchange',()=>{if(fullscreenButton)fullscreen
 document.addEventListener('webkitfullscreenchange',()=>{if(fullscreenButton)fullscreenButton.textContent=document.webkitFullscreenElement===cinemaPlayer?'⤢ خروج من ملء الشاشة':'⛶ ملء الشاشة';});
 function playEmbedded(url,title){
  const player=$('#nokhbaPlayer'),status=$('#playerStatus');
- if(!player||!/^https:\/\/(www\.youtube\.com\/embed\/|archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
+ if(!player||!/^https:\/\/(archive\.org\/embed\/|video\.blender\.org\/videos\/embed\/)[A-Za-z0-9._/?=&%-]+$/.test(url)){
   status.textContent='تعذر التحقق من رابط تشغيل هذا الفيلم.';return;
  }
  const frame=document.createElement('iframe');
@@ -173,7 +173,7 @@ if(homePeerTubeIds[requestedFilm]){
  const id=homePeerTubeIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
  playEmbedded('https://video.blender.org/videos/embed/'+id,title);
  document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});
-
+}
 
 document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
  event.preventDefault();
