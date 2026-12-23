@@ -173,6 +173,7 @@ const requestedFilm=new URLSearchParams(window.location.search).get('play');
 if(homePeerTubeIds[requestedFilm]){
  const id=homePeerTubeIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
  playEmbedded('https://video.blender.org/videos/embed/'+id,title);
+ document.getElementById('cinema-player').scrollIntoView({behavior:'smooth',block:'start'});
 }else if(homeFilmIds[requestedFilm]){
  const id=homeFilmIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
  playEmbedded('https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
