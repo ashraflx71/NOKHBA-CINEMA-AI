@@ -178,7 +178,8 @@ if(homePeerTubeIds[requestedFilm]){
  const id=homeFilmIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
  playEmbedded('https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
 }
-document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{\n event.preventDefault();
+document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{
+ event.preventDefault();
  const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
  if(!/^[0-9a-f-]{36}$/i.test(id)){ $('#playerStatus').textContent='معرّف فيديو PeerTube غير صالح.';return; }
  playEmbedded('https://video.blender.org/videos/embed/'+id,title);
