@@ -3,6 +3,10 @@
   "updatedAt": "2026-12-23",
   "categories": [
     {
+      "id": "western",
+      "title": "أفلام الكوبوي والغرب الأمريكي"
+    },
+    {
       "id": "action-films",
       "title": "أفلام أكشن مترجمة"
     },
