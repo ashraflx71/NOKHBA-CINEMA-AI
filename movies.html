@@ -89,13 +89,13 @@ header{padding:24px 0;font-size:17px}
 <h2 id="action-title">مشاهد الأكشن في نخبة سينما</h2>
 <p style="color:#bdb7ae;line-height:1.9;font-size:13px">لقطات سينمائية حقيقية من فيلم مفتوح المصدر، لتبدأ المكتبة بصور واضحة لا ببطاقات فارغة.</p>
 <div class="stills-grid">
-<a class="still-card" href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_00_1c.jpg" target="_blank" rel="noopener noreferrer">
+<a class="still-card" href="#cinema-player" data-play-peertube="8533ea43-4271-4a57-9694-e9d0b35e1aa1" data-film-title="Tears of Steel">
 <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Tears_of_Steel_frame_00_1c.jpg/1280px-Tears_of_Steel_frame_00_1c.jpg" alt="مشهد سينمائي من فيلم Tears of Steel" loading="lazy" decoding="async">
 <span><b>TEARS OF STEEL · CITY</b><small>لقطة من فيلم خيال علمي وأكشن</small></span></a>
-<a class="still-card" href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_05_6a.jpg" target="_blank" rel="noopener noreferrer">
+<a class="still-card" href="#cinema-player" data-play-peertube="8533ea43-4271-4a57-9694-e9d0b35e1aa1" data-film-title="Tears of Steel">
 <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Tears_of_Steel_frame_05_6a.jpg/1280px-Tears_of_Steel_frame_05_6a.jpg" alt="لقطة حركة من فيلم Tears of Steel" loading="lazy" decoding="async">
 <span><b>TEARS OF STEEL · ACTION</b><small>مشهد حركة ومؤثرات بصرية</small></span></a>
-<a class="still-card" href="https://commons.wikimedia.org/wiki/File:Tears_of_Steel_frame_09_1a.jpg" target="_blank" rel="noopener noreferrer">
+<a class="still-card" href="#cinema-player" data-play-peertube="8533ea43-4271-4a57-9694-e9d0b35e1aa1" data-film-title="Tears of Steel">
 <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Tears_of_Steel_frame_09_1a.jpg/1280px-Tears_of_Steel_frame_09_1a.jpg" alt="لقطة من عالم فيلم Tears of Steel" loading="lazy" decoding="async">
 <span><b>TEARS OF STEEL · WORLD</b><small>من عالم الفيلم السينمائي</small></span></a>
 </div>
@@ -178,7 +178,7 @@ if(homePeerTubeIds[requestedFilm]){
  const id=homeFilmIds[requestedFilm],title=requestedFilm.replace(/-/g,' ');
  playEmbedded('https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0',title);
 }
-document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',()=>{
+document.querySelectorAll('[data-play-peertube]').forEach(button=>button.addEventListener('click',event=>{\n event.preventDefault();
  const id=button.dataset.playPeertube,title=button.dataset.filmTitle||'الفيلم';
  if(!/^[0-9a-f-]{36}$/i.test(id)){ $('#playerStatus').textContent='معرّف فيديو PeerTube غير صالح.';return; }
  playEmbedded('https://video.blender.org/videos/embed/'+id,title);
