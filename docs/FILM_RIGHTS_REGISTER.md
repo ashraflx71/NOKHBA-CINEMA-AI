@@ -38,6 +38,6 @@ Before changing any HOLD/DISABLED state, record:
 
 - Keep the current ad placeholder inactive.
 - Do not add download buttons to these six entries yet.
-- Do not change the existing player or embed URLs as part of this rights-register task.
+- Keep all film playback controls disabled until the official source and embedding permission are verified individually. The existing player remains available for approved same-origin or authorized embedded media; no YouTube path is allowed.
 - Continue building original Arabic descriptions, reviews, and editorial material that add value beyond embedded media.
 - Revisit each film individually after the evidence above is collected.
