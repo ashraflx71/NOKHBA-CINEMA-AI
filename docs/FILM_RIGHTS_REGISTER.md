@@ -15,12 +15,12 @@ Register status: preliminary inventory based on the current `movies.html` entrie
 
 | Film | Current page's stated source / license | Viewing status | Commercial ads on title page | Download |
 |---|---|---|---|---|
-| Tears of Steel | Blender Foundation; page states CC BY 3.0; YouTube embed | Existing official embed only; verify current official source and embed permission | HOLD pending source/license/credit verification | DISABLED |
-| Sintel | Blender Foundation; page states CC BY 3.0; YouTube embed | Existing official embed only; verify current official source and embed permission | HOLD pending source/license/credit verification | DISABLED |
-| CHARGE | Blender Studio; page states CC BY 4.0; YouTube embed | Existing official embed only; verify current official source and embed permission | HOLD pending source/license/credit verification | DISABLED |
-| WING IT! | Blender Video; page states CC BY 4.0; PeerTube embed | Existing embed only; verify canonical source and current embed permission | HOLD pending source/license/credit verification | DISABLED |
-| Big Buck Bunny | Blender Foundation; page states CC BY 3.0; YouTube embed | Existing official embed only; verify current official source and embed permission | HOLD pending source/license/credit verification | DISABLED |
-| Spring | Blender Studio; page states CC BY 4.0; YouTube embed; page says no dialogue | Existing official embed only; verify canonical source and current embed permission | HOLD pending source/license/credit verification | DISABLED |
+| Tears of Steel | Blender Foundation; page states CC BY 3.0; official-source embed not yet approved | Playback disabled pending verification of an official, non-YouTube source and in-site embedding permission | HOLD pending source/license/credit verification | DISABLED |
+| Sintel | Blender Foundation; page states CC BY 3.0; official-source embed not yet approved | Playback disabled pending verification of an official, non-YouTube source and in-site embedding permission | HOLD pending source/license/credit verification | DISABLED |
+| CHARGE | Blender Studio; page states CC BY 4.0; official-source embed not yet approved | Playback disabled pending verification of an official, non-YouTube source and in-site embedding permission | HOLD pending source/license/credit verification | DISABLED |
+| WING IT! | Blender Video; page states CC BY 4.0; PeerTube embed | Playback disabled pending verification of a canonical official source and in-site embedding permission | HOLD pending source/license/credit verification | DISABLED |
+| Big Buck Bunny | Blender Foundation; page states CC BY 3.0; official-source embed not yet approved | Playback disabled pending verification of an official, non-YouTube source and in-site embedding permission | HOLD pending source/license/credit verification | DISABLED |
+| Spring | Blender Studio; page states CC BY 4.0; official-source embed not yet approved; page says no dialogue | Existing official embed only; verify canonical source and current embed permission | HOLD pending source/license/credit verification | DISABLED |
 
 ## Evidence still required for each film
 
