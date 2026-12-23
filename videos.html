@@ -54,13 +54,8 @@
   aspect-ratio: 16 / 9;
   background: #000;
 }
-.video-frame iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
+.video-frame iframe { display:none; }
+.video-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:22px;text-align:center;color:#e0bd78;background:radial-gradient(ellipse at center,#211a0d,#050505);line-height:2}
 .video-info {
   padding: 17px;
 }
@@ -141,14 +136,7 @@
 
       <article class="video-card">
         <div class="video-frame">
-          <iframe
-            src="https://www.youtube.com/embed/No45YnGEwPI"
-            title="Awe-Inspiring Nature Scenes in 4K UHD - BBC Earth"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
         </div>
         <div class="video-info">
           <h3>مشاهد طبيعية مبهرة بدقة 4K</h3>
@@ -156,24 +144,13 @@
             رحلة مرئية بين مشاهد الحياة البرية وروائع الطبيعة
             من قناة BBC Earth الرسمية.
           </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=No45YnGEwPI"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
+          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
         </div>
       </article>
 
       <article class="video-card">
         <div class="video-frame">
-          <iframe
-            src="https://www.youtube.com/embed/asaBsrIJ25c"
-            title="Remarkable Wildlife - BBC Earth"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
         </div>
         <div class="video-info">
           <h3>عجائب الحياة البرية</h3>
@@ -181,11 +158,7 @@
             مجموعة مشاهد وثائقية عن عالم الحيوانات
             من BBC Earth.
           </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=asaBsrIJ25c"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
+          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
         </div>
       </article>
 
@@ -199,14 +172,7 @@
 
       <article class="video-card">
         <div class="video-frame">
-          <iframe
-            src="https://www.youtube.com/embed/iTHUUjTA-LI"
-            title="Seeing Earth as Only NASA Can"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
         </div>
         <div class="video-info">
           <h3>كوكب الأرض كما تراه NASA</h3>
@@ -214,11 +180,7 @@
             مشاهد مميزة لكوكبنا من الفضاء، باستخدام
             تقنيات ومهمات وكالة الفضاء الأمريكية.
           </p>
-          <a class="video-source"
-             href="https://www.youtube.com/watch?v=iTHUUjTA-LI"
-             target="_blank" rel="noopener noreferrer">
-            مشاهدة على YouTube ↗
-          </a>
+          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
         </div>
       </article>
 
@@ -227,9 +189,8 @@
 
   <div class="video-note">
     <strong>رسالة نخبة سينما:</strong>
-    نحترم حقوق الملكية الفكرية. الفيديوهات المعروضة مستضافة
-    على منصاتها الأصلية، ويمكن مشاهدة المصدر مباشرة.
-    لا يعني عرضها أننا نملك حقوق إنتاجها أو إعادة نشرها.
+    نحترم حقوق الملكية الفكرية. لن نعرض تشغيلًا من منصات خارجية أو روابط مشاهدة خارج الموقع.
+    ستظل المشاهدة معلّقة حتى توثيق الحقوق ومصدر يسمح بالتشغيل داخل نخبة.
   </div>
 
 </main>
