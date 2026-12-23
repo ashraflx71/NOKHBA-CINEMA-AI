@@ -10,7 +10,7 @@ const videosPage = await readFile(new URL("../videos.html", import.meta.url), "u
 test("existing cinema player and legal source controls remain on the original movies page", () => {
   assert.match(legacyPage, /id="nokhbaPlayer"/);
   assert.match(legacyPage, /function playEmbedded\(url,title\)/);
-  assert.doesNotMatch(legacyPage, /youtube\.com|ytimg|data-play-youtube/i);
+  assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube/i);
   assert.match(legacyPage, /data-play-peertube/);
   assert.match(legacyPage, /licensed-library\.html/);
 });
