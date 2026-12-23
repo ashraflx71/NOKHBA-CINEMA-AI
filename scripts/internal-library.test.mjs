@@ -11,8 +11,9 @@ test("existing cinema player and legal source controls remain on the original mo
   assert.match(legacyPage, /id="nokhbaPlayer"/);
   assert.match(legacyPage, /function playEmbedded\(url,title\)/);
   assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube/i);
-  assert.match(legacyPage, /data-play-peertube/);
+  assert.doesNotMatch(legacyPage, /data-play-peertube|homePeerTubeIds/);
   assert.match(legacyPage, /licensed-library\.html/);
+  assert.match(legacyPage, /المشاهدة معلّقة حتى توثيق الحقوق/);
 });
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
