@@ -1,6 +1,5 @@
 # Local dependencies and tooling
 node_modules/
-.netlify/
 .wrangler/
 .cache/
 dist/
