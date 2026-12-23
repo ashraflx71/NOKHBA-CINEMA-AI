@@ -11,8 +11,8 @@ assert.match(html, /<section[^>]+class=["'][^"']*hero[^"']*["']/i,
   "The cinematic hero section must exist.");
 assert.match(html, /data-fallback=["']\.\/assets\/nokhba-action-hero\.svg["']/,
   "Homepage must retain its local hero fallback.");
-assert.match(html, /src=["\']https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/Tears_of_Steel_frame_09_1a\.jpg\?width=1600["\']/,
-  "Homepage must use the verified licensed live-action hero still.");
+assert.match(html, /src=["\']\.\/assets\/nokhba-action-hero\.svg["\']/,
+  "Homepage must use the local NOKHBA action hero artwork.");
 assert.ok(existsSync("assets/nokhba-action-hero.svg"),
   "The local action artwork file must exist.");
 assert.match(html, /id=["']featuredFilms["']/,
