@@ -96,6 +96,34 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 @media(max-width:700px){#watch{padding-top:12px}#watch #nokhbaPlayer{aspect-ratio:16/9;min-height:48vh}#watch #nokhbaPlayer iframe{min-height:48vh}#watch .player-controls{padding:8px}#nokhbaPlayer:fullscreen,#nokhbaPlayer:-webkit-full-screen{width:100vw!important;height:100dvh!important}}
 
 
+/* Premium editorial finish for the NOKHBA CINEMA homepage */
+.site-header{background:linear-gradient(180deg,#0c0b08 0%,#050505 100%);box-shadow:0 10px 34px #0008}
+.brand-mark{position:relative;background:radial-gradient(circle at 50% 50%,#211a0c 0%,#080706 72%);font-size:0;box-shadow:0 0 0 4px #e7b83f12,0 0 26px #e7b83f30}
+.brand-mark:before{content:"";width:25px;height:25px;border:3px solid #e7b83f;border-radius:50%;background:radial-gradient(circle,#e7b83f 0 3px,transparent 4px),radial-gradient(circle at 50% 0,#e7b83f 0 3px,transparent 4px),radial-gradient(circle at 100% 50%,#e7b83f 0 3px,transparent 4px),radial-gradient(circle at 50% 100%,#e7b83f 0 3px,transparent 4px),radial-gradient(circle at 0 50%,#e7b83f 0 3px,transparent 4px)}
+.hero{min-height:clamp(560px,69vw,760px);border-bottom:1px solid #e7b83f88}
+.hero:after{content:"";position:absolute;inset:14px;pointer-events:none;border:1px solid #e7b83f35;z-index:0}
+.hero-copy{position:relative;z-index:1}
+.kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border:1px solid #e7b83f66;border-radius:30px;background:#080705a8;backdrop-filter:blur(8px)}
+.kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#f3ce70;box-shadow:0 0 13px #f3ce70}
+.hero h1{letter-spacing:-1.5px;text-shadow:0 5px 34px #000}
+.hero p{border-right:2px solid #e7b83f;padding-right:16px;text-shadow:0 2px 12px #000}
+.hero .btn{min-width:164px}
+.hero .btn.secondary{backdrop-filter:blur(8px)}
+.hero-note{z-index:2}
+.cinema-promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:22px}
+.promise-item{display:flex;align-items:center;gap:13px;min-height:86px;padding:15px 18px;border:1px solid #d5b16c44;border-radius:10px;background:linear-gradient(120deg,#17130b,#090909 70%);box-shadow:inset 0 1px #ffffff08}
+.promise-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #e7b83f88;border-radius:50%;color:#f3d27e;font-size:20px}
+.promise-item b{display:block;color:#f4d68c;font-size:14px}
+.promise-item small{display:block;margin-top:3px;color:#bcb3a2;font-size:11px}
+.film-card{box-shadow:0 8px 24px #0006}
+.film-card img{background:linear-gradient(135deg,#201a0e,#080808)}
+.section-heading{padding-bottom:12px;border-bottom:1px solid #d5b16c35}
+.category{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,background .2s}
+.category:after{content:"";position:absolute;inset:auto -20% -60% auto;width:150px;height:150px;border:1px solid #e7b83f22;border-radius:50%;box-shadow:0 0 0 16px #e7b83f08,0 0 0 32px #e7b83f05}
+.category:hover{transform:translateY(-3px);border-color:#e7b83f;background:linear-gradient(140deg,#241b0a,#080808)}
+.license-note{border-radius:0 8px 8px 0}
+@media(max-width:700px){.hero{min-height:590px}.hero:after{inset:8px}.cinema-promise{grid-template-columns:1fr;gap:9px;padding-top:14px}.promise-item{min-height:72px;padding:12px 14px}.promise-item small{font-size:10px}.hero-copy{padding-bottom:76px}}
+
 </style>
 </head>
 <body>
@@ -117,6 +145,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 </div></div>
 <div class="hero-note"><span>الثقة · الفن · احترام حقوق العرض</span><span>أعمال مختارة من مصادرها الرسمية</span></div>
 <div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<section class="cinema-promise shell" aria-label="مميزات نخبة سينما">
+  <div class="promise-item"><span class="promise-icon">✦</span><div><b>اختيارات بعناية</b><small>أعمال سينمائية تستحق المشاهدة</small></div></div>
+  <div class="promise-item"><span class="promise-icon">▶</span><div><b>مشاهدة من المصدر</b><small>روابط رسمية ومصادر موثوقة</small></div></div>
+  <div class="promise-item"><span class="promise-icon">◇</span><div><b>الحقوق قبل العرض</b><small>وضوح في المصدر والترخيص</small></div></div>
 </section>
 
 <section class="section shell" aria-label="سوق الأفلام">
