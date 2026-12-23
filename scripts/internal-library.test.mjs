@@ -18,7 +18,7 @@ test("existing cinema player and legal source controls remain on the original mo
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
   const ids = catalog.categories.map((category) => category.id);
-  for (const id of ["arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
+  for (const id of ["western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
     assert.ok(ids.includes(id), "missing category: " + id);
   }
   assert.deepEqual(catalog.items, [], "catalog must not invent unlicensed titles");
