@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const html = readFileSync("index.html", "utf8");
 const serviceWorker = readFileSync("sw.js", "utf8");
+const moviesHtml = readFileSync("movies.html", "utf8");
 const pwa = readFileSync("pwa.js", "utf8");
 
 assert.match(html, /<html[^>]*lang=["']ar["'][^>]*dir=["']rtl["']|<html[^>]*dir=["']rtl["'][^>]*lang=["']ar["']/i,
@@ -26,6 +27,13 @@ for (const slug of featuredPosterSlugs) {
 }
 assert.doesNotMatch(html, /<img[^>]+src=["']https?:\/\/(?:thumb\.)?wikimedia\.org/i,
   "Homepage film-card images must not load directly from Wikimedia.");
+const movieImageSources = [...moviesHtml.matchAll(/<img[^>]+src="([^"]+)"/g)].map(match => match[1]);
+assert.ok(movieImageSources.length >= 7, "Movies page must retain its local artwork collection.");
+for (const imagePath of movieImageSources) {
+  assert.ok(imagePath.startsWith("./"), "Movies page images must be served locally: " + imagePath);
+  assert.ok(existsSync(imagePath.slice(2)), "Movies page local artwork must exist: " + imagePath);
+}
+assert.ok(movieImageSources.every(source => !source.startsWith("http")), "Movies page images must not depend on external hosts.");
 assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
   "At least ten curated licensed film cards must be present.");
 assert.match(html, /aspect-ratio:2\/3/,
