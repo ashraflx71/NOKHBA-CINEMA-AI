@@ -1,11 +1,52 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", import.meta.url), "utf8"));
 const legacyPage = await readFile(new URL("../movies.html", import.meta.url), "utf8");
 const libraryPage = await readFile(new URL("../licensed-library.html", import.meta.url), "utf8");
 const videosPage = await readFile(new URL("../videos.html", import.meta.url), "utf8");
+
+// Execute the real path and approval validators from the production page,
+// rather than merely checking that selected source-code strings exist.
+const safePathSource = libraryPage.split("\n").find((line) => line.trimStart().startsWith("const safePath="));
+const approvedSource = libraryPage.split("\n").find((line) => line.trimStart().startsWith("const approved="));
+assert.ok(safePathSource, "production safePath validator must exist");
+assert.ok(approvedSource, "production approved validator must exist");
+const validatorContext = {
+  location: { origin: "https://nokhba.example" },
+  URL,
+};
+vm.runInNewContext(`
+  const categories = [
+    {id:"western"},{id:"action-films"},{id:"arabic-films"},
+    {id:"arabic-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
+  ];
+  const allowedCategories = new Set(categories.map(c => c.id));
+  const featureFilmCategories = new Set(["western","action-films","arabic-films","documentaries","animation"]);
+  ${safePathSource}
+  ${approvedSource}
+  globalThis.validatePath = safePath;
+  globalThis.validateItem = approved;
+`, validatorContext);
+const validFilm = () => ({
+  id: "test-film",
+  title: "اختبار فيلم",
+  category: "western",
+  year: 1926,
+  durationMinutes: 66,
+  mediaPath: "/media/test-film.mp4",
+  posterPath: "/media/test-film.svg",
+  rights: {
+    status: "approved",
+    basis: "Public-domain review with documented local assessment",
+    reviewedAt: "2026-12-23",
+    evidenceRef: "RIGHTS-REVIEW-001",
+    territory: "Egypt",
+    commercialUse: true
+  }
+});
 
 test("existing cinema player and legal source controls remain on the original movies page", () => {
   assert.match(legacyPage, /id="nokhbaPlayer"/);
@@ -29,27 +70,62 @@ test("the separate rights-gated library has no external viewing providers or ifr
   assert.doesNotMatch(libraryPage, /<iframe|youtube\.com|archive\.org|video\.blender\.org|wikimedia\.org|commons\.wikimedia/i);
 });
 
-test("playback is gated by approval and same-site media paths", () => {
-  assert.match(libraryPage, /rights\.status==="approved"/);
-  assert.match(libraryPage, /startsWith\("\/media\/"\)/);
-  assert.match(libraryPage, /new URL\(value,location\.origin\)/);
-  assert.match(libraryPage, /url\.pathname===value/);
-  assert.match(libraryPage, /video\.src=safePath\(item\.mediaPath\)/);
+test("production path validator accepts only canonical same-origin /media paths", () => {
+  assert.equal(validatorContext.validatePath("/media/feature.mp4"), "/media/feature.mp4");
+  for (const unsafe of [
+    "https://evil.example/media/feature.mp4",
+    "//evil.example/media/feature.mp4",
+    "/images/poster.jpg",
+    "/media/../private/secret.mp4",
+    "/media/%2e%2e/private.mp4",
+    "/media/a\\\\b.mp4",
+    "/media/a b.mp4",
+    "",
+    null,
+    42
+  ]) {
+    assert.equal(validatorContext.validatePath(unsafe), null, "must reject " + String(unsafe));
+  }
 });
 
-test("rights gate requires commercial permission, territory, and review evidence", () => {
-  assert.match(libraryPage, /rights\.commercialUse===true/);
-  assert.match(libraryPage, /rights\.territory/);
-  assert.match(libraryPage, /rights\.evidenceRef/);
-  assert.match(libraryPage, /allowedCategories\.has\(item\.category\)/);
+test("production approval validator accepts a complete, documented feature-film record", () => {
+  assert.equal(validatorContext.validateItem(validFilm()), true);
 });
 
-test("media paths reject encoded or non-local paths", () => {
-  assert.ok(libraryPage.includes("A-Za-z0-9._/-"), "media path allowlist must be restrictive");
-  assert.ok(libraryPage.includes("url.pathname===value"), "encoded or normalized paths must be rejected");
-  assert.ok(libraryPage.includes('value.split') && libraryPage.includes('includes("..")'), "parent traversal must be rejected");
+test("production approval validator rejects missing or incomplete rights and unsafe media", () => {
+  const mutations = [
+    (x) => { x.rights.status = "pending"; },
+    (x) => { x.rights.basis = "  "; },
+    (x) => { x.rights.reviewedAt = "not-a-date"; },
+    (x) => { x.rights.evidenceRef = ""; },
+    (x) => { x.rights.territory = ""; },
+    (x) => { x.rights.commercialUse = false; },
+    (x) => { x.mediaPath = "https://outside.example/film.mp4"; },
+    (x) => { x.posterPath = "/media/../private/poster.jpg"; },
+    (x) => { x.durationMinutes = 59; },
+    (x) => { x.category = "unlisted"; }
+  ];
+  for (const mutate of mutations) {
+    const item = validFilm();
+    mutate(item);
+    assert.equal(validatorContext.validateItem(item), false);
+  }
+  assert.equal(validatorContext.validateItem(null), false);
 });
 
+test("action films require reviewed Arabic WebVTT subtitles on the same site", () => {
+  const item = validFilm();
+  item.category = "action-films";
+  assert.equal(validatorContext.validateItem(item), false, "missing Arabic subtitle must fail");
+  item.subtitleLanguage = "ar";
+  item.subtitleStatus = "reviewed";
+  item.subtitlePath = "/media/test-film-ar.vtt";
+  assert.equal(validatorContext.validateItem(item), true);
+  item.subtitlePath = "https://outside.example/subtitles.vtt";
+  assert.equal(validatorContext.validateItem(item), false);
+  item.subtitlePath = "/media/test-film.srt";
+  assert.equal(validatorContext.validateItem(item), false);
+});
 
 test("no catalogue page embeds or links to YouTube", () => {
   assert.doesNotMatch(legacyPage, /youtube\.com|ytimg|data-play-youtube/i);
