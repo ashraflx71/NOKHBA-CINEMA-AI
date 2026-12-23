@@ -18,22 +18,14 @@ assert.ok(existsSync("assets/nokhba-action-hero.svg"),
 assert.match(html, /id=["']featuredFilms["']/,
   "Featured films section must exist.");
 
-const featuredPosterUrls = [
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Sintel_poster.jpg/500px-Sintel_poster.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Charge-movie_poster.jpg/500px-Charge-movie_poster.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Spring2019AlphaPosterBlender.jpg/500px-Spring2019AlphaPosterBlender.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ElephantsDreamPoster.jpg/500px-ElephantsDreamPoster.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CosmosLaundromatPoster.jpg/500px-CosmosLaundromatPoster.jpg",
-  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Sprite_Fright-movie_poster.png/500px-Sprite_Fright-movie_poster.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/The_Daily_Dweebs-movie_poster.png/500px-The_Daily_Dweebs-movie_poster.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/500px-Big_buck_bunny_poster_big.jpg",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Coffee_Run-movie_poster.png/500px-Coffee_Run-movie_poster.png",
-  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Glass_Half_-_screenshot-Min_and_Max_artwork_style.png/960px-Glass_Half_-_screenshot-Min_and_Max_artwork_style.png"
-];
-for (const posterUrl of featuredPosterUrls) {
-  assert.ok(html.includes(posterUrl), "Homepage must use the verified direct poster thumbnail: " + posterUrl);
+const featuredPosterSlugs = ["tears-of-steel","sintel","charge","spring","elephants-dream","cosmos-laundromat","sprite-fright","daily-dweebs","big-buck-bunny","coffee-run","glass-half"];
+for (const slug of featuredPosterSlugs) {
+  const posterPath = `assets/posters/${slug}.svg`;
+  assert.ok(existsSync(posterPath), "Local homepage poster artwork must exist: " + posterPath);
+  assert.ok(html.includes(`./${posterPath}`), "Homepage must reference local poster artwork: " + posterPath);
 }
+assert.doesNotMatch(html, /<img[^>]+src=["']https?:\/\/(?:thumb\.)?wikimedia\.org/i,
+  "Homepage film-card images must not load directly from Wikimedia.");
 assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
   "At least ten curated licensed film cards must be present.");
 assert.match(html, /aspect-ratio:2\/3/,
