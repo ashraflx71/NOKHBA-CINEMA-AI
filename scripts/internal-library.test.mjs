@@ -5,11 +5,12 @@ import { readFile } from "node:fs/promises";
 const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", import.meta.url), "utf8"));
 const legacyPage = await readFile(new URL("../movies.html", import.meta.url), "utf8");
 const libraryPage = await readFile(new URL("../licensed-library.html", import.meta.url), "utf8");
+const videosPage = await readFile(new URL("../videos.html", import.meta.url), "utf8");
 
 test("existing cinema player and legal source controls remain on the original movies page", () => {
   assert.match(legacyPage, /id="nokhbaPlayer"/);
   assert.match(legacyPage, /function playEmbedded\(url,title\)/);
-  assert.match(legacyPage, /data-play-youtube/);
+  assert.doesNotMatch(legacyPage, /youtube\.com|ytimg|data-play-youtube/i);
   assert.match(legacyPage, /data-play-peertube/);
   assert.match(legacyPage, /licensed-library\.html/);
 });
@@ -46,4 +47,11 @@ test("media paths reject encoded or non-local paths", () => {
   assert.ok(libraryPage.includes("A-Za-z0-9._/-"), "media path allowlist must be restrictive");
   assert.ok(libraryPage.includes("url.pathname===value"), "encoded or normalized paths must be rejected");
   assert.ok(libraryPage.includes('value.split') && libraryPage.includes('includes("..")'), "parent traversal must be rejected");
+});
+
+
+test("no catalogue page embeds or links to YouTube", () => {
+  assert.doesNotMatch(legacyPage, /youtube\.com|ytimg|data-play-youtube/i);
+  assert.doesNotMatch(videosPage, /youtube\.com|ytimg|<iframe/i);
+  assert.match(videosPage, /المشاهدة معلّقة حتى توثيق الحقوق/);
 });
