@@ -13,14 +13,18 @@ const source = blocks.map((block) => block[1]).join("\n");
 const required = [
   ["canvas capture", /canvas\.captureStream\(20\)/],
   ["MediaRecorder", /new MediaRecorder\(stream/],
-  ["MP4-first MIME selection", /video\/mp4;codecs=avc1[\s\S]*video\/mp4[\s\S]*video\/webm;codecs=vp9[\s\S]*video\/webm;codecs=vp8[\s\S]*video\/webm/],
-  ["actual MIME-based extension", /actualMime[\s\S]*includes\(["']mp4["']\)[\s\S]*"webm"/],
+  ["WebM-only MIME selection", /return\["video\/webm;codecs=vp9","video\/webm;codecs=vp8","video\/webm"\]/],
+  ["actual WebM MIME validation", /actualMime[\s\S]*startsWith\("video\/webm"\)/],
   ["non-empty output validation", /if\(!blob\.size\)/],
   ["track cleanup", /function stopTracks\([\s\S]*?getTracks\(\)[\s\S]*?track\.stop\(\)/],
   ["object URL cleanup", /URL\.revokeObjectURL/],
   ["cancel control", /function cancelExport\(/],
   ["reduced-motion awareness", /prefers-reduced-motion/],
 ];
+
+if (/video\/mp4|\.mp4|MP4-first/i.test(source)) {
+  throw new Error("MP4 export must remain disabled until real device playback validation passes.");
+}
 
 for (const [label, pattern] of required) {
   if (!pattern.test(source)) throw new Error("Missing text-video export safeguard: " + label);
