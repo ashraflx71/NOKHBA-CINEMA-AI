@@ -31,7 +31,7 @@ assert.doesNotMatch(html, /archive[.]org\/embed|video[.]blender[.]org\/videos\/e
   "Homepage must not reintroduce external playback providers.");
 assert.match(html, /function playLocalMedia\(/,
   "Homepage playback must use the same-origin local media player.");
-assert.match(html, /\/media\//,
+assert.ok(html.includes("\\/media\\/"),
   "Local playback must be restricted to the internal media directory.");
 
 const featuredPosterSlugs = ["tears-of-steel","sintel","charge","spring","elephants-dream","cosmos-laundromat","sprite-fright","daily-dweebs","big-buck-bunny","coffee-run","glass-half"];
