@@ -68,7 +68,7 @@ test("scans the requested page window deterministically and excludes flagged con
       requestedPages.push(Number(url.searchParams.get("page")));
       return {
         ok: true,
-        json: async () => ({ response: { docs: [{ identifier: `feature-${url.searchParams.get("page")}` }, { identifier: "adult-feature" }] }),
+        json: async () => ({ response: { docs: [{ identifier: `feature-${url.searchParams.get("page")}` }, { identifier: "adult-feature" }] } }),
       };
     }
     const adult = url.pathname.endsWith("/adult-feature");
