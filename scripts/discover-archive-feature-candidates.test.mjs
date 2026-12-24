@@ -8,6 +8,7 @@ test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("59:59"), null);
   assert.equal(parseDurationSeconds("unknown"), null);
   assert.equal(parseDurationSeconds(5400), 5400);
+  assert.equal(parseDurationSeconds(3600), 3600);
   assert.equal(parseDurationSeconds(90), null);
 });
 
