@@ -1,0 +1,139 @@
+import { isCommerciallyShareableLicense } from "../license-policy.mjs";
+
+const API = "https://archive.org";
+const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
+
+export function parseDurationSeconds(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value >= 3600 ? Math.floor(value) : null;
+  }
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(raw)) {
+    const seconds = Number(raw);
+    return seconds >= 3600 ? Math.floor(seconds) : null;
+  }
+  const parts = raw.split(":");
+  if (parts.length < 2 || parts.length > 3 || parts.some(part => !/^\d+(?:\.\d+)?$/.test(part))) return null;
+  const numbers = parts.map(Number);
+  const seconds = numbers.length === 3
+    ? numbers[0] * 3600 + numbers[1] * 60 + numbers[2]
+    : numbers[0] * 60 + numbers[1];
+  return seconds >= 3600 ? Math.floor(seconds) : null;
+}
+
+function pickDuration(metadata) {
+  for (const value of [metadata.runtime, metadata.length, metadata.duration]) {
+    const parsed = parseDurationSeconds(value);
+    if (parsed !== null) return parsed;
+  }
+  return null;
+}
+
+export function assessArchiveMetadata(identifier, data) {
+  const metadata = data?.metadata ?? {};
+  const files = Array.isArray(data?.files) ? data.files : [];
+  const durationSeconds = pickDuration(metadata);
+  const licenseUrl = typeof metadata.licenseurl === "string" ? metadata.licenseurl : "";
+  const licenseEligible = isCommerciallyShareableLicense(licenseUrl);
+  const videoFiles = files.filter(file => {
+    const name = typeof file?.name === "string" ? file.name : "";
+    const extension = name.split(".").pop()?.toLowerCase();
+    return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\.torrent$)/i.test(name);
+  });
+  const reasons = [];
+  if (!durationSeconds) reasons.push("duration-not-verified-or-under-60-minutes");
+  if (!licenseEligible) reasons.push("commercial-license-not-verified");
+  if (!videoFiles.length) reasons.push("downloadable-video-file-not-found");
+  return {
+    identifier,
+    title: typeof metadata.title === "string" ? metadata.title : identifier,
+    year: typeof metadata.year === "string" ? metadata.year : "",
+    durationSeconds,
+    licenseUrl,
+    licenseEligible,
+    videoFiles: videoFiles.map(file => ({
+      name: file.name,
+      size: Number(file.size) || null,
+      format: typeof file.format === "string" ? file.format : "",
+    })),
+    evidenceRef: `${API}/details/${encodeURIComponent(identifier)}`,
+    status: "candidate-only",
+    approvedForPublication: false,
+    reasons,
+  };
+}
+
+async function mapLimit(items, concurrency, mapper) {
+  const output = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      output[index] = await mapper(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return output;
+}
+
+async function archiveJson(url, fetchImpl) {
+  const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
+  if (!response.ok) throw new Error(`Internet Archive returned HTTP ${response.status}`);
+  return response.json();
+}
+
+export async function discoverCandidates({ collection = "feature_films", pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+  const results = [];
+  for (let page = 1; page <= pages; page += 1) {
+    const search = new URL(`${API}/advancedsearch.php`);
+    search.searchParams.set("q", `mediatype:movies AND collection:${collection}`);
+    search.searchParams.append("fl[]", "identifier");
+    search.searchParams.set("rows", String(rows));
+    search.searchParams.set("page", String(page));
+    search.searchParams.set("output", "json");
+    const searchData = await archiveJson(search, fetchImpl);
+    const docs = searchData?.response?.docs ?? [];
+    const validDocs = docs.filter(doc =>
+      typeof doc.identifier === "string" &&
+      /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(doc.identifier)
+    );
+    const pageResults = await mapLimit(validDocs, 8, async doc => {
+      try {
+        const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
+        const candidate = assessArchiveMetadata(doc.identifier, metadata);
+        // Keep every full-length item with a downloadable video so the report exposes
+        // rights gaps for manual review instead of hiding potentially useful leads.
+        return candidate.durationSeconds && candidate.videoFiles.length ? candidate : null;
+      } catch {
+        // Metadata failures are excluded and can never be treated as approvals.
+        return null;
+      }
+    });
+    results.push(...pageResults.filter(Boolean));
+    if (docs.length < rows) break;
+  }
+  return results;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const value = (name, fallback) => {
+    const index = args.indexOf(name);
+    return index >= 0 ? args[index + 1] : fallback;
+  };
+  const candidates = await discoverCandidates({
+    collection: value("--collection", "feature_films"),
+    pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
+    rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
+  });
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, candidates }, null, 2)}\n`);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(error => {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  });
+}

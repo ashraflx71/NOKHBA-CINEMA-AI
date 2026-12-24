@@ -1,0 +1,64 @@
+name: NOKHBA CINEMA Weekly Film Discovery
+
+on:
+  push:
+    branches: [feat/bulk-archive-feature-discovery]
+    paths:
+      - scripts/discover-archive-feature-candidates.mjs
+      - .github/workflows/weekly-film-discovery.yml
+  schedule:
+    - cron: "15 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nokhba-cinema-weekly-film-discovery
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Scan full-length archive candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Discover up to 300 Internet Archive feature-film records
+        run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --pages 3 --rows 100 > /tmp/film-candidates.json
+
+      - name: Add candidate report to workflow summary
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const report = JSON.parse(fs.readFileSync("/tmp/film-candidates.json", "utf8"));
+          const safe = (value) => String(value ?? "").replace(/[|\r\n<>]/g, " ").slice(0, 180);
+          const lines = [
+            "# NOKHBA CINEMA — weekly feature-film discovery",
+            "",
+            `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
+            `- Records whose uploader metadata names a recognized commercial CC license: **${report.commerciallyLicensedMetadataCount}**`,
+            "",
+            "> Candidate discovery only. Internet Archive uploader metadata is not proof of rights. Nothing is approved, copied, or published automatically.",
+            "",
+            "| Candidate | Runtime | Metadata license | Review evidence |",
+            "|---|---:|---|---|"
+          ];
+          for (const item of report.candidates.slice(0, 100)) {
+            const runtime = item.durationSeconds ? `${Math.floor(item.durationSeconds / 60)} min` : "unknown";
+            const license = item.licenseEligible ? safe(item.licenseUrl) : "unverified / not commercially cleared";
+            const evidence = safe(item.evidenceRef);
+            lines.push(`| ${safe(item.title)} | ${runtime} | ${license} | ${evidence} |`);
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          console.log(JSON.stringify({ candidateCount: report.candidateCount, commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount, sample: report.candidates.slice(0, 30).map(item => ({ title: safe(item.title), durationSeconds: item.durationSeconds, licenseEligible: item.licenseEligible, evidenceRef: item.evidenceRef })) }, null, 2));
+          NODE
