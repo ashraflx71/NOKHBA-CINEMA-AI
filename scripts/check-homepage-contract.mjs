@@ -23,7 +23,7 @@ assert.equal(html.includes('class="film-card"'), false,
   "Short-film placeholders must not be presented as feature films on the homepage.");
 assert.ok(html.includes("الأفلام الطويلة المعتمدة"),
   "Homepage must clearly identify the feature-film section.");
-assert.ok(html.includes("لا نملأ الصفحة بأفلام قصيرة"),
+assert.ok(html.includes("لن نملأ الصفحة بأفلام قصيرة"),
   "Homepage must explain the empty state rather than promote short films.");
 const movieImageSources = [...moviesHtml.matchAll(/<img[^>]+src="([^"]+)"/g)].map(match => match[1]);
 assert.equal(movieImageSources.length, 0, "Legacy movies page must not imply a playable catalogue with unverified titles.");
