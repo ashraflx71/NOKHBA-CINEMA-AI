@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessArchiveMetadata, discoverCandidates, DISCOVERY_CATEGORIES, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
+import { assessArchiveMetadata, discoverCandidates, discoverCandidateReport, DISCOVERY_CATEGORIES, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
 
 test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("1:00:00"), 3600);
@@ -96,6 +96,8 @@ test("provides bounded documentary topic categories with fixed Archive queries",
   assert.match(DISCOVERY_CATEGORIES.all.query, /subject:documentary/);
   for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
     assert.match(DISCOVERY_CATEGORIES[category].query, /subject:documentary/);
+    assert.match(DISCOVERY_CATEGORIES[category].query, /description:documentary/);
+    assert.doesNotMatch(DISCOVERY_CATEGORIES[category].query, /genre:/);
   }
 });
 
@@ -128,4 +130,26 @@ test("rejects unknown discovery categories before making upstream requests", asy
     /Unsupported discovery category/
   );
   assert.equal(calls, 0);
+});
+
+test("reports archive result totals and inspected records separately from eligible candidates", async () => {
+  const fetchImpl = async input => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/advancedsearch.php")) {
+      return { ok: true, json: async () => ({ response: { numFound: 842, docs: [{ identifier: "short-clip" }] } }) };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        metadata: { title: "Short clip", runtime: "12:00" },
+        files: [{ name: "clip.mp4", size: "1000" }],
+      }),
+    };
+  };
+  const report = await discoverCandidateReport({ category: "wildlife", pages: 1, rows: 1, fetchImpl });
+  assert.equal(report.category, "wildlife");
+  assert.equal(report.totalFound, 842);
+  assert.equal(report.recordsScanned, 1);
+  assert.equal(report.pagesScanned, 1);
+  assert.equal(report.candidates.length, 0);
 });

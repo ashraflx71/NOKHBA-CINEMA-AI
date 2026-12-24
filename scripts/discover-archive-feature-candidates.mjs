@@ -4,14 +4,14 @@ const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
 export const DISCOVERY_CATEGORIES = {
-  all: { query: "(subject:documentary OR genre:documentary OR title:documentary)" },
-  wildlife: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife))" },
-  ocean: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean))" },
-  "true-stories": { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:biography OR subject:history OR subject:survival OR title:story))" },
-  survival: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:survival OR subject:rescue OR subject:disaster OR title:survival))" },
-  environment: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:environment OR subject:ecology OR subject:climate OR title:environment))" },
-  history: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:history OR subject:archaeology OR subject:historical OR title:history))" },
-  science: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:science OR subject:scientific OR subject:technology OR title:science))" },
+  all: { query: "(subject:documentary OR description:documentary OR title:documentary)" },
+  wildlife: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife OR description:wildlife))" },
+  ocean: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean OR description:ocean))" },
+  "true-stories": { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:biography OR subject:history OR subject:survival OR title:story OR description:story))" },
+  survival: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:survival OR subject:rescue OR subject:disaster OR title:survival OR description:survival))" },
+  environment: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:environment OR subject:ecology OR subject:climate OR title:environment OR description:environment))" },
+  history: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:history OR subject:archaeology OR subject:historical OR title:history OR description:history))" },
+  science: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:science OR subject:scientific OR subject:technology OR title:science OR description:science))" },
 };
 const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b|(?:إباحي(?:ة)?|اباحي(?:ة)?|جنسي(?:ة)?\s+(?:فيلم|محتوى|مشاهد)|عري|تعري)/i;
 
@@ -117,11 +117,15 @@ async function archiveJson(url, fetchImpl) {
   return response.json();
 }
 
-export async function discoverCandidates({ collection = "feature_films", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+export async function discoverCandidateReport({ collection = "", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
   const categoryConfig = DISCOVERY_CATEGORIES[category];
   if (!categoryConfig) throw new Error(`Unsupported discovery category: ${category}`);
   const results = [];
+  let totalFound = 0;
+  let recordsScanned = 0;
+  let pagesScanned = 0;
   for (let page = startPage; page < startPage + pages; page += 1) {
+    pagesScanned += 1;
     const search = new URL(`${API}/advancedsearch.php`);
     const query = `mediatype:movies AND ${categoryConfig.query}${collection ? ` AND collection:${collection}` : ""}`;
     search.searchParams.set("q", query);
@@ -131,11 +135,14 @@ export async function discoverCandidates({ collection = "feature_films", categor
     search.searchParams.set("page", String(page));
     search.searchParams.set("output", "json");
     const searchData = await archiveJson(search, fetchImpl);
+    const found = Number(searchData?.response?.numFound);
+    if (Number.isFinite(found) && found >= 0) totalFound = Math.max(totalFound, found);
     const docs = searchData?.response?.docs ?? [];
     const validDocs = docs.filter(doc =>
       typeof doc.identifier === "string" &&
       /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(doc.identifier)
     );
+    recordsScanned += validDocs.length;
     const pageResults = await mapLimit(validDocs, 8, async doc => {
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
@@ -151,7 +158,12 @@ export async function discoverCandidates({ collection = "feature_films", categor
     results.push(...pageResults.filter(Boolean));
     if (docs.length < rows) break;
   }
-  return results;
+  return { category, totalFound, recordsScanned, pagesScanned, candidates: results };
+}
+
+export async function discoverCandidates(options = {}) {
+  const report = await discoverCandidateReport(options);
+  return report.candidates;
 }
 
 async function main() {
@@ -160,15 +172,20 @@ async function main() {
     const index = args.indexOf(name);
     return index >= 0 ? args[index + 1] : fallback;
   };
-  const candidates = await discoverCandidates({
+  const report = await discoverCandidateReport({
     collection: value("--collection", ""),
     category: value("--category", "all"),
     startPage: Math.max(1, Number(value("--start-page", "1")) || 1),
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
+  const candidates = report.candidates;
   process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "category-specific Archive search + 60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review",
-    category: value("--category", "all"), candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
+    category: value("--category", "all"),
+    archiveTotalFound: report.totalFound,
+    recordsInspected: report.recordsScanned,
+    pagesScanned: report.pagesScanned,
+    candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

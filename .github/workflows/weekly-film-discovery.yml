@@ -121,6 +121,8 @@ jobs:
             "",
             `- Topic: **${report.category}**`,
             `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
+            `- Archive matches for this topic: **${report.archiveTotalFound}**`,
+            `- Records inspected in this batch: **${report.recordsInspected}**`,
             `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
             `- Records whose uploader metadata names a recognized commercial CC license: **${report.commerciallyLicensedMetadataCount}**`,
             `- Records with a rights/usage declaration for review: **${report.rightsDeclarationCount}**`,
