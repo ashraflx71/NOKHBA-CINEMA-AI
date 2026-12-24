@@ -4,7 +4,13 @@ const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
 export const DISCOVERY_CATEGORIES = {
-  all: { query: "(subject:documentary OR description:documentary OR title:documentary)" },
+  // Broad feature search is deliberately not restricted to documentaries.
+  all: { query: '(title:film OR subject:film OR description:"feature film" OR subject:"feature films")' },
+  "feature-films": { query: '(title:film OR subject:"feature films" OR description:"feature film" OR genre:drama)' },
+  "action-adventure": { query: '((title:action OR title:adventure OR subject:action OR subject:adventure) AND (title:film OR subject:film OR mediatype:movies))' },
+  animation: { query: '((subject:animation OR subject:animated OR subject:cartoon OR title:animation OR title:cartoon) AND (title:film OR subject:film OR mediatype:movies))' },
+  "arabic-films": { query: '((language:ara OR language:Arabic OR subject:Arabic) AND (title:film OR subject:film OR mediatype:movies))' },
+  "family-animation": { query: '((subject:animation OR subject:animated OR subject:cartoon) AND (subject:family OR subject:children OR subject:kids OR title:family))' },
   wildlife: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife OR description:wildlife))" },
   ocean: { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean OR description:ocean))" },
   "true-stories": { query: "((subject:documentary OR description:documentary OR title:documentary) AND (subject:biography OR subject:history OR subject:survival OR title:story OR description:story))" },
