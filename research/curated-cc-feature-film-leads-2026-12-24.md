@@ -18,7 +18,7 @@ This list comes from the LIRIS-ACCEDE research dataset and follow-up source chec
 | Film | Runtime | Recorded license | Why it is not yet cleared |
 |---|---:|---|---|
 | Deceived (2011) | 91:01 | CC BY 3.0 in LIRIS | Vimeo has a full-movie page and the official trailer says Winkler Pictures owns all film contents, but the full film's current license must be confirmed directly with Winkler Pictures before relying on the LIRIS entry. |
-| Monolog (2010) | 77:36 | CC BY 3.0 in LIRIS | LIRIS records a Vimeo release; the original Vimeo page and the rights holder's current permission must be recovered and verified. |
+| Monolog (2010) | 77:36 | CC BY 3.0 in LIRIS | LIRIS records a Vimeo release at 77:36, while other film databases report about 82 minutes; verify the exact full cut, original Vimeo page and rights holder's current permission. |
 
 ## Sources
 
