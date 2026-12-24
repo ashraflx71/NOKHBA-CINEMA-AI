@@ -18,7 +18,7 @@ The run report is available in GitHub Actions: https://github.com/ashraflx71/NOK
 - Separate complete Commons file: https://commons.wikimedia.org/wiki/File:Wives_Under_Suspicion_(1938)_by_James_Whale.webm
 - Commons lists a 68m49s 1080p WebM file (788.99 MB) and marks it public domain in the United States because copyright was not renewed.
 - AFI records Universal Pictures Co. as copyright claimant in 1938: https://catalog.afi.com/Film/6567-WIVES-UNDER-SUSPICION?cxt=filmography
-- Egypt Law 82/2002 Articles 138(4) and 162 provide a possible publication-term analysis for collective works held by a legal entity. Whether this film qualifies and whether all underlying rights have expired must be reviewed. Do not treat the U.S. public-domain label alone as worldwide clearance.
+- Egypt-specific blocker: the film is based on a play by Ladislaus Fodor, whose death is recorded as 1 September 1978 by Deutsche Biographie. Under Egypt Law 82/2002 Article 161, the underlying play may remain protected through 2028; absent a separate license, do not use this film commercially in Egypt before 1 January 2029. The U.S. public-domain label does not clear the underlying play in Egypt.
 
 ### The General (1926)
 - Archive record found by the scanner: https://archive.org/details/TheGeneral1926
@@ -26,7 +26,7 @@ The run report is available in GitHub Actions: https://github.com/ashraflx71/NOK
 - Duke's Center for the Study of the Public Domain says the original film entered the U.S. public domain because its first-term copyright was not renewed: https://cspd.law.duke.edu/publicdomainday/2022
 - Commons marks one copy public domain in countries with a life-plus-50 term, but the exact authorship and soundtrack must be checked. The film is silent, yet some modern versions include newly composed scores; the 1953 re-edited version and later Carl Davis score can have separate rights. A silent/no-score master is preferred.
 - Public Domain Review lists the underlying work as U.S. public domain but marks the digital-copy rights unclear: https://publicdomainreview.org/collection/the-general-1926/
-- Status: priority candidate for source-version and Egypt term review; not approved.
+- Status: blocked for Egypt commercial use until 2029 unless licensed; not approved.
 
 ### It's a Joke, Son (1947)
 - Archive record: https://archive.org/details/its_a_joke_son
