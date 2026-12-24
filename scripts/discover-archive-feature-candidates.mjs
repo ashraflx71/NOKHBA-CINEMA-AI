@@ -162,7 +162,12 @@ export async function discoverCandidateReport({ collection = "", category = "all
       }
     });
     results.push(...pageResults.filter(Boolean));
-    if (docs.length < rows) break;
+    // Archive search may return a short page even when later pages still exist.
+    // Stop only when the page is empty, the known result range is exhausted,
+    // or the API omitted its total and returned a short page.
+    const reachedKnownEnd = Number.isFinite(found) && found >= 0 && page * rows >= found;
+    const totalUnavailable = !Number.isFinite(found);
+    if (docs.length === 0 || reachedKnownEnd || (totalUnavailable && docs.length < rows)) break;
   }
   return { category, totalFound, recordsScanned, pagesScanned, candidates: results };
 }
