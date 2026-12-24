@@ -55,6 +55,9 @@ jobs:
       - name: Check studio inline scripts and credential boundary
         run: node scripts/check-studio-inline-scripts.mjs
 
+      - name: Check local text-video export implementation
+        run: node scripts/check-text-video-studio.mjs
+
       - name: Test PWA cached fallback on server errors
         run: node --test scripts/service-worker-cache-fallback.test.mjs
 
