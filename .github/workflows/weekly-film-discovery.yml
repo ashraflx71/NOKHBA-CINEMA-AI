@@ -1,4 +1,4 @@
-name: NOKHBA CINEMA Weekly Film Discovery
+name: NOKHBA CINEMA Daily Film Discovery
 
 on:
   push:
@@ -7,8 +7,13 @@ on:
       - scripts/discover-archive-feature-candidates.mjs
       - .github/workflows/weekly-film-discovery.yml
   schedule:
-    - cron: "15 5 * * 1"
+    - cron: "15 5 * * *"
   workflow_dispatch:
+    inputs:
+      start_page:
+        description: "First Internet Archive page to scan (leave blank for the next scheduled batch)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -33,8 +38,19 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Discover up to 2,000 Internet Archive feature-film records
-        run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --pages 20 --rows 100 > /tmp/film-candidates.json
+      - name: Calculate incremental page window
+        id: scan_window
+        run: |
+          if [ -n "${{ inputs.start_page }}" ]; then
+            START_PAGE="${{ inputs.start_page }}"
+          else
+            START_PAGE=$(( (GITHUB_RUN_NUMBER - 4) * 20 + 1 ))
+            if [ "$START_PAGE" -lt 1 ]; then START_PAGE=1; fi
+          fi
+          echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Discover the next 2,000 Internet Archive feature-film records
+        run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
 
       - name: Add candidate report to workflow summary
         run: |
@@ -45,6 +61,7 @@ jobs:
           const lines = [
             "# NOKHBA CINEMA — weekly feature-film discovery",
             "",
+            `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
             `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
             `- Records whose uploader metadata names a recognized commercial CC license: **${report.commerciallyLicensedMetadataCount}**`,
             `- Records with a rights/usage declaration for review: **${report.rightsDeclarationCount}**`,
