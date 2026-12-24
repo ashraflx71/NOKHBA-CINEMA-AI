@@ -31,8 +31,8 @@ assert.doesNotMatch(moviesHtml, /<iframe|archive[.]org|video[.]blender[.]org|you
   "Legacy movies page must not embed external playback providers.");
 assert.match(moviesHtml, /licensed-library[.]html/,
   "Legacy movies page must direct visitors to the rights-gated internal library.");
-assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
-  "At least ten curated licensed film cards must be present.");
+assert.equal(html.includes('class="film-card"'), false,
+  "The homepage must not promote unverified short films as feature films.");
 assert.match(html, /aspect-ratio:2\/3/,
   "Film artwork must use portrait poster proportions.");
 assert.match(html, /id=["']categories["']/,
