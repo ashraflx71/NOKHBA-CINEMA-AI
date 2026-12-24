@@ -32,7 +32,7 @@
 <div class="progress" aria-hidden="true"><span id="progress"></span></div>
 <div class="status" id="status" role="status" aria-live="polite">اكتب فكرتك ثم اضغط «معاينة الحركة» أو «إنشاء الفيديو وتنزيله».</div>
 <a class="download" id="download" download="NOKHBA-text-motion">تنزيل الفيديو الناتج</a>
-<p class="note">تنبيه مهم: هذه رسوم متحركة نصية محلية وليست مشاهد مولّدة بالذكاء الاصطناعي. سيختار المتصفح MP4 إذا كان التسجيل بهذا الترميز مدعوماً، وإلا فسيكون الناتج WebM. لا يوجد صوت في هذه النسخة.</p>
+<p class="note">تنبيه مهم: هذه رسوم متحركة نصية محلية وليست مشاهد مولّدة بالذكاء الاصطناعي. ينشئ الاستوديو ملف WebM فقط في هذه المرحلة؛ دعم MP4 مؤجل حتى اختباره فعلياً على الأجهزة المستهدفة. لا يوجد صوت في هذه النسخة.</p>
 </section>
 <a class="back" href="create-video.html">العودة إلى استوديو الإبداع ←</a>
 </main>
@@ -59,11 +59,11 @@ function renderStatic(){const config=configFromInputs();canvas.width=config.widt
 function stopTracks(){if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}}
 function releaseObjectUrl(){if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}}
 function setBusy(busy){exportRunning=busy;exportBtn.disabled=busy;previewBtn.disabled=busy;cancelBtn.disabled=!busy;editable.forEach(field=>field.disabled=busy);}
-function supportedMime(){if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=="function")return"";return["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";}
+function supportedMime(){if(!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=="function")return"";return["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(type=>MediaRecorder.isTypeSupported(type))||"";}
 function animatePreview(){if(exportRunning)return;const config=configFromInputs();if(!config.scenes.length){setStatus("اكتب نصاً أولاً حتى نعرض المعاينة.");return;}const start=performance.now(),total=config.seconds*1000,slot=total/config.scenes.length;cancelAnimationFrame(raf);function frame(now){const elapsed=(now-start)%total,index=Math.min(config.scenes.length-1,Math.floor(elapsed/slot));draw(elapsed,index,(elapsed%slot)/slot,config);raf=requestAnimationFrame(frame);}frame(start);setStatus("المعاينة تعمل. اضغط إنشاء الفيديو لتنزيل ملف.");}
 function stopRecorder(){if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(error){recordingError=error;}}}
 function cancelExport(){if(!exportRunning)return;cancelRequested=true;cancelAnimationFrame(raf);raf=0;if(stopTimer){clearTimeout(stopTimer);stopTimer=0;}stopRecorder();cancelBtn.disabled=true;setStatus("جارٍ إيقاف التسجيل وتنظيف موارده بأمان…");}
-async function exportVideo(){if(exportRunning)return;const config=configFromInputs();if(!config.scenes.length){setStatus("اكتب فكرتك أولاً.");return;}if(!canvas.captureStream||!window.MediaRecorder){setStatus("متصفحك لا يدعم تسجيل الفيديو من اللوحة. جرّب أحدث إصدار من Chrome على Android.");return;}const mime=supportedMime();if(!mime){setStatus("متصفحك لا يعلن دعماً لتسجيل MP4 أو WebM؛ لم يتم إنشاء ملف.");return;}
+async function exportVideo(){if(exportRunning)return;const config=configFromInputs();if(!config.scenes.length){setStatus("اكتب فكرتك أولاً.");return;}if(!canvas.captureStream||!window.MediaRecorder){setStatus("متصفحك لا يدعم تسجيل الفيديو من اللوحة. جرّب أحدث إصدار من Chrome على Android.");return;}const mime=supportedMime();if(!mime){setStatus("متصفحك لا يعلن دعماً لتسجيل WebM؛ لم يتم إنشاء ملف.");return;}
 cancelRequested=false;recordingError=null;chunks=[];releaseObjectUrl();lastBlob=null;download.style.display="none";progress.style.width="0%";cancelAnimationFrame(raf);setBusy(true);
 canvas.width=config.width;canvas.height=config.height;draw(0,0,0,config);
 const totalMs=config.seconds*1000,slot=totalMs/config.scenes.length;
@@ -80,8 +80,8 @@ stopTimer=setTimeout(()=>{stopTimer=0;if(!cancelRequested){const finalIndex=conf
 await finished;
 if(stopTimer){clearTimeout(stopTimer);stopTimer=0;}cancelAnimationFrame(raf);raf=0;stopTracks();setBusy(false);
 if(cancelRequested||recordingError){chunks=[];setStatus(cancelRequested?"أُلغي التسجيل ولم يتم اعتماد ملف ناقص. يمكنك المحاولة من جديد.":"فشل التسجيل ولم يتم اعتماد الملف. أعد المحاولة بعد إغلاق التطبيقات الأخرى.");return;}
-const blob=new Blob(chunks,{type:activeRecorder.mimeType||mime});chunks=[];if(!blob.size){setStatus("لم ينتج المتصفح ملف فيديو صالحاً؛ أعد المحاولة.");return;}
-lastBlob=blob;objectUrl=URL.createObjectURL(blob);download.href=objectUrl;const actualMime=(activeRecorder.mimeType||blob.type||mime).toLowerCase(),extension=actualMime.includes("mp4")?"mp4":"webm";download.download="NOKHBA-text-motion."+extension;download.style.display="inline-block";download.textContent="تنزيل الفيديو "+extension.toUpperCase()+" ("+(blob.size/1024/1024).toFixed(2)+" MB)";setStatus("اكتمل التسجيل. الصيغة: "+actualMime+"؛ الأبعاد: "+config.width+" × "+config.height+"؛ المدة المطلوبة: "+config.seconds+" ثانية؛ الحجم: "+(blob.size/1024/1024).toFixed(2)+" MB. نزّل الملف واختبر تشغيله.");}
+const actualMime=(activeRecorder.mimeType||mime).toLowerCase();if(!actualMime.startsWith("video/webm")){chunks=[];setStatus("أعاد المتصفح صيغة غير متوقعة؛ لم يتم اعتماد الملف.");return;}const blob=new Blob(chunks,{type:actualMime});chunks=[];if(!blob.size){setStatus("لم ينتج المتصفح ملف فيديو صالحاً؛ أعد المحاولة.");return;}
+lastBlob=blob;objectUrl=URL.createObjectURL(blob);download.href=objectUrl;download.download="NOKHBA-text-motion.webm";download.style.display="inline-block";download.textContent="تنزيل الفيديو WEBM ("+(blob.size/1024/1024).toFixed(2)+" MB)";setStatus("اكتمل التسجيل. الصيغة: "+actualMime+"؛ الأبعاد: "+config.width+" × "+config.height+"؛ المدة المطلوبة: "+config.seconds+" ثانية؛ الحجم: "+(blob.size/1024/1024).toFixed(2)+" MB. نزّل الملف واختبر تشغيله.");}
 previewBtn.addEventListener("click",animatePreview);exportBtn.addEventListener("click",exportVideo);cancelBtn.addEventListener("click",cancelExport);ratio.addEventListener("change",()=>{cancelAnimationFrame(raf);raf=0;renderStatic();});story.addEventListener("input",()=>{cancelAnimationFrame(raf);raf=0;download.style.display="none";lastBlob=null;releaseObjectUrl();renderStatic();});duration.addEventListener("change",()=>{cancelAnimationFrame(raf);raf=0;renderStatic();});
 window.addEventListener("pagehide",()=>{if(exportRunning)cancelExport();releaseObjectUrl();});
 window.addEventListener("pageshow",()=>{if(lastBlob){releaseObjectUrl();objectUrl=URL.createObjectURL(lastBlob);download.href=objectUrl;download.style.display="inline-block";}});
