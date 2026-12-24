@@ -64,6 +64,20 @@ export function assessArchiveMetadata(identifier, data) {
   };
 }
 
+async function mapLimit(items, concurrency, mapper) {
+  const output = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+      output[index] = await mapper(items[index], index);
+    }
+  });
+  await Promise.all(workers);
+  return output;
+}
+
 async function archiveJson(url, fetchImpl) {
   const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`Internet Archive returned HTTP ${response.status}`);
@@ -81,18 +95,23 @@ export async function discoverCandidates({ collection = "feature_films", pages =
     search.searchParams.set("output", "json");
     const searchData = await archiveJson(search, fetchImpl);
     const docs = searchData?.response?.docs ?? [];
-    for (const doc of docs) {
-      if (typeof doc.identifier !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(doc.identifier)) continue;
+    const validDocs = docs.filter(doc =>
+      typeof doc.identifier === "string" &&
+      /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(doc.identifier)
+    );
+    const pageResults = await mapLimit(validDocs, 8, async doc => {
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
         const candidate = assessArchiveMetadata(doc.identifier, metadata);
         // Keep every full-length item with a downloadable video so the report exposes
         // rights gaps for manual review instead of hiding potentially useful leads.
-        if (candidate.durationSeconds && candidate.videoFiles.length) results.push(candidate);
+        return candidate.durationSeconds && candidate.videoFiles.length ? candidate : null;
       } catch {
         // Metadata failures are excluded and can never be treated as approvals.
+        return null;
       }
-    }
+    });
+    results.push(...pageResults.filter(Boolean));
     if (docs.length < rows) break;
   }
   return results;
