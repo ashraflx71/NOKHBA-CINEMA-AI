@@ -50,9 +50,9 @@ const validFilm = () => ({
 
 test("legacy movies page routes to the internal library and never embeds external viewing providers", () => {
   assert.match(legacyPage, /id="nokhbaPlayer"/);
-  assert.match(legacyPage, /licensed-library\\.html/);
+  assert.match(legacyPage, /licensed-library[.]html/);
   assert.match(legacyPage, /لا روابط مشاهدة خارجية/);
-  assert.doesNotMatch(legacyPage, /function playEmbedded|archive\\.org\\/embed|video\\.blender\\.org\\/videos\\/embed|<iframe/i);
+  assert.doesNotMatch(legacyPage, /function playEmbedded|archive[.]org|video[.]blender[.]org|<iframe/i);
   assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube|data-play-peertube/i);
 });
 
