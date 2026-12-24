@@ -86,7 +86,9 @@ export async function discoverCandidates({ collection = "feature_films", pages =
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
         const candidate = assessArchiveMetadata(doc.identifier, metadata);
-        if (candidate.durationSeconds && candidate.licenseEligible && candidate.videoFiles.length) results.push(candidate);
+        // Keep every full-length item with a downloadable video so the report exposes
+        // rights gaps for manual review instead of hiding potentially useful leads.
+        if (candidate.durationSeconds && candidate.videoFiles.length) results.push(candidate);
       } catch {
         // Metadata failures are excluded and can never be treated as approvals.
       }
@@ -107,7 +109,7 @@ async function main() {
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + recognized commercial CC license + downloadable video file", candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
