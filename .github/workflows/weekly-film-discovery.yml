@@ -54,7 +54,7 @@ jobs:
             "| Candidate | Runtime | License URL | Uploader rights note | Review evidence |",
             "|---|---:|---|---|"
           ];
-          for (const item of report.candidates.slice(0, 100)) {
+          for (const item of report.candidates.slice(0, 2000)) {
             const runtime = item.durationSeconds ? `${Math.floor(item.durationSeconds / 60)} min` : "unknown";
             const license = item.licenseEligible ? safe(item.licenseUrl) : "unverified / not commercially cleared";
             const rights = safe(item.rightsDeclaration || "no rights note");
