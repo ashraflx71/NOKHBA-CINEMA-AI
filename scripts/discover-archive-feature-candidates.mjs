@@ -99,6 +99,7 @@ export function assessArchiveMetadata(identifier, data, category = "all") {
     rightsDeclaration,
     licenseEligible,
     inappropriateContentFlag,
+    nonFilmFormatFlag,
     contentReviewRequired: true,
     videoFiles: videoFiles.map(file => ({
       name: file.name,
