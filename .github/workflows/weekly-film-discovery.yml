@@ -11,6 +11,21 @@ on:
     - cron: "15 5 * * *"
   workflow_dispatch:
     inputs:
+      category:
+        description: "Documentary topic (auto rotates daily)"
+        required: false
+        type: choice
+        options:
+          - auto
+          - wildlife
+          - ocean
+          - true-stories
+          - survival
+          - environment
+          - history
+          - science
+          - all
+        default: auto
       start_page:
         description: "First Internet Archive page to scan (leave blank for the next scheduled batch)"
         required: false
@@ -62,6 +77,24 @@ jobs:
         env:
           REQUESTED_START_PAGE: ${{ inputs.start_page }}
         run: |
+          REQUESTED_CATEGORY="${{ inputs.category }}"
+          if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
+            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 7 ))
+            case "$SLOT" in
+              0) CATEGORY=wildlife ;;
+              1) CATEGORY=ocean ;;
+              2) CATEGORY=true-stories ;;
+              3) CATEGORY=survival ;;
+              4) CATEGORY=environment ;;
+              5) CATEGORY=history ;;
+              6) CATEGORY=science ;;
+            esac
+            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 7 ))
+            DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
+          else
+            CATEGORY="$REQUESTED_CATEGORY"
+            DEFAULT_START_PAGE=1
+          fi
           if [ -n "$REQUESTED_START_PAGE" ]; then
             if ! [[ "$REQUESTED_START_PAGE" =~ ^[1-9][0-9]{0,5}$ ]]; then
               echo "start_page must be a positive integer no greater than 999999" >&2
@@ -69,13 +102,13 @@ jobs:
             fi
             START_PAGE="$REQUESTED_START_PAGE"
           else
-            START_PAGE=$(( (GITHUB_RUN_NUMBER - 4) * 20 + 1 ))
-            if [ "$START_PAGE" -lt 1 ]; then START_PAGE=1; fi
+            START_PAGE="$DEFAULT_START_PAGE"
           fi
+          echo "category=$CATEGORY" >> "$GITHUB_OUTPUT"
           echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
 
-      - name: Discover the next 2,000 Internet Archive feature-film records
-        run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
+      - name: Discover the next 2,000 Internet Archive records in the selected documentary topic
+        run: node scripts/discover-archive-feature-candidates.mjs --category "${{ steps.scan_window.outputs.category }}" --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
 
       - name: Add candidate report to workflow summary
         run: |
@@ -86,14 +119,14 @@ jobs:
           const lines = [
             "# NOKHBA CINEMA — daily feature-film discovery",
             "",
-            `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
+            `- Topic: **${report.category}**`,\n  `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
             `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
             `- Records whose uploader metadata names a recognized commercial CC license: **${report.commerciallyLicensedMetadataCount}**`,
             `- Records with a rights/usage declaration for review: **${report.rightsDeclarationCount}**`,
             "",
             "> Candidate discovery only. Internet Archive uploader metadata is not proof of rights. Nothing is approved, copied, or published automatically.",
             "",
-            "| Candidate | Runtime | License URL | Uploader rights note | Review evidence |",
+            "| Candidate | Topic | Runtime | License URL | Uploader rights note | Review evidence |",
             "|---|---:|---|---|"
           ];
           for (const item of report.candidates.slice(0, 2000)) {
@@ -101,11 +134,11 @@ jobs:
             const license = item.licenseEligible ? safe(item.licenseUrl) : "unverified / not commercially cleared";
             const rights = safe(item.rightsDeclaration || "no rights note");
             const evidence = safe(item.evidenceRef);
-            lines.push(`| ${safe(item.title)} | ${runtime} | ${license} | ${rights} | ${evidence} |`);
+            lines.push(`| ${safe(item.title)} | ${safe(item.category)} | ${runtime} | ${license} | ${rights} | ${evidence} |`);
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           console.log(JSON.stringify({
-            candidateCount: report.candidateCount,
+            category: report.category,\n  candidateCount: report.candidateCount,
             commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount,
             rightsDeclarationCount: report.rightsDeclarationCount,
             rightsDeclarations: report.candidates.filter(item => item.rightsDeclaration).map(item => ({
