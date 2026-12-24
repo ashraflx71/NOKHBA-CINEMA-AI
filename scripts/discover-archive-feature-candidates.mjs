@@ -89,13 +89,14 @@ async function archiveJson(url, fetchImpl) {
   return response.json();
 }
 
-export async function discoverCandidates({ collection = "feature_films", pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+export async function discoverCandidates({ collection = "feature_films", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
   const results = [];
-  for (let page = 1; page <= pages; page += 1) {
+  for (let page = startPage; page < startPage + pages; page += 1) {
     const search = new URL(`${API}/advancedsearch.php`);
     search.searchParams.set("q", `mediatype:movies AND collection:${collection}`);
     search.searchParams.append("fl[]", "identifier");
     search.searchParams.set("rows", String(rows));
+    search.searchParams.append("sort[]", "identifier asc");
     search.searchParams.set("page", String(page));
     search.searchParams.set("output", "json");
     const searchData = await archiveJson(search, fetchImpl);
@@ -130,10 +131,11 @@ async function main() {
   };
   const candidates = await discoverCandidates({
     collection: value("--collection", "feature_films"),
+    startPage: Math.max(1, Number(value("--start-page", "1")) || 1),
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
