@@ -5,16 +5,16 @@ const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov"]);
 
 export function parseDurationSeconds(value) {
   if (typeof value === "number" && Number.isFinite(value) && value > 0) {
-    return value > 3600 ? Math.floor(value) : null;
+    return value >= 3600 ? Math.floor(value) : null;
   }
   if (typeof value !== "string") return null;
   const raw = value.trim();
-  if (/^\\d+(?:\\.\\d+)?$/.test(raw)) {
+  if (/^\d+(?:\.\d+)?$/.test(raw)) {
     const seconds = Number(raw);
-    return seconds > 3600 ? Math.floor(seconds) : null;
+    return seconds >= 3600 ? Math.floor(seconds) : null;
   }
   const parts = raw.split(":");
-  if (parts.length < 2 || parts.length > 3 || parts.some(part => !/^\\d+(?:\\.\\d+)?$/.test(part))) return null;
+  if (parts.length < 2 || parts.length > 3 || parts.some(part => !/^\d+(?:\.\d+)?$/.test(part))) return null;
   const numbers = parts.map(Number);
   const seconds = numbers.length === 3
     ? numbers[0] * 3600 + numbers[1] * 60 + numbers[2]
@@ -39,7 +39,7 @@ export function assessArchiveMetadata(identifier, data) {
   const videoFiles = files.filter(file => {
     const name = typeof file?.name === "string" ? file.name : "";
     const extension = name.split(".").pop()?.toLowerCase();
-    return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\\.torrent$)/i.test(name);
+    return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\.torrent$)/i.test(name);
   });
   const reasons = [];
   if (!durationSeconds) reasons.push("duration-not-verified-or-under-60-minutes");
@@ -107,12 +107,12 @@ async function main() {
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + recognized commercial CC license + downloadable video file", candidates }, null, 2)}\\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + recognized commercial CC license + downloadable video file", candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch(error => {
-    process.stderr.write(`${error.message}\\n`);
+    process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;
   });
 }
