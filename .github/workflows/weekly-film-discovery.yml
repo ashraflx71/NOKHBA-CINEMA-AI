@@ -5,6 +5,7 @@ on:
     branches: ["feat/**"]
     paths:
       - scripts/discover-archive-feature-candidates.mjs
+      - scripts/probe-valkaama-media-source.mjs
       - .github/workflows/weekly-film-discovery.yml
   schedule:
     - cron: "15 5 * * *"
@@ -54,6 +55,10 @@ jobs:
             if [ "$START_PAGE" -lt 1 ]; then START_PAGE=1; fi
           fi
           echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Probe Valkaama's official media source with a 1 KiB range request
+        continue-on-error: true
+        run: node scripts/probe-valkaama-media-source.mjs
 
       - name: Discover the next 2,000 Internet Archive feature-film records
         run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
