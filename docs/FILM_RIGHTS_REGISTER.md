@@ -110,3 +110,11 @@ The following are research leads only. They are not catalogue entries, and must 
 ### Research rule
 
 Do not convert a research lead into an approved catalogue item based only on a general film license or an archive file page. Require the exact complete master, verified runtime of at least 60 minutes, source provenance, rights for music and all included elements, allowed territory and commercial use, attribution package, same-origin media file, and a completed review record. Keep all playback controls disabled until then.
+
+## Public-domain and archive-copy caution
+
+- Do not treat archive availability, a free download, or a public-domain claim on a third-party catalogue as sufficient evidence for commercial rehosting.
+- The U.S. Library of Congress states that it does not maintain a list of public-domain films and that individual copyright status may require Copyright Office research. Its copying policy also notes possible donor restrictions: https://ask.loc.gov/film-tv-video/faq/302791 and https://www.loc.gov/research-centers/moving-image/using-the-reading-room/obtaining-copies-of-moving-image-materials/
+- U.S. public-domain status does not automatically establish public-domain status in Egypt or every target territory. Record a territory-specific basis and review date for every title.
+- Even when a film image track is public domain, separately review soundtrack/music, restoration additions, subtitles, artwork, and donor/access terms for the exact master file.
+- Valkaama: Creative Commons' case study identifies the feature as 93 minutes and records its CC BY-SA 3.0 license. This confirms runtime suitability as a research lead, not final clearance. Keep it on RESEARCH HOLD until the exact full master, soundtrack, attribution package, territory and same-origin hosting rights are verified: https://wiki.creativecommons.org/Case_Studies/Valkaama
