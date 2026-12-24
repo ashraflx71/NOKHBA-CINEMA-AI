@@ -2,6 +2,19 @@ import { isCommerciallyShareableLicense } from "../license-policy.mjs";
 
 const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
+const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
+const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b/i;
+
+export function isInappropriateContentMetadata(metadata = {}) {
+  const searchable = CONTENT_METADATA_FIELDS
+    .flatMap(field => {
+      const value = metadata[field];
+      return Array.isArray(value) ? value : [value];
+    })
+    .filter(value => typeof value === "string")
+    .join(" ");
+  return INAPPROPRIATE_CONTENT_PATTERN.test(searchable);
+}
 
 export function parseDurationSeconds(value) {
   if (typeof value === "number" && Number.isFinite(value) && value > 0) {
@@ -40,12 +53,14 @@ export function assessArchiveMetadata(identifier, data) {
     .map(value => value.trim().slice(0, 300))
     .join(" | ");
   const licenseEligible = isCommerciallyShareableLicense(licenseUrl);
+  const inappropriateContentFlag = isInappropriateContentMetadata(metadata);
   const videoFiles = files.filter(file => {
     const name = typeof file?.name === "string" ? file.name : "";
     const extension = name.split(".").pop()?.toLowerCase();
     return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\.torrent$)/i.test(name);
   });
   const reasons = [];
+  if (inappropriateContentFlag) reasons.push("excluded-inappropriate-content-metadata");
   if (!durationSeconds) reasons.push("duration-not-verified-or-under-60-minutes");
   if (!licenseEligible) reasons.push("commercial-license-not-verified");
   if (!videoFiles.length) reasons.push("downloadable-video-file-not-found");
@@ -57,13 +72,15 @@ export function assessArchiveMetadata(identifier, data) {
     licenseUrl,
     rightsDeclaration,
     licenseEligible,
+    inappropriateContentFlag,
+    contentReviewRequired: true,
     videoFiles: videoFiles.map(file => ({
       name: file.name,
       size: Number(file.size) || null,
       format: typeof file.format === "string" ? file.format : "",
     })),
     evidenceRef: `${API}/details/${encodeURIComponent(identifier)}`,
-    status: "candidate-only",
+    status: inappropriateContentFlag ? "excluded-by-content-metadata" : "candidate-only",
     approvedForPublication: false,
     reasons,
   };
@@ -109,8 +126,8 @@ export async function discoverCandidates({ collection = "feature_films", startPa
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
         const candidate = assessArchiveMetadata(doc.identifier, metadata);
-        // Keep every full-length item with a downloadable video so the report exposes
-        // rights gaps for manual review instead of hiding potentially useful leads.
+        // Explicitly flagged sexual/adult metadata is excluded; all remaining titles still need human content review.
+        if (candidate.inappropriateContentFlag) return null;
         return candidate.durationSeconds && candidate.videoFiles.length ? candidate : null;
       } catch {
         // Metadata failures are excluded and can never be treated as approvals.
@@ -135,7 +152,7 @@ async function main() {
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
