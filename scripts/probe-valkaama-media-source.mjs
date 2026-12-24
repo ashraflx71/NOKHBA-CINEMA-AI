@@ -40,13 +40,28 @@ export async function probeMediaSource(fetchImpl = fetch) {
     return { ok: false, status: response.status, contentRange, contentType, reason: "The source returned an invalid or incomplete Content-Range." };
   }
 
+  const expectedBytes = end + 1;
   let bytesRead = 0;
-  try {
-    bytesRead = (await response.arrayBuffer()).byteLength;
-  } catch (error) {
-    return { ok: false, status: response.status, contentRange, contentType, reason: "Could not read the bounded range: " + String(error?.message || error).slice(0, 180) };
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return { ok: false, status: response.status, contentRange, contentType, bytesRead, reason: "The source returned no readable media body." };
   }
-  if (bytesRead !== end + 1) {
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytesRead += value?.byteLength || 0;
+      if (bytesRead > expectedBytes) {
+        try { await reader.cancel("Response exceeded the requested byte range."); } catch {}
+        return { ok: false, status: response.status, contentRange, contentType, bytesRead, reason: "The response body exceeded the declared byte range and was cancelled." };
+      }
+    }
+  } catch (error) {
+    return { ok: false, status: response.status, contentRange, contentType, bytesRead, reason: "Could not read the bounded range: " + String(error?.message || error).slice(0, 180) };
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  if (bytesRead !== expectedBytes) {
     return { ok: false, status: response.status, contentRange, contentType, bytesRead, reason: "The returned range length does not match Content-Range." };
   }
 
