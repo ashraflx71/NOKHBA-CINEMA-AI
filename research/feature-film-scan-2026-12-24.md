@@ -13,7 +13,7 @@ The first automated run scanned 300 records from the Internet Archive `feature_f
 - Complete file: Wikimedia Commons lists a 1 h 8 min 49 s WebM file, 1920×1080, 788.99 MB. The page lists English captions, not Arabic.
 - Commons status: marked public domain in the United States because the copyright was not renewed. Commons itself warns that public-domain status may differ by jurisdiction.
 - Historical claimant: AFI records Universal Pictures Co. as the copyright claimant, with a copyright entry dated 4 June 1938 (LP8066).
-- Egypt-law review route: Egypt Law 82/2002 defines a collective work in Article 138(4), and Article 162 sets a 50-year term from first publication where a legal entity is the copyright holder of a collective work. If this film satisfies those conditions and the 1938 corporate claim controls, the publication-based term would have expired long ago. This is a legal-review lead, not a final legal conclusion; ownership, classification, music/embedded works and any other rights must be checked before publication.
+- Important Egypt blocker discovered on follow-up: the film is based on Ladislaus Fodor's play. Deutsche Biographie records Fodor's death as 1 September 1978. Egypt Law 82/2002 Article 161 gives joint works a term measured from the death of the last surviving co-author; the underlying play may therefore remain protected through 2028, with public-domain status no earlier than 1 January 2029 absent a separate license. The film's U.S. public-domain status does not clear the underlying play in Egypt.
 - Do not reuse the poster without a separate rights check.
 - Sources:
   - Exact 1080p Commons file, runtime, file size, caption and US public-domain rationale: https://commons.wikimedia.org/wiki/File:Wives_Under_Suspicion_(1938)_by_James_Whale.webm
@@ -21,7 +21,7 @@ The first automated run scanned 300 records from the Internet Archive `feature_f
   - Egypt Law 82/2002, Article 138(4): https://www.wipo.int/wipolex/en/legislation/details/1301
   - Egypt Law 82/2002, Article 162: https://www.wipo.int/wipolex/en/legislation/details/1301
 
-Status: `priority-for-Egypt-rights-review`; not approved for the live catalog.
+Status: `blocked-for-Egypt-commercial-use-until-2029-unless-licensed`; not approved for the live catalog.
 
 ## Other first-batch leads
 
