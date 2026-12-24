@@ -28,12 +28,11 @@ for (const slug of featuredPosterSlugs) {
 assert.doesNotMatch(html, /<img[^>]+src=["']https?:\/\/(?:thumb\.)?wikimedia\.org/i,
   "Homepage film-card images must not load directly from Wikimedia.");
 const movieImageSources = [...moviesHtml.matchAll(/<img[^>]+src="([^"]+)"/g)].map(match => match[1]);
-assert.ok(movieImageSources.length >= 7, "Movies page must retain its local artwork collection.");
-for (const imagePath of movieImageSources) {
-  assert.ok(imagePath.startsWith("./"), "Movies page images must be served locally: " + imagePath);
-  assert.ok(existsSync(imagePath.slice(2)), "Movies page local artwork must exist: " + imagePath);
-}
-assert.ok(movieImageSources.every(source => !source.startsWith("http")), "Movies page images must not depend on external hosts.");
+assert.equal(movieImageSources.length, 0, "Legacy movies page must not imply a playable catalogue with unverified titles.");
+assert.doesNotMatch(moviesHtml, /<iframe|archive[.]org|video[.]blender[.]org|youtube/i,
+  "Legacy movies page must not embed external playback providers.");
+assert.match(moviesHtml, /licensed-library[.]html/,
+  "Legacy movies page must direct visitors to the rights-gated internal library.");
 assert.ok((html.match(/class=["']film-card["']/g) || []).length >= 10,
   "At least ten curated licensed film cards must be present.");
 assert.match(html, /aspect-ratio:2\/3/,
