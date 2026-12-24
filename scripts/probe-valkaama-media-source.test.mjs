@@ -39,6 +39,24 @@ test("rejects malformed or oversized Content-Range responses", async () => {
   assert.match(result.reason, /invalid or incomplete Content-Range/);
 });
 
+test("cancels a response body that exceeds the declared 1 KiB range", async () => {
+  let cancelled = false;
+  const result = await probeMediaSource(async () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(4096)); },
+    cancel() { cancelled = true; }
+  }), {
+    status: 206,
+    headers: {
+      "content-range": "bytes 0-1023/987654321",
+      "content-type": "video/x-matroska"
+    }
+  }));
+  assert.equal(result.ok, false);
+  assert.equal(result.bytesRead, 4096);
+  assert.match(result.reason, /exceeded the declared byte range/);
+  assert.equal(cancelled, true);
+});
+
 test("reports network failures without throwing", async () => {
   const result = await probeMediaSource(async () => { throw new Error("offline"); });
   assert.equal(result.ok, false);
