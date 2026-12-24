@@ -4,7 +4,7 @@ const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
 
-const NON_FILM_FORMAT_PATTERN = /\\b(?:interviews?|panel discussions?|forums?|webinars?|podcasts?|lectures?|seminars?|meetings?|conferences?|press conferences?|conversations?|town halls?|public hearings?|news broadcasts?|television programs?|full episodes?|megacasts?|library events?)\\b|(?:ندوة|ندوات|مقابلة|مقابلات|حوار|حوارات|مؤتمر|مؤتمرات|محاضرة|محاضرات|جلسة نقاش|اجتماع)/i;
+const NON_FILM_FORMAT_PATTERN = /\b(?:interviews?|panel discussions?|forums?|webinars?|podcasts?|lectures?|seminars?|meetings?|conferences?|press conferences?|conversations?|town halls?|public hearings?|news broadcasts?|television programs?|full episodes?|megacasts?|library events?)\b|(?:ندوة|ندوات|مقابلة|مقابلات|حوار|حوارات|مؤتمر|مؤتمرات|محاضرة|محاضرات|جلسة نقاش|اجتماع)/i;
 
 export function isNonFilmFormatMetadata(metadata = {}) {
   const title = typeof metadata.title === "string" ? metadata.title : "";
@@ -76,14 +76,16 @@ export function assessArchiveMetadata(identifier, data, category = "all") {
     .map(value => value.trim().slice(0, 300))
     .join(" | ");
   const licenseEligible = isCommerciallyShareableLicense(licenseUrl);
-  const inappropriateContentFlag = isInappropriateContentMetadata(metadata);\n  const nonFilmFormatFlag = isNonFilmFormatMetadata(metadata);
+  const inappropriateContentFlag = isInappropriateContentMetadata(metadata);
+  const nonFilmFormatFlag = isNonFilmFormatMetadata(metadata);
   const videoFiles = files.filter(file => {
     const name = typeof file?.name === "string" ? file.name : "";
     const extension = name.split(".").pop()?.toLowerCase();
     return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\.torrent$)/i.test(name);
   });
   const reasons = [];
-  if (inappropriateContentFlag) reasons.push("excluded-inappropriate-content-metadata");\n  if (nonFilmFormatFlag) reasons.push("excluded-non-film-event-or-talk-format");
+  if (inappropriateContentFlag) reasons.push("excluded-inappropriate-content-metadata");
+  if (nonFilmFormatFlag) reasons.push("excluded-non-film-event-or-talk-format");
   if (!durationSeconds) reasons.push("duration-not-verified-or-under-60-minutes");
   if (!licenseEligible) reasons.push("commercial-license-not-verified");
   if (!videoFiles.length) reasons.push("downloadable-video-file-not-found");
