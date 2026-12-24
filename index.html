@@ -216,17 +216,24 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
  const empty=document.getElementById('searchEmpty');
  form.addEventListener('submit',function(event){
   event.preventDefault();
-  const term=input.value.trim().toLocaleLowerCase('ar');
+  const term=input.value.trim();
+  if(!cards.length){
+   const destination=new URL('./licensed-library.html',window.location.href);
+   if(term)destination.searchParams.set('q',term);
+   window.location.assign(destination.href);
+   return;
+  }
   let shown=0;
   cards.forEach(function(card){
-   const match=!term||(card.dataset.title+' '+card.textContent).toLocaleLowerCase('ar').includes(term);
+   const haystack=((card.dataset.title||'')+' '+card.textContent).toLocaleLowerCase('ar');
+   const match=!term||haystack.includes(term.toLocaleLowerCase('ar'));
    card.hidden=!match;
    if(match)shown++;
   });
-  empty.hidden=shown!==0;
+  if(empty)empty.hidden=shown!==0;
   document.getElementById('featured-title').scrollIntoView({behavior:'smooth',block:'start'});
  });
- input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);empty.hidden=true;}});
+ input.addEventListener('input',function(){if(!input.value.trim()){cards.forEach(card=>card.hidden=false);if(empty)empty.hidden=true;}});
  const cinemaSection=document.getElementById('watch');
  const fullscreenButton=document.getElementById('fullscreenPlayer');
  const cinemaPlayer=document.getElementById('nokhbaPlayer');
