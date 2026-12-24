@@ -16,6 +16,8 @@ test("excludes explicit sexual and adult-content metadata", () => {
   assert.equal(isInappropriateContentMetadata({ title: "Erotic feature film" }), true);
   assert.equal(isInappropriateContentMetadata({ subject: ["Classic cinema", "Pornography"] }), true);
   assert.equal(isInappropriateContentMetadata({ description: "Contains nudity and sexual content" }), true);
+  assert.equal(isInappropriateContentMetadata({ title: "فيلم إباحي" }), true);
+  assert.equal(isInappropriateContentMetadata({ description: "مشاهد تعري" }), true);
   assert.equal(isInappropriateContentMetadata({ title: "Family adventure", genre: ["Adventure", "Comedy"] }), false);
 });
 
@@ -92,6 +94,9 @@ test("provides bounded documentary topic categories with fixed Archive queries",
     assert.ok(DISCOVERY_CATEGORIES[category].query.length > 0);
   }
   assert.match(DISCOVERY_CATEGORIES.all.query, /subject:documentary/);
+  for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
+    assert.match(DISCOVERY_CATEGORIES[category].query, /subject:documentary/);
+  }
 });
 
 test("scans a topic-specific query and tags every candidate with its category", async () => {
