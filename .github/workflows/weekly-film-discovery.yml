@@ -1,6 +1,11 @@
 name: NOKHBA CINEMA Weekly Film Discovery
 
 on:
+  push:
+    branches: [feat/bulk-archive-feature-discovery]
+    paths:
+      - scripts/discover-archive-feature-candidates.mjs
+      - .github/workflows/weekly-film-discovery.yml
   schedule:
     - cron: "15 5 * * 1"
   workflow_dispatch:
@@ -55,4 +60,5 @@ jobs:
             lines.push(`| ${safe(item.title)} | ${runtime} | ${license} | ${evidence} |`);
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          console.log(JSON.stringify({ candidateCount: report.candidateCount, commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount, sample: report.candidates.slice(0, 30).map(item => ({ title: safe(item.title), durationSeconds: item.durationSeconds, licenseEligible: item.licenseEligible, evidenceRef: item.evidenceRef })) }, null, 2));
           NODE
