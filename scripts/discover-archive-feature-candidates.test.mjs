@@ -15,13 +15,13 @@ test("accepts only verified full-length duration formats", () => {
 test("returns a candidate, never an approved catalog entry", () => {
   const result = assessArchiveMetadata("sample-feature", {
     metadata: { title: "Sample Feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
-    files: [{ name: "sample.mp4", size: "1000000000", format: "MPEG4" }],
+    files: [{ name: "sample.mp4", size: "1000000000", format: "MPEG4" }, { name: "alternate.ogv", size: "500000000", format: "Ogg Video" }],
   });
   assert.equal(result.status, "candidate-only");
   assert.equal(result.approvedForPublication, false);
   assert.equal(result.licenseEligible, true);
   assert.equal(result.durationSeconds, 5100);
-  assert.equal(result.videoFiles.length, 1);
+  assert.equal(result.videoFiles.length, 2);
 });
 
 test("rejects NC licenses, short films, and missing video files", () => {
