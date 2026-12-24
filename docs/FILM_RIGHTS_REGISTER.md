@@ -74,3 +74,15 @@ For each title:
 - Keep the current ad placeholder inactive and all download controls disabled.
 - The three Blender Foundation films above now have official project-level CC BY 3.0 evidence recorded. This is progress on license verification, not approval of any particular copy or current playback source.
 - Continue building original Arabic descriptions and editorial material without inventing titles, subtitles, or playback availability.
+
+## Runtime suitability — full-length feature requirement
+
+The internal catalogue policy requires feature films to have a verified runtime of at least 60 minutes. The three Blender Foundation titles with documented project-level CC BY 3.0 evidence above are short films, not feature-length films:
+
+| Title | Published runtime evidence | Feature-library eligibility |
+|---|---|---|
+| Tears of Steel | Approximately 12 minutes (the documented 1080p source is 12:14); https://commons.wikimedia.org/wiki/File:Tears_of_Steel_1080p.webm | NOT ELIGIBLE — short film |
+| Sintel | Approximately 15 minutes; https://durian.blender.org/about/ | NOT ELIGIBLE — short film |
+| Big Buck Bunny | Approximately 10 minutes 35 seconds; https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm | NOT ELIGIBLE — short film |
+
+These titles may be considered for a separately labeled short-films collection only after all same-origin media, attribution, credit-roll, and rights-evidence checks pass. They must not be presented as full-length feature films, and their current PLAYBACK HOLD status remains unchanged. Do not lower the 60-minute threshold to make these titles appear eligible.
