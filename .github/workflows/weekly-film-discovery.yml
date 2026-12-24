@@ -76,8 +76,8 @@ jobs:
         id: scan_window
         env:
           REQUESTED_START_PAGE: ${{ inputs.start_page }}
+          REQUESTED_CATEGORY: ${{ inputs.category }}
         run: |
-          REQUESTED_CATEGORY="${{ inputs.category }}"
           if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
             SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 7 ))
             case "$SLOT" in
