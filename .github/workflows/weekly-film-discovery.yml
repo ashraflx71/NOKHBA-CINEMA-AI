@@ -142,6 +142,9 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           console.log(JSON.stringify({
             category: report.category,
+            archiveTotalFound: report.archiveTotalFound,
+            recordsInspected: report.recordsInspected,
+            pagesScanned: report.pagesScanned,
             candidateCount: report.candidateCount,
             commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount,
             rightsDeclarationCount: report.rightsDeclarationCount,
