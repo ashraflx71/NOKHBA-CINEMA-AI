@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessArchiveMetadata, discoverCandidates, discoverCandidateReport, DISCOVERY_CATEGORIES, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
+import { assessArchiveMetadata, discoverCandidates, discoverCandidateReport, DISCOVERY_CATEGORIES, isInappropriateContentMetadata, isNonFilmFormatMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
 
 test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("1:00:00"), 3600);
@@ -19,6 +19,28 @@ test("excludes explicit sexual and adult-content metadata", () => {
   assert.equal(isInappropriateContentMetadata({ title: "فيلم إباحي" }), true);
   assert.equal(isInappropriateContentMetadata({ description: "مشاهد تعري" }), true);
   assert.equal(isInappropriateContentMetadata({ title: "Family adventure", genre: ["Adventure", "Comedy"] }), false);
+});
+
+test("excludes obvious interviews, talks, panels, and events from film discovery", () => {
+  for (const title of [
+    "Journalist Interview with the Mayor",
+    "Community Forum: Public Safety Panel",
+    "Library Events: Local History Lecture",
+    "Epic Conversations with John Michael Boyer",
+    "Full Megacast: City Council Meeting",
+    "ندوة عن التاريخ المحلي",
+    "مقابلة تلفزيونية مع الكاتب"
+  ]) {
+    assert.equal(isNonFilmFormatMetadata({ title }), true, title);
+    const result = assessArchiveMetadata("non-film-record", {
+      metadata: { title, runtime: "1:20:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+      files: [{ name: "recording.mp4", size: "1000000", format: "MPEG4" }]
+    });
+    assert.equal(result.nonFilmFormatFlag, true);
+    assert.equal(result.status, "excluded-non-film-format");
+    assert.equal(result.approvedForPublication, false);
+  }
+  assert.equal(isNonFilmFormatMetadata({ title: "The Last Adventure — Feature Film" }), false);
 });
 
 test("flags inappropriate titles as excluded and never approved", () => {
