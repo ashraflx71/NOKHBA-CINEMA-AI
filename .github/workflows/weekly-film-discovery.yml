@@ -119,7 +119,8 @@ jobs:
           const lines = [
             "# NOKHBA CINEMA — daily feature-film discovery",
             "",
-            `- Topic: **${report.category}**`,\n  `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
+            `- Topic: **${report.category}**`,
+            `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
             `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
             `- Records whose uploader metadata names a recognized commercial CC license: **${report.commerciallyLicensedMetadataCount}**`,
             `- Records with a rights/usage declaration for review: **${report.rightsDeclarationCount}**`,
@@ -127,7 +128,7 @@ jobs:
             "> Candidate discovery only. Internet Archive uploader metadata is not proof of rights. Nothing is approved, copied, or published automatically.",
             "",
             "| Candidate | Topic | Runtime | License URL | Uploader rights note | Review evidence |",
-            "|---|---:|---|---|"
+            "|---|---|---:|---|---|---|"
           ];
           for (const item of report.candidates.slice(0, 2000)) {
             const runtime = item.durationSeconds ? `${Math.floor(item.durationSeconds / 60)} min` : "unknown";
@@ -138,7 +139,8 @@ jobs:
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           console.log(JSON.stringify({
-            category: report.category,\n  candidateCount: report.candidateCount,
+            category: report.category,
+            candidateCount: report.candidateCount,
             commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount,
             rightsDeclarationCount: report.rightsDeclarationCount,
             rightsDeclarations: report.candidates.filter(item => item.rightsDeclaration).map(item => ({
