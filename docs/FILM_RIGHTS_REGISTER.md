@@ -86,3 +86,27 @@ The internal catalogue policy requires feature films to have a verified runtime 
 | Big Buck Bunny | Approximately 10 minutes 35 seconds; https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm | NOT ELIGIBLE — short film |
 
 These titles may be considered for a separately labeled short-films collection only after all same-origin media, attribution, credit-roll, and rights-evidence checks pass. They must not be presented as full-length feature films, and their current PLAYBACK HOLD status remains unchanged. Do not lower the 60-minute threshold to make these titles appear eligible.
+
+## Full-length film research queue — not approved for playback
+
+The following are research leads only. They are not catalogue entries, and must not appear as available films or receive playback buttons until the evidence below is closed.
+
+### Valkaama
+
+- Official project page describes Valkaama as a full-feature drama and identifies the film license as Creative Commons Attribution-ShareAlike 3.0: https://www.valkaama.com/index.php?id=31&l=en&page=about
+- Official download page offers 1080p and 720p downloads and identifies the video/audio codecs and several soundtrack versions: https://www.valkaama.com/index.php?l=en&page=valkaama
+- A Creative Commons case study records the project as a 93-minute feature and describes the BY-SA 3.0 reuse model: https://wiki.creativecommons.org/Case_Studies/Valkaama
+- License-level assessment: CC BY-SA 3.0 permits commercial sharing and adaptation when attribution and ShareAlike obligations are met: https://creativecommons.org/licenses/by-sa/3.0/
+- Status: RESEARCH HOLD. Before any use, verify the exact downloadable master, confirm its exact runtime and completeness, identify which soundtrack version is included, and verify the rights/terms for every music track and other third-party element in that exact file. Check territory and attribution requirements. Do not assume the film-level license automatically clears every soundtrack.
+- Suitability note: this is a drama, not an action/adventure title. Review the full content and age suitability before considering it for the library.
+
+### Sita Sings the Blues
+
+- Creator's license page dedicates the film to CC0 to the extent possible, but expressly warns that certain soundtrack musical works have more restrictive licenses: https://www.sitasingstheblues.com/license.html
+- The creator's compliance page lists per-unit payments and territorial differences for certain songs when distributing copies: https://www.sitasingstheblues.com/totalcompliance.html
+- Wikimedia Commons lists a 1:21:31 WebM file, but its file history notes removal of copyrighted soundtrack material: https://commons.wikimedia.org/wiki/File:Sita_Sings_the_Blues.webm
+- Status: RESEARCH HOLD. Do not use the original soundtrack or infer that CC0 clears the embedded songs. The exact Commons derivative's replacement soundtrack, its license, and its relationship to the creator's authorized version must be verified before considering internal hosting or commercial page use.
+
+### Research rule
+
+Do not convert a research lead into an approved catalogue item based only on a general film license or an archive file page. Require the exact complete master, verified runtime of at least 60 minutes, source provenance, rights for music and all included elements, allowed territory and commercial use, attribution package, same-origin media file, and a completed review record. Keep all playback controls disabled until then.
