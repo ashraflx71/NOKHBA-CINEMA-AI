@@ -117,7 +117,7 @@ async function archiveJson(url, fetchImpl) {
   return response.json();
 }
 
-export async function discoverCandidates({ collection = "feature_films", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+export async function discoverCandidateReport({ collection = "", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
   const categoryConfig = DISCOVERY_CATEGORIES[category];
   if (!categoryConfig) throw new Error(`Unsupported discovery category: ${category}`);
   const results = [];
@@ -143,7 +143,7 @@ export async function discoverCandidates({ collection = "feature_films", categor
       /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(doc.identifier)
     );
     recordsScanned += validDocs.length;
-    const pageResults = await mapLimit(validDocs, 8, async doc =>
+    const pageResults = await mapLimit(validDocs, 8, async doc => {
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
         const candidate = assessArchiveMetadata(doc.identifier, metadata, category);
