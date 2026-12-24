@@ -19,29 +19,12 @@ assert.ok(existsSync("assets/nokhba-action-hero.svg"),
 assert.match(html, /id=["']featuredFilms["']/,
   "Featured films section must exist.");
 
-const featuredCards = [...html.matchAll(/<a class="film-card"[^>]*>/g)].map(match => match[0]);
-assert.ok(featuredCards.length >= 10, "At least ten curated film cards must be present.");
-for (const card of featuredCards) {
-  assert.match(card, /href=["']\.\/licensed-library\.html#catalog-title["']/,
-    "Featured cards must stay inside the rights-gated NOKHBA library.");
-}
-assert.doesNotMatch(html, /href=["']\.\/movies\.html["'][A-Za-z0-9-]+["']/,
-  "Malformed legacy film-card links must not return.");
-assert.doesNotMatch(html, /archive[.]org\/embed|video[.]blender[.]org\/videos\/embed|playEmbedded/,
-  "Homepage must not reintroduce external playback providers.");
-assert.match(html, /function playLocalMedia\(/,
-  "Homepage playback must use the same-origin local media player.");
-assert.ok(html.includes("\\/media\\/"),
-  "Local playback must be restricted to the internal media directory.");
-
-const featuredPosterSlugs = ["tears-of-steel","sintel","charge","spring","elephants-dream","cosmos-laundromat","sprite-fright","daily-dweebs","big-buck-bunny","coffee-run","glass-half"];
-for (const slug of featuredPosterSlugs) {
-  const posterPath = `assets/posters/${slug}.svg`;
-  assert.ok(existsSync(posterPath), "Local homepage poster artwork must exist: " + posterPath);
-  assert.ok(html.includes(`./${posterPath}`), "Homepage must reference local poster artwork: " + posterPath);
-}
-assert.doesNotMatch(html, /<img[^>]+src=["']https?:\/\/(?:thumb\.)?wikimedia\.org/i,
-  "Homepage film-card images must not load directly from Wikimedia.");
+assert.equal(html.includes('class="film-card"'), false,
+  "Short-film placeholders must not be presented as feature films on the homepage.");
+assert.ok(html.includes("الأفلام الطويلة المعتمدة"),
+  "Homepage must clearly identify the feature-film section.");
+assert.ok(html.includes("لا نملأ الصفحة بأفلام قصيرة"),
+  "Homepage must explain the empty state rather than promote short films.");
 const movieImageSources = [...moviesHtml.matchAll(/<img[^>]+src="([^"]+)"/g)].map(match => match[1]);
 assert.equal(movieImageSources.length, 0, "Legacy movies page must not imply a playable catalogue with unverified titles.");
 assert.doesNotMatch(moviesHtml, /<iframe|archive[.]org|video[.]blender[.]org|youtube/i,
