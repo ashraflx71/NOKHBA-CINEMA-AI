@@ -85,5 +85,22 @@ jobs:
             lines.push(`| ${safe(item.title)} | ${runtime} | ${license} | ${rights} | ${evidence} |`);
           }
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
-          console.log(JSON.stringify({ candidateCount: report.candidateCount, commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount, rightsDeclarationCount: report.rightsDeclarationCount, sample: report.candidates.slice(0, 30).map(item => ({ title: safe(item.title), durationSeconds: item.durationSeconds, licenseEligible: item.licenseEligible, rightsDeclaration: safe(item.rightsDeclaration), evidenceRef: item.evidenceRef })) }, null, 2));
+          console.log(JSON.stringify({
+            candidateCount: report.candidateCount,
+            commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount,
+            rightsDeclarationCount: report.rightsDeclarationCount,
+            rightsDeclarations: report.candidates.filter(item => item.rightsDeclaration).map(item => ({
+              title: safe(item.title),
+              durationSeconds: item.durationSeconds,
+              rightsDeclaration: safe(item.rightsDeclaration),
+              evidenceRef: item.evidenceRef
+            })),
+            sample: report.candidates.slice(0, 30).map(item => ({
+              title: safe(item.title),
+              durationSeconds: item.durationSeconds,
+              licenseEligible: item.licenseEligible,
+              rightsDeclaration: safe(item.rightsDeclaration),
+              evidenceRef: item.evidenceRef
+            }))
+          }, null, 2));
           NODE
