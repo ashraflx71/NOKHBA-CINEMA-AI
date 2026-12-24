@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessArchiveMetadata, discoverCandidates, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
+import { assessArchiveMetadata, discoverCandidates, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
 
 test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("1:00:00"), 3600);
@@ -12,7 +12,25 @@ test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds(90), null);
 });
 
-test("returns a candidate, never an approved catalog entry", () => {
+test("excludes explicit sexual and adult-content metadata", () => {
+  assert.equal(isInappropriateContentMetadata({ title: "Erotic feature film" }), true);
+  assert.equal(isInappropriateContentMetadata({ subject: ["Classic cinema", "Pornography"] }), true);
+  assert.equal(isInappropriateContentMetadata({ description: "Contains nudity and sexual content" }), true);
+  assert.equal(isInappropriateContentMetadata({ title: "Family adventure", genre: ["Adventure", "Comedy"] }), false);
+});
+
+test("flags inappropriate titles as excluded and never approved", () => {
+  const result = assessArchiveMetadata("adult-sample", {
+    metadata: { title: "Erotic feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+    files: [{ name: "feature.mp4", size: "1000000", format: "MPEG4" }],
+  });
+  assert.equal(result.inappropriateContentFlag, true);
+  assert.equal(result.status, "excluded-by-content-metadata");
+  assert.equal(result.approvedForPublication, false);
+  assert.ok(result.reasons.includes("excluded-inappropriate-content-metadata"));
+});
+
+test("returns a candidate, never an approved catalog entry, and requires content review", () => {
   const result = assessArchiveMetadata("sample-feature", {
     metadata: { title: "Sample Feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/", usage: "Creative Commons Attribution 4.0" },
     files: [{ name: "sample.mp4", size: "1000000000", format: "MPEG4" }, { name: "alternate.ogv", size: "500000000", format: "Ogg Video" }],
@@ -23,6 +41,7 @@ test("returns a candidate, never an approved catalog entry", () => {
   assert.equal(result.rightsDeclaration, "Creative Commons Attribution 4.0");
   assert.equal(result.durationSeconds, 5100);
   assert.equal(result.videoFiles.length, 2);
+  assert.equal(result.contentReviewRequired, true);
 });
 
 test("rejects NC licenses, short films, and missing video files", () => {
@@ -41,7 +60,7 @@ test("rejects NC licenses, short films, and missing video files", () => {
   ]);
 });
 
-test("scans the requested page window deterministically", async () => {
+test("scans the requested page window deterministically and excludes flagged content", async () => {
   const requestedPages = [];
   const fetchImpl = async input => {
     const url = new URL(String(input));
@@ -49,18 +68,20 @@ test("scans the requested page window deterministically", async () => {
       requestedPages.push(Number(url.searchParams.get("page")));
       return {
         ok: true,
-        json: async () => ({ response: { docs: [{ identifier: `feature-${url.searchParams.get("page")}` }] } }),
+        json: async () => ({ response: { docs: [{ identifier: `feature-${url.searchParams.get("page")}` }, { identifier: "adult-feature" }] } }),
       };
     }
+    const adult = url.pathname.endsWith("/adult-feature");
     return {
       ok: true,
       json: async () => ({
-        metadata: { title: "Feature", runtime: "1:00:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+        metadata: { title: adult ? "Pornography feature" : "Feature", runtime: "1:00:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
         files: [{ name: "feature.mp4", size: "1000000", format: "MPEG4" }],
       }),
     };
   };
-  const candidates = await discoverCandidates({ startPage: 7, pages: 2, rows: 1, fetchImpl });
+  const candidates = await discoverCandidates({ startPage: 7, pages: 2, rows: 2, fetchImpl });
   assert.deepEqual(requestedPages, [7, 8]);
   assert.equal(candidates.length, 2);
+  assert.ok(candidates.every(item => !item.inappropriateContentFlag));
 });
