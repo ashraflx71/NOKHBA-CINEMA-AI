@@ -1,7 +1,7 @@
 import { isCommerciallyShareableLicense } from "../license-policy.mjs";
 
 const API = "https://archive.org";
-const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov"]);
+const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 
 export function parseDurationSeconds(value) {
   if (typeof value === "number" && Number.isFinite(value) && value > 0) {
