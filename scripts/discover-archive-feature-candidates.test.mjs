@@ -88,13 +88,19 @@ test("scans the requested page window deterministically and excludes flagged con
   assert.ok(candidates.every(item => !item.inappropriateContentFlag));
 });
 
-test("provides bounded documentary topic categories with fixed Archive queries", () => {
-  for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
+test("provides bounded film and documentary categories with fixed Archive queries", () => {
+  const filmCategories = ["all", "feature-films", "action-adventure", "animation", "arabic-films", "family-animation"];
+  const documentaryCategories = ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"];
+  for (const category of [...filmCategories, ...documentaryCategories]) {
     assert.equal(typeof DISCOVERY_CATEGORIES[category].query, "string");
     assert.ok(DISCOVERY_CATEGORIES[category].query.length > 0);
   }
-  assert.match(DISCOVERY_CATEGORIES.all.query, /subject:documentary/);
-  for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
+  assert.doesNotMatch(DISCOVERY_CATEGORIES.all.query, /documentary/);
+  assert.match(DISCOVERY_CATEGORIES["feature-films"].query, /feature film/);
+  assert.match(DISCOVERY_CATEGORIES["action-adventure"].query, /adventure/);
+  assert.match(DISCOVERY_CATEGORIES.animation.query, /animation/);
+  assert.match(DISCOVERY_CATEGORIES["arabic-films"].query, /language:ara/);
+  for (const category of documentaryCategories) {
     assert.match(DISCOVERY_CATEGORIES[category].query, /subject:documentary/);
     assert.match(DISCOVERY_CATEGORIES[category].query, /description:documentary/);
     assert.doesNotMatch(DISCOVERY_CATEGORIES[category].query, /genre:/);
