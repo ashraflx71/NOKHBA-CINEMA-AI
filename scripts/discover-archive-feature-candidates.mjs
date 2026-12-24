@@ -4,14 +4,14 @@ const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
 export const DISCOVERY_CATEGORIES = {
-  all: { query: "", collection: "feature_films" },
-  wildlife: { query: "(subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife)" },
-  ocean: { query: "(subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean)" },
-  "true-stories": { query: "(subject:biography OR subject:history OR subject:survival OR title:story)" },
-  survival: { query: "(subject:survival OR subject:rescue OR subject:disaster OR title:survival)" },
-  environment: { query: "(subject:environment OR subject:ecology OR subject:climate OR title:environment)" },
-  history: { query: "(subject:history OR subject:archaeology OR subject:historical OR title:history)" },
-  science: { query: "(subject:science OR subject:scientific OR subject:technology OR title:science)" },
+  all: { query: "(subject:documentary OR genre:documentary OR title:documentary)" },
+  wildlife: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife))" },
+  ocean: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean))" },
+  "true-stories": { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:biography OR subject:history OR subject:survival OR title:story))" },
+  survival: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:survival OR subject:rescue OR subject:disaster OR title:survival))" },
+  environment: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:environment OR subject:ecology OR subject:climate OR title:environment))" },
+  history: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:history OR subject:archaeology OR subject:historical OR title:history))" },
+  science: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:science OR subject:scientific OR subject:technology OR title:science))" },
 };
 const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b/i;
 
@@ -76,6 +76,7 @@ export function assessArchiveMetadata(identifier, data, category = "all") {
   if (!videoFiles.length) reasons.push("downloadable-video-file-not-found");
   return {
     identifier,
+    category,
     title: typeof metadata.title === "string" ? metadata.title : identifier,
     year: typeof metadata.year === "string" ? metadata.year : "",
     durationSeconds,
@@ -122,7 +123,8 @@ export async function discoverCandidates({ collection = "feature_films", categor
   const results = [];
   for (let page = startPage; page < startPage + pages; page += 1) {
     const search = new URL(`${API}/advancedsearch.php`);
-    const query = category === "all" ? `mediatype:movies AND collection:${collection}` : `mediatype:movies AND ${categoryConfig.query}`;\n    search.searchParams.set("q", query);
+    const query = `mediatype:movies AND ${categoryConfig.query}${collection ? ` AND collection:${collection}` : ""}`;
+    search.searchParams.set("q", query);
     search.searchParams.append("fl[]", "identifier");
     search.searchParams.set("rows", String(rows));
     search.searchParams.append("sort[]", "identifier asc");
@@ -159,12 +161,14 @@ async function main() {
     return index >= 0 ? args[index + 1] : fallback;
   };
   const candidates = await discoverCandidates({
-    collection: value("--collection", "feature_films"),\n    category: value("--category", "all"),
+    collection: value("--collection", ""),
+    category: value("--category", "all"),
     startPage: Math.max(1, Number(value("--start-page", "1")) || 1),
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "category-specific Archive search + 60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review",\n    category: value("--category", "all"), candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "category-specific Archive search + 60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review",
+    category: value("--category", "all"), candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
