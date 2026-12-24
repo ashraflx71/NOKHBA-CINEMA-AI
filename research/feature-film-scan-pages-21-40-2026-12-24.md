@@ -1,8 +1,8 @@
-# Internet Archive scan batch — pages 21–40 (2026-12-24)
+# Internet Archive scan batch — pages 61–80 (2026-12-24)
 
 Automated daily discovery run: https://github.com/ashraflx71/NOKHBA-CINEMA-AI/actions/runs/51557389687
 
-- Search window: pages 21–40, up to 2,000 records.
+- Search window: pages 61–80, up to 2,000 records.
 - 104 records met the 60-minute runtime + downloadable video filter.
 - 0 records had a recognized commercial CC license URL.
 - 2 records exposed a non-empty uploader `usage`, `rights`, or `license` declaration; those declarations are visible in the Actions summary and must be checked against the original rights holder.
