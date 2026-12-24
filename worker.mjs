@@ -1,11 +1,21 @@
+import { isCommerciallyShareableLicense } from "./license-policy.mjs";
+
 const CATEGORY_TERMS = {
   all: "",
   documentary: " AND (subject:documentary OR title:documentary)",
   animation: " AND (subject:animation OR subject:cartoon OR title:animation)",
   space: " AND (subject:space OR subject:astronomy OR title:universe)",
   nature: " AND (subject:nature OR subject:wildlife OR title:nature)",
+  wildlife: " AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife)",
+  ocean: " AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean)",
+  "true-stories": " AND (subject:biography OR subject:history OR subject:survival OR title:story)",
+  survival: " AND (subject:survival OR subject:rescue OR subject:disaster OR title:survival)",
+  environment: " AND (subject:environment OR subject:ecology OR subject:climate OR title:environment)",
+  history: " AND (subject:history OR subject:archaeology OR subject:historical OR title:history)",
+  science: " AND (subject:science OR subject:scientific OR subject:technology OR title:science)",
 };
 
+const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "X-Content-Type-Options": "nosniff",
@@ -25,6 +35,53 @@ function cleanText(value, limit = 500) {
   if (typeof value === "string") return value.slice(0, limit);
   if (Array.isArray(value)) return value.filter((part) => typeof part === "string").join(" ").slice(0, limit);
   return "";
+}
+
+function durationSeconds(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) return Math.floor(value);
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(raw)) {
+    const seconds = Number(raw);
+    return seconds > 0 ? Math.floor(seconds) : null;
+  }
+  const parts = raw.split(":");
+  if (parts.length < 2 || parts.length > 3 || parts.some(part => !/^\d+(?:\.\d+)?$/.test(part))) return null;
+  const numbers = parts.map(Number);
+  const seconds = numbers.length === 3
+    ? numbers[0] * 3600 + numbers[1] * 60 + numbers[2]
+    : numbers[0] * 60 + numbers[1];
+  return seconds > 0 ? Math.floor(seconds) : null;
+}
+
+function archiveEvidence(metadata, files) {
+  const licenseurl = cleanText(metadata.licenseurl, 500);
+  const runtime = cleanText(metadata.runtime || metadata.length || metadata.duration, 40);
+  const seconds = durationSeconds(metadata.runtime ?? metadata.length ?? metadata.duration);
+  const rightsDeclaration = [metadata.usage, metadata.rights, metadata.license]
+    .filter(value => typeof value === "string" && value.trim())
+    .map(value => value.trim().slice(0, 300))
+    .join(" | ");
+  const videoFiles = (Array.isArray(files) ? files : []).filter(file => {
+    const name = typeof file?.name === "string" ? file.name : "";
+    const extension = name.split(".").pop()?.toLowerCase();
+    return VIDEO_EXTENSIONS.has(extension) && !/(_thumb|_sample|_preview|\.torrent$)/i.test(name);
+  }).slice(0, 10).map(file => ({
+    name: cleanText(file.name, 240),
+    size: Number(file.size) > 0 ? Number(file.size) : null,
+    format: cleanText(file.format, 80),
+  }));
+  return {
+    runtime,
+    durationSeconds: seconds,
+    licenseurl,
+    licenseMetadataEligible: isCommerciallyShareableLicense(licenseurl),
+    rightsDeclaration,
+    videoFiles,
+    videoFileCount: videoFiles.length,
+    approvedForPublication: false,
+    reviewRequired: true,
+  };
 }
 
 export function createHandler(fetchImpl = fetch) {
@@ -103,6 +160,7 @@ export function createHandler(fetchImpl = fetch) {
             license: cleanText(metadata.license, 500),
             title: cleanText(metadata.title, 240),
             year: cleanText(metadata.year, 20),
+            ...archiveEvidence(metadata, data?.files),
           },
         }, 200, 300);
       } catch {
