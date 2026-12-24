@@ -54,10 +54,10 @@ const status=document.getElementById('status');
 const results=document.getElementById('results');
 const filters=Array.from(document.querySelectorAll('[data-kind]'));
 const presets={
- wildlife:{q:'wildlife documentary',category:'nature'},
- ocean:{q:'ocean documentary',category:'documentary'},
- true:{q:'true story documentary',category:'documentary'},
- nature:{q:'nature documentary',category:'nature'}
+ wildlife:{q:'wildlife documentary',category:'wildlife'},
+ ocean:{q:'ocean documentary',category:'ocean'},
+ true:{q:'true story documentary',category:'true-stories'},
+ nature:{q:'nature documentary',category:'environment'}
 };
 let selected='wildlife';
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
@@ -76,7 +76,10 @@ function renderCard(item,metadata){
  if(item.description)card.append(node('p','',item.description));
  const rights=node('div','rights');
  const license=metadata.license||'لم يحدد الأرشيف ترخيصاً واضحاً';
- rights.textContent='الترخيص المسجل: '+license+' · حالة نخبة: قيد المراجعة، غير معتمد للنشر أو التشغيل.';
+ const runtime=metadata.durationSeconds?Math.floor(metadata.durationSeconds/60)+' دقيقة':(metadata.runtime||'المدة غير مثبتة');
+ const fileCount=Number(metadata.videoFileCount)||0;
+ const licenseNote=metadata.licenseMetadataEligible?'الترخيص المعلن يحتاج مراجعة مستنداته':'الترخيص التجاري غير مثبت';
+ rights.textContent='المدة المسجلة: '+runtime+' · ملفات فيديو: '+fileCount+' · '+licenseNote+' · '+(metadata.rightsDeclaration||license)+' · حالة نخبة: قيد المراجعة، غير معتمد للنشر أو التشغيل.';
  card.append(rights);
  const id=node('p','muted','معرّف المصدر: '+item.identifier);
  card.append(id);
