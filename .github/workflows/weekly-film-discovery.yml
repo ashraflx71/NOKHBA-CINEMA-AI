@@ -2,7 +2,7 @@ name: NOKHBA CINEMA Daily Film Discovery
 
 on:
   push:
-    branches: ["feat/**"]
+    branches: ["main", "feat/**", "feature/**"]
     paths:
       - scripts/discover-archive-feature-candidates.mjs
       - scripts/probe-valkaama-media-source.mjs
