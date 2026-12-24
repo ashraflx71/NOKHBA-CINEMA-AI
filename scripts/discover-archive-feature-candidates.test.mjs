@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessArchiveMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
+import { assessArchiveMetadata, discoverCandidates, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
 
 test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("1:00:00"), 3600);
@@ -14,27 +14,53 @@ test("accepts only verified full-length duration formats", () => {
 
 test("returns a candidate, never an approved catalog entry", () => {
   const result = assessArchiveMetadata("sample-feature", {
-    metadata: { title: "Sample Feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+    metadata: { title: "Sample Feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/", usage: "Creative Commons Attribution 4.0" },
     files: [{ name: "sample.mp4", size: "1000000000", format: "MPEG4" }, { name: "alternate.ogv", size: "500000000", format: "Ogg Video" }],
   });
   assert.equal(result.status, "candidate-only");
   assert.equal(result.approvedForPublication, false);
   assert.equal(result.licenseEligible, true);
+  assert.equal(result.rightsDeclaration, "Creative Commons Attribution 4.0");
   assert.equal(result.durationSeconds, 5100);
   assert.equal(result.videoFiles.length, 2);
 });
 
 test("rejects NC licenses, short films, and missing video files", () => {
   const result = assessArchiveMetadata("bad-sample", {
-    metadata: { runtime: "22:00", licenseurl: "https://creativecommons.org/licenses/by-nc/4.0/" },
+    metadata: { runtime: "22:00", licenseurl: "https://creativecommons.org/licenses/by-nc/4.0/", rights: "Non-commercial use only" },
     files: [{ name: "poster.jpg", size: "1000" }],
   });
   assert.equal(result.approvedForPublication, false);
   assert.equal(result.licenseEligible, false);
+  assert.equal(result.rightsDeclaration, "Non-commercial use only");
   assert.equal(result.durationSeconds, null);
   assert.deepEqual(result.reasons, [
     "duration-not-verified-or-under-60-minutes",
     "commercial-license-not-verified",
     "downloadable-video-file-not-found",
   ]);
+});
+
+test("scans the requested page window deterministically", async () => {
+  const requestedPages = [];
+  const fetchImpl = async input => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/advancedsearch.php")) {
+      requestedPages.push(Number(url.searchParams.get("page")));
+      return {
+        ok: true,
+        json: async () => ({ response: { docs: [{ identifier: `feature-${url.searchParams.get("page")}` }] } }),
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        metadata: { title: "Feature", runtime: "1:00:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+        files: [{ name: "feature.mp4", size: "1000000", format: "MPEG4" }],
+      }),
+    };
+  };
+  const candidates = await discoverCandidates({ startPage: 7, pages: 2, rows: 1, fetchImpl });
+  assert.deepEqual(requestedPages, [7, 8]);
+  assert.equal(candidates.length, 2);
 });
