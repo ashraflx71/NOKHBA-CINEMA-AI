@@ -30,7 +30,6 @@ on:
           - environment
           - history
           - science
-          - all
         default: auto
       start_page:
         description: "First Internet Archive page to scan (leave blank for the next scheduled batch)"
@@ -87,13 +86,18 @@ jobs:
           if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
             SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 12 ))
             case "$SLOT" in
-              0) CATEGORY=wildlife ;;
-              1) CATEGORY=ocean ;;
-              2) CATEGORY=true-stories ;;
-              3) CATEGORY=survival ;;
-              4) CATEGORY=environment ;;
-              5) CATEGORY=history ;;
-              6) CATEGORY=science ;;
+              0) CATEGORY=feature-films ;;
+              1) CATEGORY=action-adventure ;;
+              2) CATEGORY=animation ;;
+              3) CATEGORY=arabic-films ;;
+              4) CATEGORY=family-animation ;;
+              5) CATEGORY=wildlife ;;
+              6) CATEGORY=ocean ;;
+              7) CATEGORY=true-stories ;;
+              8) CATEGORY=survival ;;
+              9) CATEGORY=environment ;;
+              10) CATEGORY=history ;;
+              11) CATEGORY=science ;;
             esac
             PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 12 ))
             DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
