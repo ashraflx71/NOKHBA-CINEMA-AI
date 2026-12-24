@@ -91,7 +91,7 @@ test("provides bounded documentary topic categories with fixed Archive queries",
     assert.equal(typeof DISCOVERY_CATEGORIES[category].query, "string");
     assert.ok(DISCOVERY_CATEGORIES[category].query.length > 0);
   }
-  assert.equal(DISCOVERY_CATEGORIES.all.collection, "feature_films");
+  assert.match(DISCOVERY_CATEGORIES.all.query, /subject:documentary/);
 });
 
 test("scans a topic-specific query and tags every candidate with its category", async () => {
