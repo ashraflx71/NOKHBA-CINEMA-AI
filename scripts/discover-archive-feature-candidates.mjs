@@ -13,7 +13,7 @@ export const DISCOVERY_CATEGORIES = {
   history: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:history OR subject:archaeology OR subject:historical OR title:history))" },
   science: { query: "((subject:documentary OR genre:documentary OR title:documentary) AND (subject:science OR subject:scientific OR subject:technology OR title:science))" },
 };
-const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b/i;
+const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b|(?:إباحي(?:ة)?|اباحي(?:ة)?|جنسي(?:ة)?\s+(?:فيلم|محتوى|مشاهد)|عري|تعري)/i;
 
 export function isInappropriateContentMetadata(metadata = {}) {
   const searchable = CONTENT_METADATA_FIELDS
