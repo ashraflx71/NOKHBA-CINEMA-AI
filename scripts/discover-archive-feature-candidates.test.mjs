@@ -159,3 +159,33 @@ test("reports archive result totals and inspected records separately from eligib
   assert.equal(report.pagesScanned, 1);
   assert.equal(report.candidates.length, 0);
 });
+
+
+test("continues after a short Archive page when the reported result total has not been reached", async () => {
+  const requestedPages = [];
+  const fetchImpl = async input => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/advancedsearch.php")) {
+      const page = Number(url.searchParams.get("page"));
+      requestedPages.push(page);
+      const docsByPage = {
+        1: [{ identifier: "partial-one" }],
+        2: [{ identifier: "second-one" }, { identifier: "second-two" }],
+        3: [{ identifier: "third-one" }, { identifier: "third-two" }],
+      };
+      return {
+        ok: true,
+        json: async () => ({ response: { numFound: 5, docs: docsByPage[page] ?? [] } }),
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({ metadata: { title: "Unverified clip", runtime: "12:00" }, files: [] }),
+    };
+  };
+  const report = await discoverCandidateReport({ category: "ocean", startPage: 1, pages: 5, rows: 2, fetchImpl });
+  assert.deepEqual(requestedPages, [1, 2, 3]);
+  assert.equal(report.pagesScanned, 3);
+  assert.equal(report.recordsScanned, 5);
+  assert.equal(report.candidates.length, 0);
+});
