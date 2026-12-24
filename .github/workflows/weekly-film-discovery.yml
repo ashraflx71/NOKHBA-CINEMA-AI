@@ -12,11 +12,17 @@ on:
   workflow_dispatch:
     inputs:
       category:
-        description: "Documentary topic (auto rotates daily)"
+        description: "Film category (auto rotates daily)"
         required: false
         type: choice
         options:
           - auto
+          - all
+          - feature-films
+          - action-adventure
+          - animation
+          - arabic-films
+          - family-animation
           - wildlife
           - ocean
           - true-stories
@@ -79,7 +85,7 @@ jobs:
           REQUESTED_CATEGORY: ${{ inputs.category }}
         run: |
           if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
-            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 7 ))
+            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 12 ))
             case "$SLOT" in
               0) CATEGORY=wildlife ;;
               1) CATEGORY=ocean ;;
@@ -89,7 +95,7 @@ jobs:
               5) CATEGORY=history ;;
               6) CATEGORY=science ;;
             esac
-            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 7 ))
+            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 12 ))
             DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
           else
             CATEGORY="$REQUESTED_CATEGORY"
@@ -107,7 +113,7 @@ jobs:
           echo "category=$CATEGORY" >> "$GITHUB_OUTPUT"
           echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
 
-      - name: Discover the next 2,000 Internet Archive records in the selected documentary topic
+      - name: Discover the next 2,000 Internet Archive records in the selected film category
         run: node scripts/discover-archive-feature-candidates.mjs --category "${{ steps.scan_window.outputs.category }}" --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
 
       - name: Add candidate report to workflow summary
