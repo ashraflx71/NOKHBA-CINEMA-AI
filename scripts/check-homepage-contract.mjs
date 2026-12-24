@@ -27,7 +27,7 @@ for (const card of featuredCards) {
 }
 assert.doesNotMatch(html, /href=["']\.\/movies\.html["'][A-Za-z0-9-]+["']/,
   "Malformed legacy film-card links must not return.");
-assert.doesNotMatch(html, /archive[.]org\/embed|video[.]blender[.]org\/videos[.]embed|playEmbedded/,
+assert.doesNotMatch(html, /archive[.]org\/embed|video[.]blender[.]org\/videos\/embed|playEmbedded/,
   "Homepage must not reintroduce external playback providers.");
 assert.match(html, /function playLocalMedia\(/,
   "Homepage playback must use the same-origin local media player.");
