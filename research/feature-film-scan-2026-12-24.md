@@ -35,7 +35,7 @@ Status: `priority-for-Egypt-rights-review`; not approved for the live catalog.
 | The Phantom of the Opera (1929) | 1:34:17 | IA description explicitly says the uploader was unsure whether the soundtrack is public domain; do not use this file without soundtrack clearance. |
 | Hell's House (1932) | 1:08:10 | AFI records a 1932 copyright claimant; no renewal/territorial status review completed. |
 | It's a Joke, Son (1947) | 1:03:15 | IA page displays a Public Domain usage label, but uploader metadata alone is not enough; verify the original registration/renewal and Egypt status. |
-| While New York Sleeps (1939) | 1:00:42 | AFI says the film has a copyright statement on its opening title card, although it was not listed in the copyright register; unresolved, do not approve. |
+| While New York Sleeps | 1:00:42 | Same-title records exist from 1920 and 1939; the Archive item has not yet been matched conclusively to either AFI record. The 1939 AFI entry notes a copyright statement on the title card despite no register listing; unresolved, do not approve. |
 | Missing Corpse | 1:01:34 | Identity and rights chain not verified. |
 | The Way Ahead (1944) | 1:50:16 | UK production; no commercial reuse permission or territorial clearance established. |
 | Murder à la Mod (1968) | 1:17:06 | Modern copyrighted work; exclude unless the rights holder grants a license. |
