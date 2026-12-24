@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessArchiveMetadata, discoverCandidates, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
+import { assessArchiveMetadata, discoverCandidates, DISCOVERY_CATEGORIES, isInappropriateContentMetadata, parseDurationSeconds } from "./discover-archive-feature-candidates.mjs";
 
 test("accepts only verified full-length duration formats", () => {
   assert.equal(parseDurationSeconds("1:00:00"), 3600);
@@ -84,4 +84,43 @@ test("scans the requested page window deterministically and excludes flagged con
   assert.deepEqual(requestedPages, [7, 8]);
   assert.equal(candidates.length, 2);
   assert.ok(candidates.every(item => !item.inappropriateContentFlag));
+});
+
+test("provides bounded documentary topic categories with fixed Archive queries", () => {
+  for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
+    assert.equal(typeof DISCOVERY_CATEGORIES[category].query, "string");
+    assert.ok(DISCOVERY_CATEGORIES[category].query.length > 0);
+  }
+  assert.equal(DISCOVERY_CATEGORIES.all.collection, "feature_films");
+});
+
+test("scans a topic-specific query and tags every candidate with its category", async () => {
+  let searchQuery = "";
+  const fetchImpl = async input => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/advancedsearch.php")) {
+      searchQuery = url.searchParams.get("q");
+      return { ok: true, json: async () => ({ response: { docs: [{ identifier: "ocean-feature" }] } }) };
+    }
+    return {
+      ok: true,
+      json: async () => ({
+        metadata: { title: "Ocean Feature", runtime: "1:12:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+        files: [{ name: "ocean.mp4", size: "1000000", format: "MPEG4" }],
+      }),
+    };
+  };
+  const candidates = await discoverCandidates({ category: "ocean", pages: 1, rows: 1, fetchImpl });
+  assert.match(searchQuery, /subject:ocean/);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].category, "ocean");
+});
+
+test("rejects unknown discovery categories before making upstream requests", async () => {
+  let calls = 0;
+  await assert.rejects(
+    discoverCandidates({ category: "unrestricted-query", fetchImpl: async () => { calls += 1; throw new Error("unexpected"); } }),
+    /Unsupported discovery category/
+  );
+  assert.equal(calls, 0);
 });
