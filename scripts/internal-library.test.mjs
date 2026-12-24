@@ -48,13 +48,12 @@ const validFilm = () => ({
   }
 });
 
-test("existing cinema player and legal source controls remain on the original movies page", () => {
+test("legacy movies page routes to the internal library and never embeds external viewing providers", () => {
   assert.match(legacyPage, /id="nokhbaPlayer"/);
-  assert.match(legacyPage, /function playEmbedded\(url,title\)/);
-  assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube/i);
-  assert.doesNotMatch(legacyPage, /data-play-peertube|homePeerTubeIds/);
-  assert.match(legacyPage, /licensed-library\.html/);
-  assert.match(legacyPage, /المشاهدة معلّقة حتى توثيق الحقوق/);
+  assert.match(legacyPage, /licensed-library\\.html/);
+  assert.match(legacyPage, /لا روابط مشاهدة خارجية/);
+  assert.doesNotMatch(legacyPage, /function playEmbedded|archive\\.org\\/embed|video\\.blender\\.org\\/videos\\/embed|<iframe/i);
+  assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube|data-play-peertube/i);
 });
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
