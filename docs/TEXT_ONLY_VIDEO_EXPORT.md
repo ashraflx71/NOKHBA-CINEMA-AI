@@ -11,7 +11,7 @@ This is a deterministic browser renderer, not an AI footage-generation service. 
 - Input: Arabic or English text only; no image upload is required.
 - Convert the brief into a small, editable sequence of title/caption scenes using deterministic rules.
 - Render original typography, gradients, geometric motion, and transitions to a canvas.
-- Export only a MIME type actually supported by the current browser (prefer MP4 when declared supported, otherwise WebM/VP9, WebM/VP8, then WebM).
+- Export WebM only in this phase (prefer WebM/VP9, then WebM/VP8, then WebM). MP4 remains disabled until a real MP4 file is produced and verified playing on the target Android devices.
 - Show the exact output format, dimensions, duration, and file size after recording.
 - Keep rendering on-device; do not send the user's text to a server.
 - Provide a clear warning before recording if the browser lacks MediaRecorder, canvas.captureStream, or a supported codec.
@@ -24,7 +24,8 @@ This is a deterministic browser renderer, not an AI footage-generation service. 
 - Run JavaScript syntax checks and the repository's security/quality workflows.
 - Manually test Android Chrome: Arabic RTL text, long text, short text, recording, download, playback, interrupted recording, and low-memory handling.
 - Verify that the downloaded file plays in a common Android video player.
-- Never label WebM as MP4 or silently rename a file extension.
+- Verify the exported MIME is `video/webm`, the file extension is `.webm`, and the downloaded file plays in Android Chrome and a common Android video player.
+- MP4 export is explicitly out of scope until actual encoded MP4 output and device playback are independently verified.
 
 ## Phase 3 — optional audio and real AI providers
 - Browser speech synthesis is not considered recorded narration unless an actual audio track is captured and verified in the final file.
