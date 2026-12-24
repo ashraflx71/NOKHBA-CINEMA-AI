@@ -35,6 +35,10 @@ export function assessArchiveMetadata(identifier, data) {
   const files = Array.isArray(data?.files) ? data.files : [];
   const durationSeconds = pickDuration(metadata);
   const licenseUrl = typeof metadata.licenseurl === "string" ? metadata.licenseurl : "";
+  const rightsDeclaration = [metadata.usage, metadata.rights, metadata.license]
+    .filter(value => typeof value === "string" && value.trim())
+    .map(value => value.trim().slice(0, 300))
+    .join(" | ");
   const licenseEligible = isCommerciallyShareableLicense(licenseUrl);
   const videoFiles = files.filter(file => {
     const name = typeof file?.name === "string" ? file.name : "";
@@ -51,6 +55,7 @@ export function assessArchiveMetadata(identifier, data) {
     year: typeof metadata.year === "string" ? metadata.year : "",
     durationSeconds,
     licenseUrl,
+    rightsDeclaration,
     licenseEligible,
     videoFiles: videoFiles.map(file => ({
       name: file.name,
@@ -128,7 +133,7 @@ async function main() {
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, rule: "60+ minutes + downloadable video file; license and territorial rights are separate review gates", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
