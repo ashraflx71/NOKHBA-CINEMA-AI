@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nokhba-cinema-weekly-film-discovery
+  group: nokhba-cinema-daily-film-discovery
   cancel-in-progress: true
 
 jobs:
@@ -40,9 +40,15 @@ jobs:
 
       - name: Calculate incremental page window
         id: scan_window
+        env:
+          REQUESTED_START_PAGE: ${{ inputs.start_page }}
         run: |
-          if [ -n "${{ inputs.start_page }}" ]; then
-            START_PAGE="${{ inputs.start_page }}"
+          if [ -n "$REQUESTED_START_PAGE" ]; then
+            if ! [[ "$REQUESTED_START_PAGE" =~ ^[1-9][0-9]{0,5}$ ]]; then
+              echo "start_page must be a positive integer no greater than 999999" >&2
+              exit 1
+            fi
+            START_PAGE="$REQUESTED_START_PAGE"
           else
             START_PAGE=$(( (GITHUB_RUN_NUMBER - 4) * 20 + 1 ))
             if [ "$START_PAGE" -lt 1 ]; then START_PAGE=1; fi
@@ -59,7 +65,7 @@ jobs:
           const report = JSON.parse(fs.readFileSync("/tmp/film-candidates.json", "utf8"));
           const safe = (value) => String(value ?? "").replace(/[|\r\n<>]/g, " ").slice(0, 180);
           const lines = [
-            "# NOKHBA CINEMA — weekly feature-film discovery",
+            "# NOKHBA CINEMA — daily feature-film discovery",
             "",
             `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
             `- Records meeting the 60-minute + video-file discovery filter: **${report.candidateCount}**`,
