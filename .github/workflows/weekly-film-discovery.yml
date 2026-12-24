@@ -24,6 +24,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  probe-valkaama:
+    name: Verify Valkaama source range support
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Probe official media source with a bounded 1 KiB range request
+        run: node scripts/probe-valkaama-media-source.mjs
+
   discover:
     name: Scan full-length archive candidates
     runs-on: ubuntu-latest
@@ -55,10 +73,6 @@ jobs:
             if [ "$START_PAGE" -lt 1 ]; then START_PAGE=1; fi
           fi
           echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
-
-      - name: Probe Valkaama's official media source with a 1 KiB range request
-        continue-on-error: true
-        run: node scripts/probe-valkaama-media-source.mjs
 
       - name: Discover the next 2,000 Internet Archive feature-film records
         run: node scripts/discover-archive-feature-candidates.mjs --collection feature_films --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
