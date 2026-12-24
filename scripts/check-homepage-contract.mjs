@@ -19,6 +19,21 @@ assert.ok(existsSync("assets/nokhba-action-hero.svg"),
 assert.match(html, /id=["']featuredFilms["']/,
   "Featured films section must exist.");
 
+const featuredCards = [...html.matchAll(/<a class="film-card"[^>]*>/g)].map(match => match[0]);
+assert.ok(featuredCards.length >= 10, "At least ten curated film cards must be present.");
+for (const card of featuredCards) {
+  assert.match(card, /href=["']\.\/licensed-library\.html#catalog-title["']/,
+    "Featured cards must stay inside the rights-gated NOKHBA library.");
+}
+assert.doesNotMatch(html, /href=["']\.\/movies\.html["'][A-Za-z0-9-]+["']/,
+  "Malformed legacy film-card links must not return.");
+assert.doesNotMatch(html, /archive[.]org\/embed|video[.]blender[.]org\/videos[.]embed|playEmbedded/,
+  "Homepage must not reintroduce external playback providers.");
+assert.match(html, /function playLocalMedia\(/,
+  "Homepage playback must use the same-origin local media player.");
+assert.match(html, /\/media\//,
+  "Local playback must be restricted to the internal media directory.");
+
 const featuredPosterSlugs = ["tears-of-steel","sintel","charge","spring","elephants-dream","cosmos-laundromat","sprite-fright","daily-dweebs","big-buck-bunny","coffee-run","glass-half"];
 for (const slug of featuredPosterSlugs) {
   const posterPath = `assets/posters/${slug}.svg`;
@@ -73,4 +88,4 @@ const sharedStyles = readFileSync("style.css", "utf8");
 assert.match(sharedStyles, /\.nokhba-library-nav\s*\{/,
   "Shared library navigation styles must live in style.css.");
 
-console.log("Homepage contract OK: RTL, licensed action hero with local fallback, offline asset, player bridge, 10+ posters, categories, and search.");
+console.log("Homepage contract OK: RTL, licensed action hero with local fallback, offline asset, player bridge, 10+ local posters, rights-gated internal links, local-only playback, categories, and search.");
