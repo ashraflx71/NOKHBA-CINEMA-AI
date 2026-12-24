@@ -3,6 +3,16 @@ import { isCommerciallyShareableLicense } from "../license-policy.mjs";
 const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
+export const DISCOVERY_CATEGORIES = {
+  all: { query: "", collection: "feature_films" },
+  wildlife: { query: "(subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife)" },
+  ocean: { query: "(subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean)" },
+  "true-stories": { query: "(subject:biography OR subject:history OR subject:survival OR title:story)" },
+  survival: { query: "(subject:survival OR subject:rescue OR subject:disaster OR title:survival)" },
+  environment: { query: "(subject:environment OR subject:ecology OR subject:climate OR title:environment)" },
+  history: { query: "(subject:history OR subject:archaeology OR subject:historical OR title:history)" },
+  science: { query: "(subject:science OR subject:scientific OR subject:technology OR title:science)" },
+};
 const INAPPROPRIATE_CONTENT_PATTERN = /\b(?:porn(?:ography|ographic)?|erotic|sexploitation|xxx)\b|\bsex(?:ual)?\s+(?:film|films|content|scene|scenes)\b|\badult\s+(?:film|films|video|videos)\b|\bnudity\b|\bnude\s+(?:scene|scenes|content)\b/i;
 
 export function isInappropriateContentMetadata(metadata = {}) {
@@ -43,7 +53,7 @@ function pickDuration(metadata) {
   return null;
 }
 
-export function assessArchiveMetadata(identifier, data) {
+export function assessArchiveMetadata(identifier, data, category = "all") {
   const metadata = data?.metadata ?? {};
   const files = Array.isArray(data?.files) ? data.files : [];
   const durationSeconds = pickDuration(metadata);
@@ -106,11 +116,13 @@ async function archiveJson(url, fetchImpl) {
   return response.json();
 }
 
-export async function discoverCandidates({ collection = "feature_films", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+export async function discoverCandidates({ collection = "feature_films", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+  const categoryConfig = DISCOVERY_CATEGORIES[category];
+  if (!categoryConfig) throw new Error(`Unsupported discovery category: ${category}`);
   const results = [];
   for (let page = startPage; page < startPage + pages; page += 1) {
     const search = new URL(`${API}/advancedsearch.php`);
-    search.searchParams.set("q", `mediatype:movies AND collection:${collection}`);
+    const query = category === "all" ? `mediatype:movies AND collection:${collection}` : `mediatype:movies AND ${categoryConfig.query}`;\n    search.searchParams.set("q", query);
     search.searchParams.append("fl[]", "identifier");
     search.searchParams.set("rows", String(rows));
     search.searchParams.append("sort[]", "identifier asc");
@@ -125,7 +137,7 @@ export async function discoverCandidates({ collection = "feature_films", startPa
     const pageResults = await mapLimit(validDocs, 8, async doc => {
       try {
         const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
-        const candidate = assessArchiveMetadata(doc.identifier, metadata);
+        const candidate = assessArchiveMetadata(doc.identifier, metadata, category);
         // Explicitly flagged sexual/adult metadata is excluded; all remaining titles still need human content review.
         if (candidate.inappropriateContentFlag) return null;
         return candidate.durationSeconds && candidate.videoFiles.length ? candidate : null;
@@ -147,12 +159,12 @@ async function main() {
     return index >= 0 ? args[index + 1] : fallback;
   };
   const candidates = await discoverCandidates({
-    collection: value("--collection", "feature_films"),
+    collection: value("--collection", "feature_films"),\n    category: value("--category", "all"),
     startPage: Math.max(1, Number(value("--start-page", "1")) || 1),
     pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)),
     rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)),
   });
-  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review", candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "category-specific Archive search + 60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review",\n    category: value("--category", "all"), candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
