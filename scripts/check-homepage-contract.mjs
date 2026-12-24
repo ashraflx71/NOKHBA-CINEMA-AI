@@ -60,8 +60,7 @@ assert.match(html, /id=["']homeSearch["']/,
   "Homepage search form must exist.");
 assert.ok(serviceWorker.includes("./assets/nokhba-action-hero.svg"),
   "The original hero artwork must be included in the offline app shell.");
-assert.match(pwa, /import\(["']\.\/cinema-player-bridge\.mjs["']\)/,
-  "PWA entry point must continue initializing the existing player bridge.");
+
 assert.ok(!pwa.includes("cinema-player-bridge"), "PWA must not initialize the legacy external player bridge.");
 assert.ok(!html.includes("ضع هنا قسم"), "No old placeholder section may remain.");
 
