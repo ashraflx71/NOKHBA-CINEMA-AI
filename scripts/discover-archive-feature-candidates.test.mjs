@@ -218,3 +218,47 @@ test("continues after a short Archive page when the reported result total has no
   assert.equal(report.recordsScanned, 5);
   assert.equal(report.candidates.length, 0);
 });
+
+
+test("retries transient Internet Archive 507 responses and continues when the service recovers", async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: false, status: 507, headers: { get: () => null } };
+    return { ok: true, json: async () => ({ response: { numFound: 0, docs: [] } }) };
+  };
+  const report = await discoverCandidateReport({
+    category: "animation",
+    pages: 1,
+    rows: 10,
+    fetchImpl,
+    sleepImpl: async () => {},
+  });
+  assert.equal(calls, 2);
+  assert.equal(report.complete, true);
+  assert.deepEqual(report.scanErrors, []);
+  assert.equal(report.pagesScanned, 1);
+  assert.equal(report.candidates.length, 0);
+});
+
+test("returns an explicit incomplete report after exhausting retries instead of losing the batch", async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return { ok: false, status: 507, headers: { get: () => null } };
+  };
+  const report = await discoverCandidateReport({
+    category: "animation",
+    startPage: 1,
+    pages: 3,
+    rows: 10,
+    fetchImpl,
+    sleepImpl: async () => {},
+  });
+  assert.equal(calls, 4);
+  assert.equal(report.complete, false);
+  assert.equal(report.pagesScanned, 1);
+  assert.equal(report.scanErrors.length, 1);
+  assert.match(report.scanErrors[0].message, /HTTP 507/);
+  assert.equal(report.candidates.length, 0);
+});
