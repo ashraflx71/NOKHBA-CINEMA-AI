@@ -94,9 +94,8 @@ function renderCard(item,metadata){
  card.append(rights);
  const id=node('p','muted','معرّف المصدر: '+item.identifier);
  card.append(id);
- const source=node('a','source','فتح سجل المصدر لفحص الحقوق ↗');
- source.href='https://archive.org/details/'+encodeURIComponent(item.identifier);
- source.target='_blank';source.rel='noopener noreferrer';card.append(source);
+ const source=node('p','muted','سجل المصدر محفوظ للمراجعة الداخلية؛ لا توجد روابط مشاهدة أو انتقالات خارجية من هذه الصفحة.');
+ card.append(source);
  return card;
 }
 async function search(event){
