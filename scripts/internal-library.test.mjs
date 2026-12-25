@@ -22,7 +22,7 @@ before(() => {
   assert.ok(approvedSource, "production approved validator must exist");
   vm.runInNewContext(`
   const categories = [
-    {id:"western"},{id:"action-films"},{id:"arabic-films"},
+    {id:"short-videos"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
     {id:"arabic-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
   ];
   const allowedCategories = new Set(categories.map(c => c.id));
@@ -61,7 +61,7 @@ test("legacy movies page routes to the internal library and never embeds externa
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
   const ids = catalog.categories.map((category) => category.id);
-  for (const id of ["western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
+  for (const id of ["short-videos", "western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
     assert.ok(ids.includes(id), "missing category: " + id);
   }
   assert.deepEqual(catalog.items, [], "catalog must not invent unlicensed titles");
@@ -113,6 +113,21 @@ test("production approval validator rejects missing or incomplete rights and uns
     assert.equal(validatorContext.validateItem(item), false);
   }
   assert.equal(validatorContext.validateItem(null), false);
+});
+
+
+test("short videos require a verified duration below 60 minutes and full commercial rights", () => {
+  const item = validFilm();
+  item.category = "short-videos";
+  item.durationMinutes = 59;
+  assert.equal(validatorContext.validateItem(item), true);
+  for (const duration of [0, 60, 90, 59.5, null]) {
+    const invalid = { ...item, durationMinutes: duration };
+    assert.equal(validatorContext.validateItem(invalid), false, "must reject short-video duration " + duration);
+  }
+  item.durationMinutes = 12;
+  item.rights.commercialUse = false;
+  assert.equal(validatorContext.validateItem(item), false, "commercial hosting rights remain mandatory");
 });
 
 test("action films require reviewed Arabic WebVTT subtitles on the same site", () => {
