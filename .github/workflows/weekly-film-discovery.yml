@@ -87,7 +87,7 @@ jobs:
           REQUESTED_CATEGORY: ${{ inputs.category }}
         run: |
           if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
-            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 17 ))
+            # Use the UTC calendar day, not GITHUB_RUN_NUMBER: pushes and manual runs\n            # must not skip or advance the scheduled category/page rotation.\n            DAY_INDEX=$(( $(date -u +%s) / 86400 ))\n            SLOT=$(( DAY_INDEX % 17 ))
             case "$SLOT" in
               0) CATEGORY=feature-films ;;
               1) CATEGORY=wildlife ;;
@@ -107,7 +107,7 @@ jobs:
               15) CATEGORY=science ;;
               16) CATEGORY=tuna-fisheries ;;
             esac
-            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 17 ))
+            PAGE_CYCLE=$(( DAY_INDEX / 17 ))
             DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
           else
             CATEGORY="$REQUESTED_CATEGORY"
