@@ -23,7 +23,7 @@ before(() => {
   vm.runInNewContext(`
   const categories = [
     {id:"short-videos"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
-    {id:"arabic-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
+    {id:"arabic-series"},{id:"turkish-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
   ];
   const allowedCategories = new Set(categories.map(c => c.id));
   const featureFilmCategories = new Set(["western","action-films","arabic-films","documentaries","animation"]);
