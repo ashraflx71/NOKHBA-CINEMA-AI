@@ -28,4 +28,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run dependency-free tests
-        run: node --test scripts/internal-library.test.mjs scripts/discover-archive-feature-candidates.test.mjs scripts/discover-tuna-fisheries-candidates.test.mjs scripts/probe-valkaama-media-source.test.mjs
+        run: node --test scripts/internal-library.test.mjs scripts/b2-media.test.mjs scripts/archive-worker.test.mjs scripts/archive-license-policy.test.mjs scripts/discover-archive-feature-candidates.test.mjs scripts/discover-tuna-fisheries-candidates.test.mjs scripts/probe-valkaama-media-source.test.mjs
