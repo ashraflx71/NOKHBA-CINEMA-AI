@@ -1,4 +1,5 @@
 import { isCommerciallyShareableLicense } from "./license-policy.mjs";
+import { handleB2MediaRequest } from "./b2-media.mjs";
 
 const CATEGORY_TERMS = {
   all: "",
@@ -88,6 +89,8 @@ function archiveEvidence(metadata, files) {
 export function createHandler(fetchImpl = fetch) {
   return async function handleRequest(request, env) {
     const url = new URL(request.url);
+    const mediaResponse = await handleB2MediaRequest(request, env, fetchImpl);
+    if (mediaResponse) return mediaResponse;
     if (!url.pathname.startsWith("/api/archive/")) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, 0);
 
