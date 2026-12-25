@@ -128,6 +128,14 @@ test("short videos require a verified duration below 60 minutes and full commerc
   item.durationMinutes = 12;
   item.rights.commercialUse = false;
   assert.equal(validatorContext.validateItem(item), false, "commercial hosting rights remain mandatory");
+  item.rights.commercialUse = true;
+  delete item.durationMinutes;
+  item.durationSeconds = 30;
+  assert.equal(validatorContext.validateItem(item), true, "clips shorter than one minute must be supported");
+  for (const durationSeconds of [0, 3600, 5000, 1.5, null]) {
+    const invalid = { ...item, durationSeconds };
+    assert.equal(validatorContext.validateItem(invalid), false, "must reject short clip duration in seconds " + durationSeconds);
+  }
 });
 
 test("action films require reviewed Arabic WebVTT subtitles on the same site", () => {
