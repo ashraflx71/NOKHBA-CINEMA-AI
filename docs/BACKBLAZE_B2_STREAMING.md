@@ -4,7 +4,7 @@
 
 The Worker can proxy approved video objects from a private Backblaze B2 bucket while the browser continues requesting a same-origin `/media/...` URL. The browser never receives the B2 endpoint, bucket name, object key, or application credentials. The proxy forwards a single HTTP byte range so the built-in player can seek.
 
-This integration is optional and disabled until all four B2 settings are supplied. Without them, the Worker continues serving `/media/` files from Cloudflare Static Assets as before.
+This integration is optional and disabled until all four B2 settings are supplied. Without them, the Worker continues serving `/media/` files from Cloudflare Static Assets as before. The `/media/*` path is routed through the Worker first, which then passes non-B2 assets back to Static Assets.
 
 ## Required Worker settings
 
