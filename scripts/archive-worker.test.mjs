@@ -32,17 +32,19 @@ test("supports distinct documentary categories without accepting arbitrary filte
     queries.push(new URL(input).searchParams.get("q"));
     return Response.json({ response: { docs: [] } });
   });
-  for (const category of ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"]) {
+  for (const category of ["wildlife", "ocean", "tuna", "true-stories", "survival", "environment", "history", "science"]) {
     const response = await handler(new Request("https://cinema.example/api/archive/search?q=documentary&category=" + category), makeEnv());
     assert.equal(response.status, 200);
   }
   assert.match(queries[0], /subject:wildlife/);
   assert.match(queries[1], /subject:ocean/);
-  assert.match(queries[2], /subject:biography/);
-  assert.match(queries[3], /subject:survival/);
-  assert.match(queries[4], /subject:environment/);
-  assert.match(queries[5], /subject:history/);
-  assert.match(queries[6], /subject:science/);
+  assert.match(queries[2], /subject:tuna/);
+  assert.match(queries[2], /subject:fisheries/);
+  assert.match(queries[3], /subject:biography/);
+  assert.match(queries[4], /subject:survival/);
+  assert.match(queries[5], /subject:environment/);
+  assert.match(queries[6], /subject:history/);
+  assert.match(queries[7], /subject:science/);
 });
 
 test("search rejects empty terms and unsupported categories without upstream calls", async () => {

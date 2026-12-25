@@ -34,6 +34,8 @@ header{padding:14px 3%;border-bottom:1px solid var(--line);display:flex;justify-
 <div class="topic"><b>القروش والشعاب المرجانية</b><small>SHARKS · REEFS</small></div>
 <div class="topic"><b>أعماق المحيط والكائنات الغامضة</b><small>DEEP OCEAN</small></div>
 <div class="topic"><b>الإنقاذ والبيئة البحرية</b><small>OCEAN CONSERVATION</small></div>
+<div class="topic"><b>صيد التونة ورحلات الصيادين</b><small>TUNA FISHING · FISHERIES</small></div>
+<div class="topic"><b>الصيد المستدام وأسواق الأسماك</b><small>SUSTAINABLE FISHERIES</small></div>
 </section>
 <section class="panel" aria-labelledby="search-title">
 <h2 id="search-title">مستكشف الأرشيف الوثائقي</h2>
@@ -41,6 +43,7 @@ header{padding:14px 3%;border-bottom:1px solid var(--line);display:flex;justify-
 <div class="filters" role="group" aria-label="مجال البحث">
 <button class="filter" type="button" data-kind="wildlife" aria-pressed="true">الحياة البرية</button>
 <button class="filter" type="button" data-kind="ocean" aria-pressed="false">البحار والمحيطات</button>
+<button class="filter" type="button" data-kind="tuna" aria-pressed="false">صيد التونة</button>
 <button class="filter" type="button" data-kind="true" aria-pressed="false">قصص واقعية</button>
 <button class="filter" type="button" data-kind="nature" aria-pressed="false">الطبيعة والبيئة</button>
 </div>
@@ -63,6 +66,7 @@ const filters=Array.from(document.querySelectorAll('[data-kind]'));
 const presets={
  wildlife:{q:'wildlife documentary',category:'wildlife'},
  ocean:{q:'ocean documentary',category:'ocean'},
+ tuna:{q:'tuna fishing documentary',category:'tuna'},
  true:{q:'true story documentary',category:'true-stories'},
  nature:{q:'nature documentary',category:'environment'}
 };
