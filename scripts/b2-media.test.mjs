@@ -155,3 +155,20 @@ test("without B2 configuration the handler leaves local static assets untouched"
   }, async () => { throw new Error("B2 must not be called"); });
   assert.equal(response, null);
 });
+
+test("poster, subtitle, and non-catalogue paths remain on static assets", async () => {
+  let upstreamCalls = 0;
+  const poster = await handleB2MediaRequest(
+    new Request("https://cinema.example/media/poster.jpg"),
+    envFor(),
+    async () => { upstreamCalls += 1; return new Response(); }
+  );
+  const subtitle = await handleB2MediaRequest(
+    new Request("https://cinema.example/media/sample-feature-ar.vtt"),
+    envFor(),
+    async () => { upstreamCalls += 1; return new Response(); }
+  );
+  assert.equal(poster, null);
+  assert.equal(subtitle, null);
+  assert.equal(upstreamCalls, 0);
+});
