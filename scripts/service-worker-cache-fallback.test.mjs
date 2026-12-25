@@ -8,7 +8,7 @@ let cacheVersion;
 let STATIC_CACHE;
 let PAGE_CACHE;
 before(() => {
-  cacheVersion = source.match(/const CACHE_VERSION = ["\\x27]([^"\\x27]+)["\\x27]/)?.[1];
+  cacheVersion = source.match(/const CACHE_VERSION = ["']([^"']+)["']/)?.[1];
   assert.ok(cacheVersion, "service worker cache version must be declared");
   STATIC_CACHE = `nokhba-cinema-static-${cacheVersion}`;
   PAGE_CACHE = `nokhba-cinema-pages-${cacheVersion}`;
