@@ -57,7 +57,7 @@ footer{border-top:1px solid #ffffff20;padding:24px 0;color:#999;font-size:12px;m
 <script>
 (()=>{
  const $=s=>document.querySelector(s);
- const categories=[{id:"all",title:"كل المكتبة"},{id:"short-videos",title:"الفيديوهات القصيرة"},{id:"western",title:"أفلام الكوبوي والغرب الأمريكي"},{id:"action-films",title:"أفلام أكشن مترجمة"},{id:"arabic-films",title:"أفلام عربية ومصرية"},{id:"arabic-series",title:"مسلسلات عربية ومصرية"},{id:"masr-theatre",title:"مسرح مصر والمسرحيات"},{id:"documentaries",title:"وثائقيات"},{id:"animation",title:"رسوم متحركة"}];
+ const categories=[{id:"all",title:"كل المكتبة"},{id:"short-videos",title:"الفيديوهات القصيرة"},{id:"western",title:"أفلام الكوبوي والغرب الأمريكي"},{id:"action-films",title:"أفلام أكشن مترجمة"},{id:"arabic-films",title:"أفلام عربية ومصرية"},{id:"arabic-series",title:"مسلسلات عربية ومصرية"},{id:"turkish-series",title:"مسلسلات تركية مدبلجة للعربية"},{id:"masr-theatre",title:"مسرح مصر والمسرحيات"},{id:"documentaries",title:"وثائقيات"},{id:"animation",title:"رسوم متحركة"}];
  let items=[],active="all";const requestedCategory=new URLSearchParams(window.location.search).get("category");if(requestedCategory==="short-videos")active=requestedCategory;
  const safePath=value=>{if(typeof value!=="string"||!/^\/media\/[A-Za-z0-9._/-]+$/.test(value)||value.split("/").includes(".."))return null;try{const url=new URL(value,location.origin);return url.origin===location.origin&&url.pathname===value&&url.pathname.startsWith("/media/")?url.pathname:null}catch{return null}};
  const allowedCategories=new Set(categories.filter(c=>c.id!=="all").map(c=>c.id));
