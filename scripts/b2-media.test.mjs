@@ -1,0 +1,157 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handleB2MediaRequest, approvedMediaItem, getB2Config } from "../b2-media.mjs";
+
+const config = {
+  B2_ENDPOINT: "https://s3.us-west-004.backblazeb2.com",
+  B2_BUCKET: "nokhba-cinema-media",
+  B2_KEY_ID: "test-key-id",
+  B2_APPLICATION_KEY: "test-application-secret",
+};
+const approvedItem = () => ({
+  id: "sample-feature",
+  title: "Verified feature",
+  mediaPath: "/media/sample-feature.mp4",
+  storageKey: "approved/sample-feature.mp4",
+  rights: {
+    status: "approved",
+    basis: "Verified CC BY 4.0 rights and source provenance",
+    reviewedAt: "2026-12-25",
+    evidenceRef: "RIGHTS-TEST-001",
+    territory: "Egypt",
+    commercialUse: true
+  }
+});
+function envFor(item = approvedItem(), overrides = {}) {
+  return {
+    ...config,
+    ...overrides,
+    ASSETS: {
+      fetch: async (request) => {
+        assert.equal(new URL(request.url).pathname, "/library/catalog.json");
+        return Response.json({ schemaVersion: 1, items: item ? [item] : [] });
+      }
+    }
+  };
+}
+
+test("valid B2 configuration accepts only HTTPS Backblaze S3 endpoints", () => {
+  assert.equal(getB2Config(config).region, "us-west-004");
+  for (const overrides of [
+    { B2_ENDPOINT: "http://s3.us-west-004.backblazeb2.com" },
+    { B2_ENDPOINT: "https://evil.example" },
+    { B2_ENDPOINT: "https://s3.us-west-004.backblazeb2.com/other" },
+    { B2_BUCKET: "../private" },
+    { B2_ENDPOINT: "https://user@s3.us-west-004.backblazeb2.com" }
+  ]) assert.equal(getB2Config({ ...config, ...overrides }), null);
+});
+
+test("rights gate requires approved commercial evidence and a safe object key", () => {
+  assert.equal(approvedMediaItem(approvedItem(), "/media/sample-feature.mp4"), true);
+  const invalid = [
+    (item) => { item.rights.status = "pending"; },
+    (item) => { item.rights.commercialUse = false; },
+    (item) => { item.rights.evidenceRef = ""; },
+    (item) => { item.storageKey = "../outside.mp4"; },
+    (item) => { item.storageKey = "/absolute.mp4"; },
+    (item) => { item.mediaPath = "/media/../secret.mp4"; }
+  ];
+  for (const mutate of invalid) {
+    const item = approvedItem();
+    mutate(item);
+    assert.equal(approvedMediaItem(item, "/media/sample-feature.mp4"), false);
+  }
+});
+
+test("GET streams the signed object through the same-origin route and forwards one byte range", async () => {
+  let upstreamUrl;
+  let upstreamInit;
+  const handlerFetch = async (url, init) => {
+    upstreamUrl = new URL(url);
+    upstreamInit = init;
+    return new Response("partial-video", {
+      status: 206,
+      headers: {
+        "Content-Type": "video/mp4",
+        "Content-Length": "13",
+        "Content-Range": "bytes 0-12/100",
+        "ETag": '"sample-etag"',
+        "Accept-Ranges": "bytes"
+      }
+    });
+  };
+  const request = new Request("https://cinema.example/media/sample-feature.mp4", {
+    headers: { Range: "bytes=0-12" }
+  });
+  const response = await handleB2MediaRequest(request, envFor(), handlerFetch);
+  assert.equal(response.status, 206);
+  assert.equal(await response.text(), "partial-video");
+  assert.equal(upstreamUrl.origin, "https://s3.us-west-004.backblazeb2.com");
+  assert.equal(upstreamUrl.pathname, "/nokhba-cinema-media/approved/sample-feature.mp4");
+  assert.equal(upstreamInit.method, "GET");
+  assert.equal(upstreamInit.headers.get("Range"), "bytes=0-12");
+  assert.match(upstreamInit.headers.get("Authorization"), /^AWS4-HMAC-SHA256 Credential=test-key-id\//);
+  assert.equal(response.headers.get("Content-Range"), "bytes 0-12/100");
+  assert.equal(response.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+});
+
+test("HEAD checks the same approved object without returning a response body", async () => {
+  let method;
+  const response = await handleB2MediaRequest(
+    new Request("https://cinema.example/media/sample-feature.mp4", { method: "HEAD" }),
+    envFor(),
+    async (_url, init) => {
+      method = init.method;
+      return new Response(null, { status: 200, headers: { "Content-Length": "1234" } });
+    }
+  );
+  assert.equal(method, "HEAD");
+  assert.equal(response.status, 200);
+  assert.equal(response.body, null);
+  assert.equal(response.headers.get("Content-Length"), "1234");
+});
+
+test("unapproved or unknown catalogue items never reach B2", async () => {
+  let upstreamCalls = 0;
+  const item = approvedItem();
+  item.rights.status = "pending";
+  const response = await handleB2MediaRequest(
+    new Request("https://cinema.example/media/sample-feature.mp4"),
+    envFor(item),
+    async () => { upstreamCalls += 1; return new Response("should not run"); }
+  );
+  assert.equal(response.status, 404);
+  assert.equal(upstreamCalls, 0);
+});
+
+test("invalid or multi-range requests are rejected before contacting storage", async () => {
+  let upstreamCalls = 0;
+  for (const range of ["bytes=0-1,4-5", "bytes=abc", "bytes=-", "items=0-1"]) {
+    const response = await handleB2MediaRequest(
+      new Request("https://cinema.example/media/sample-feature.mp4", { headers: { Range: range } }),
+      envFor(),
+      async () => { upstreamCalls += 1; return new Response(); }
+    );
+    assert.equal(response.status, 416);
+  }
+  assert.equal(upstreamCalls, 0);
+});
+
+test("redirects from B2 are blocked and storage failures are hidden behind a generic response", async () => {
+  const response = await handleB2MediaRequest(
+    new Request("https://cinema.example/media/sample-feature.mp4"),
+    envFor(),
+    async () => new Response(null, { status: 302, headers: { Location: "https://outside.example/video" } })
+  );
+  assert.equal(response.status, 502);
+  assert.doesNotMatch(await response.text(), /outside\.example/);
+});
+
+test("without B2 configuration the handler leaves local static assets untouched", async () => {
+  const request = new Request("https://cinema.example/media/local-test.mp4");
+  const response = await handleB2MediaRequest(request, {
+    ASSETS: { fetch: async () => new Response("local asset") }
+  }, async () => { throw new Error("B2 must not be called"); });
+  assert.equal(response, null);
+});
