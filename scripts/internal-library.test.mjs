@@ -122,6 +122,8 @@ test("action films require reviewed Arabic WebVTT subtitles on the same site", (
   item.subtitleLanguage = "ar";
   item.subtitleStatus = "reviewed";
   item.subtitlePath = "/media/test-film-ar.vtt";
+  assert.equal(validatorContext.validateItem(item), false, "subtitle rights must be explicit");
+  item.rights.adaptationsAllowed = true;
   assert.equal(validatorContext.validateItem(item), true);
   item.subtitlePath = "https://outside.example/subtitles.vtt";
   assert.equal(validatorContext.validateItem(item), false);
