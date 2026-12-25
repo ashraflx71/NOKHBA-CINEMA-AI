@@ -7,6 +7,7 @@ const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", imp
 const legacyPage = await readFile(new URL("../movies.html", import.meta.url), "utf8");
 const libraryPage = await readFile(new URL("../licensed-library.html", import.meta.url), "utf8");
 const videosPage = await readFile(new URL("../videos.html", import.meta.url), "utf8");
+const foreignPage = await readFile(new URL("../foreign-movies.html", import.meta.url), "utf8");
 
 // Execute the real path and approval validators from the production page,
 // rather than merely checking that selected source-code strings exist.
@@ -61,7 +62,7 @@ test("legacy movies page routes to the internal library and never embeds externa
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
   const ids = catalog.categories.map((category) => category.id);
-  for (const id of ["short-videos", "western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
+  for (const id of ["foreign-films", "short-videos", "western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
     assert.ok(ids.includes(id), "missing category: " + id);
   }
   assert.deepEqual(catalog.items, [], "catalog must not invent unlicensed titles");
@@ -70,6 +71,14 @@ test("the rights-gated catalog defines requested sections and starts empty", () 
 
 test("the separate rights-gated library has no external viewing providers or iframe embeds", () => {
   assert.doesNotMatch(libraryPage, /<iframe|youtube\.com|archive\.org|video\.blender\.org|wikimedia\.org|commons\.wikimedia/i);
+});
+
+test("foreign feature films require complete films and the full rights-gated catalog route", () => {
+  assert.ok(catalog.categories.some((category) => category.id === "foreign-films"));
+  assert.match(libraryPage, /foreign-films/);
+  assert.match(foreignPage, /licensed-library\.html\?category=foreign-films/);
+  assert.match(foreignPage, /curated-collections\.html/);
+  assert.match(libraryPage, /durationMinutes>=60/);
 });
 
 test("production path validator accepts only canonical same-origin /media paths", () => {
