@@ -8,6 +8,7 @@ const CATEGORY_TERMS = {
   nature: " AND (subject:nature OR subject:wildlife OR title:nature)",
   wildlife: " AND (subject:wildlife OR subject:animals OR subject:zoology OR title:wildlife)",
   ocean: " AND (subject:ocean OR subject:marine OR subject:underwater OR subject:sea OR title:ocean)",
+  tuna: " AND (subject:tuna OR subject:fishing OR subject:fisheries OR title:tuna)",
   "true-stories": " AND (subject:biography OR subject:history OR subject:survival OR title:story)",
   survival: " AND (subject:survival OR subject:rescue OR subject:disaster OR title:survival)",
   environment: " AND (subject:environment OR subject:ecology OR subject:climate OR title:environment)",
