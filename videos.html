@@ -1,207 +1,59 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090707">
-<meta name="description" content="مختارات فيديو سينمائية ووثائقية عن الطبيعة والعلوم والكون من NOKHBA CINEMA">
-<title>الفيديوهات | NOKHBA CINEMA</title>
-<link rel="stylesheet" href="style.css">
-
-<style>
-.videos-page {
-  width: min(1180px, 92%);
-  margin: auto;
-  padding-bottom: 65px;
-}
-.video-intro {
-  text-align: center;
-  padding: 55px 15px 35px;
-}
-.video-intro h1 {
-  color: #e0bd78;
-  font-size: clamp(2rem,5vw,3.5rem);
-  margin: 12px 0;
-}
-.video-intro p {
-  color: #c8c0b7;
-  line-height: 1.9;
-}
-.video-section {
-  margin: 35px 0;
-}
-.video-section h2 {
-  color: #e0bd78;
-  border-right: 3px solid #b58a49;
-  padding-right: 13px;
-  margin-bottom: 20px;
-}
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr));
-  gap: 22px;
-}
-.video-card {
-  background: #151110;
-  border: 1px solid #493722;
-  border-radius: 13px;
-  overflow: hidden;
-}
-.video-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-.video-frame iframe { display:none; }
-.video-placeholder{position:absolute;inset:0;display:grid;place-items:center;padding:22px;text-align:center;color:#e0bd78;background:radial-gradient(ellipse at center,#211a0d,#050505);line-height:2}
-.video-info {
-  padding: 17px;
-}
-.video-info h3 {
-  color: #f0d49b;
-  margin: 0 0 9px;
-  font-size: 1.1rem;
-}
-.video-info p {
-  color: #c5bbb0;
-  line-height: 1.8;
-  font-size: .92rem;
-}
-.video-source {
-  display: inline-block;
-  color: #e0bd78;
-  text-decoration: none;
-  border: 1px solid #80633b;
-  border-radius: 7px;
-  padding: 8px 13px;
-  margin-top: 5px;
-}
-.video-source:hover {
-  background: #352719;
-}
-.video-note {
-  color: #bdb3a7;
-  background: #171210;
-  border-right: 3px solid #b58a49;
-  padding: 15px;
-  line-height: 1.9;
-  margin-top: 35px;
-}
-</style>
+<meta name="description" content="قسم الفيديوهات القصيرة في NOKHBA CINEMA: الطبيعة والبحار والصيد والعلوم والكون، بمحتوى مرخص للتشغيل الداخلي.">
+<title>الفيديوهات القصيرة | NOKHBA CINEMA</title>
+<link rel="stylesheet" href="./style.css">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="نخبة سينما">
-
+<style>
+:root{color-scheme:dark;--gold:#e0bd78;--panel:#151110;--muted:#c8c0b7}
+*{box-sizing:border-box}body{margin:0;background:#090707;color:#f8f3e9;font-family:Cairo,Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1180px,92%);margin:auto}
+.topbar{padding:15px 0;border-bottom:1px solid #d5b16c44;background:#090807}
+.brand{display:flex;align-items:center;gap:10px;width:max-content}.brand img{width:42px;height:42px}.brand strong{display:block;color:#f6d887;font:900 20px Georgia,serif;letter-spacing:1px}.brand small{display:block;color:var(--gold);font:700 10px Georgia,serif;letter-spacing:3px}
+.nav{display:flex;gap:17px;overflow-x:auto;padding:12px 0 3px;white-space:nowrap;font-size:12px;color:#eee5d4}.nav a[aria-current=page]{color:var(--gold)}
+.hero{text-align:center;padding:55px 12px 40px;background:radial-gradient(ellipse at 50% 0,#392a13,#090707 72%)}
+.kicker{color:var(--gold);letter-spacing:2px;font-size:11px}.hero h1{font-size:clamp(32px,6vw,58px);color:#f1d18a;margin:12px 0}.hero p{max-width:780px;margin:auto;color:var(--muted);line-height:2}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-block;padding:11px 20px;border:1px solid #d5b16c;border-radius:26px;color:#f3d27e;font-weight:700}.btn.primary{background:linear-gradient(115deg,#ffe18a,#d99b19 58%,#a76c0c);color:#130e04}
+main{padding-bottom:55px}.section{margin:30px 0}.section h2{color:#e0bd78;border-right:3px solid #b58a49;padding-right:13px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px}
+.tile{padding:19px;border:1px solid #493722;border-radius:12px;background:linear-gradient(145deg,#1a150d,#0b0a09);min-height:130px}
+.tile h3{margin:0 0 8px;color:#f0d49b;font-size:17px}.tile p{margin:0;color:#c5bbb0;font-size:13px;line-height:1.9}
+.empty{margin:24px 0;padding:30px 20px;text-align:center;border:1px dashed #b9945577;border-radius:13px;background:#100e0b}
+.empty strong{display:block;color:#f2d99f;font-size:21px;margin-bottom:8px}.empty p{max-width:700px;margin:0 auto;color:#c8c0b7;line-height:2;font-size:13px}
+.policy{margin:24px 0;padding:15px;border-right:3px solid #b58a49;background:#171210;color:#c8c0b7;line-height:2;font-size:12px}
+footer{border-top:1px solid #d5b16c35;padding:22px 0;color:#a79e8e;font-size:11px}
+@media(max-width:600px){.hero{padding-top:42px}.section h2{font-size:19px}.tile{min-height:0}}
+</style>
 </head>
-
 <body>
-
-<header class="topbar">
-  <a class="brand" href="index.html">
-    <img class="brand-symbol" src="film-strip-logo.svg"
-         alt="شعار نخبة" width="48" height="48">
-    <span class="brand-wordmark">
-      <strong>NOKHBA</strong>
-      <small>CINEMA</small>
-    </span>
-  </a>
-
-  <nav class="nokhba-library-nav" aria-label="التنقل بين مكتبات نخبة"><a href="./index.html">الرئيسية</a><a href="./movies.html">مكتبة الأفلام</a><a href="./foreign-movies.html">الأفلام الأجنبية</a><a href="./arabic-movies.html">الأفلام العربية</a><a href="./documentaries.html">الأفلام الوثائقية</a><a href="./universe.html">أسرار الكون وعظمة الخلق</a><a href="./videos.html" aria-current="page">مكتبة الفيديوهات</a><a href="./nature.html">الطبيعة والوثائقيات</a><a href="./science-fiction.html">الخيال العلمي</a><a href="./animation.html">الكرتون والأنمي</a><a href="./comedy.html">المسرح والكوميديا</a><a href="./islamic-heritage.html">التراث الإسلامي</a><a href="./posters.html">معرض الأفيشات</a><a href="./gallery.html">معرض النجوم</a><a href="./marketplace.html">سوق الأفلام</a><a href="./about.html">عن نخبة</a></nav>
-
-  <span class="edition">THE CINEMA EDITION <i>2026</i></span>
-</header>
-
-<main class="videos-page">
-
-  <section class="video-intro">
-    <span class="section-kicker">VIDEO COLLECTION</span>
-    <h1>عالم الفيديوهات</h1>
-    <p>
-      نافذتك لاكتشاف جمال الطبيعة وأسرار الكون وروائع العلم
-      من خلال مختارات مرئية مميزة.
-    </p>
-    <a class="text-link" href="index.html">
-      العودة إلى الصفحة الرئيسية ←
-    </a>
-  </section>
-
-  <section class="video-section">
-    <h2>مختارات من الطبيعة</h2>
-
-    <div class="video-grid">
-
-      <article class="video-card">
-        <div class="video-frame">
-          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
-        </div>
-        <div class="video-info">
-          <h3>مشاهد طبيعية مبهرة بدقة 4K</h3>
-          <p>
-            رحلة مرئية بين مشاهد الحياة البرية وروائع الطبيعة
-            من قناة BBC Earth الرسمية.
-          </p>
-          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
-        </div>
-      </article>
-
-      <article class="video-card">
-        <div class="video-frame">
-          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
-        </div>
-        <div class="video-info">
-          <h3>عجائب الحياة البرية</h3>
-          <p>
-            مجموعة مشاهد وثائقية عن عالم الحيوانات
-            من BBC Earth.
-          </p>
-          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <section class="video-section">
-    <h2>الأرض والفضاء والعلوم</h2>
-
-    <div class="video-grid">
-
-      <article class="video-card">
-        <div class="video-frame">
-          <div class="video-placeholder" role="img" aria-label="المشاهدة معلّقة حتى توثيق الحقوق">المشاهدة معلّقة حتى توثيق الحقوق ومصدر تشغيل داخلي معتمد</div>
-        </div>
-        <div class="video-info">
-          <h3>كوكب الأرض كما تراه NASA</h3>
-          <p>
-            مشاهد مميزة لكوكبنا من الفضاء، باستخدام
-            تقنيات ومهمات وكالة الفضاء الأمريكية.
-          </p>
-          <span class="video-source" aria-disabled="true">سيُتاح التشغيل داخل نخبة بعد توثيق الحقوق</span>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <div class="video-note">
-    <strong>رسالة نخبة سينما:</strong>
-    نحترم حقوق الملكية الفكرية. لن نعرض تشغيلًا من منصات خارجية أو روابط مشاهدة خارج الموقع.
-    ستظل المشاهدة معلّقة حتى توثيق الحقوق ومصدر يسمح بالتشغيل داخل نخبة.
-  </div>
-
+<header class="topbar"><div class="wrap">
+<a class="brand" href="./index.html"><img src="./film-strip-logo.svg" alt=""><span><strong>NOKHBA</strong><small>CINEMA</small></span></a>
+<nav class="nav" aria-label="التنقل بين مكتبات نخبة">
+<a href="./index.html">الرئيسية</a><a href="./movies.html">مكتبة الأفلام</a><a href="./documentaries.html">الوثائقيات</a><a href="./videos.html" aria-current="page">الفيديوهات القصيرة</a><a href="./nature.html">الطبيعة</a><a href="./universe.html">أسرار الكون وعظمة الخلق</a><a href="./animation.html">الكرتون والأنمي</a><a href="./marketplace.html">سوق الأفلام</a>
+</nav></div></header>
+<section class="hero"><div class="kicker">NOKHBA CINEMA · SHORT VIDEO COLLECTION</div>
+<h1>الفيديوهات القصيرة</h1>
+<p>مساحة للمقاطع المرئية المختارة التي تقل مدتها عن 60 دقيقة: لحظات من الطبيعة والبحار والصيد والحياة البرية والعلوم والفضاء والمعرفة. هذا القسم مستقل عن مكتبة الأفلام الطويلة.</p>
+<div class="actions"><a class="btn primary" href="./licensed-library.html?category=short-videos">تصفّح الفيديوهات القصيرة المعتمدة</a><a class="btn" href="./index.html">العودة للرئيسية</a></div>
+</section>
+<main class="wrap">
+<section class="section"><h2>أقسام الفيديوهات القصيرة</h2>
+<div class="grid">
+<article class="tile"><h3>🌊 البحار والمحيطات</h3><p>الشعاب المرجانية، الكائنات البحرية، أعماق البحار وحماية البيئة البحرية.</p></article>
+<article class="tile"><h3>🐟 صيد التونة والرحلات البحرية</h3><p>طرق الصيد التقليدية والصناعية، رحلات الصيادين، الموانئ، التفريغ والأسواق والاستدامة.</p></article>
+<article class="tile"><h3>🦁 الحياة البرية والطبيعة</h3><p>سلوك الحيوانات، الهجرة، الغابات، الصحارى والتوازن البيئي.</p></article>
+<article class="tile"><h3>🚀 الفضاء والكون</h3><p>الكواكب والنجوم والمجرات والاستكشافات العلمية ومشاهد الأرض من الفضاء.</p></article>
+<article class="tile"><h3>🔬 العلوم والاكتشافات</h3><p>تجارب وابتكارات وشرح مبسط للظواهر العلمية والتقنيات.</p></article>
+<article class="tile"><h3>📚 المعرفة والقصص الملهمة</h3><p>معلومات موثقة ولقطات تعليمية وقصص واقعية قصيرة ذات بداية ونهاية واضحتين.</p></article>
+</div></section>
+<section class="empty" role="status"><strong>نجهّز أول مجموعة من الفيديوهات القصيرة</strong><p>لا توجد مقاطع معتمدة منشورة في هذا القسم حتى الآن. ستظهر المقاطع بعد التحقق من المصدر والنسخة الكاملة والمدة وحقوق الاستضافة والتشغيل التجاري داخل الموقع، ثم حفظ الملف المصرح به على نطاق نخبة.</p></section>
+<div class="policy"><strong>سياسة نخبة:</strong> لا روابط مشاهدة خارجية ولا تضمين من منصات أخرى. لا يكفي أن يكون المقطع مجانياً أو قابلاً للتنزيل؛ يجب أن تسمح الحقوق صراحةً بالاستضافة والتشغيل التجاري داخل الموقع وفي مصر. تُراجع الموسيقى والصور والأشخاص والمواد الأرشيفية كلٌّ على حدة. لا تُعرض المقاطع غير المرخصة.</div>
 </main>
-
-<footer>
-  <span>© 2026 NOKHBA CINEMA</span>
-  <span>الثقة · الفن · احترام حقوق الصورة</span>
-  <a href="index.html">الرئيسية</a>
-</footer>
-
-<script src="i18n.js?v=20261121-2"></script>
-<script src="./pwa.js?v=1.0.0" defer></script>
-</body>
-</html>
+<footer><div class="wrap">© 2026 NOKHBA CINEMA · الثقة · المعرفة · احترام حقوق الصورة</div></footer>
+<script src="./i18n.js?v=20261225-short-videos"></script><script src="./pwa.js?v=1.0.0" defer></script>
+</body></html>
