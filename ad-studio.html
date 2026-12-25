@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090807">
+<meta name="description" content="NOKHBA AD STUDIO — استوديو احترافي لتصميم وإنتاج إعلانات الفيديو القصيرة.">
+<title>NOKHBA AD STUDIO | استوديو الإعلانات</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/nokhba-cinema.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#090807;--panel:#15120e;--panel2:#1d1811;--gold:#d6b36a;--gold2:#f4dca6;--ink:#100d08;--muted:#b9afa0;--line:#493923;--green:#9ed5ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#302314 0,#100d09 40%,var(--bg) 76%);color:#f7f0e5;font-family:Tahoma,Arial,sans-serif;line-height:1.75}a{color:inherit;text-decoration:none}
+.top{min-height:72px;padding:12px clamp(16px,5vw,64px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #443522;background:#0b0907eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{display:flex;align-items:center;gap:10px;color:var(--gold2);font-weight:900;letter-spacing:1.5px;font-size:21px}.brand small{display:block;color:#a99a80;font-size:10px;letter-spacing:4px;line-height:1.2}.nav{display:flex;gap:18px;color:#c8bdad;font-size:13px}.nav a:hover{color:var(--gold2)}
+.hero{max-width:1180px;margin:auto;padding:44px 22px 25px;text-align:center}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;font-weight:bold}.hero h1{font-size:clamp(29px,5vw,48px);line-height:1.3;margin:9px 0;color:var(--gold2)}.hero p{color:var(--muted);max-width:690px;margin:8px auto 0;font-size:14px}
+.wrap{max-width:1240px;margin:auto;padding:12px 20px 64px}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 24px}.step{border:1px solid var(--line);background:#17120c;border-radius:12px;padding:12px;text-align:center;color:#d9c9ad;font-size:12px}.step b{display:block;color:var(--gold);font-size:17px}
+.layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(320px,.88fr);gap:18px;align-items:start}.panel{background:linear-gradient(155deg,#1a1610,#100e0b);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,25px);box-shadow:0 15px 40px #0004;min-width:0}.panel h2{font-size:18px;color:var(--gold2);margin:0 0 5px}.sub{font-size:12px;color:var(--muted);margin:0 0 15px}.field{margin:13px 0}.field label{display:block;color:#e9d2a2;font-weight:bold;font-size:12px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid #55452f;background:#0b0a08;color:#fff7e9;border-radius:9px;padding:12px;font:inherit;font-size:13px;outline:none}.field textarea{min-height:76px;resize:vertical;line-height:1.8}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d6b36a22}.field small{display:block;color:#9f9689;font-size:11px;margin-top:5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.templates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.template{border:1px solid #51412c;background:#14100b;border-radius:10px;padding:10px 6px;color:#c9b99b;font:inherit;font-size:11px;cursor:pointer}.template span{display:block;font-size:19px;margin-bottom:2px}.template[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(140deg,#4a371c,#1c160e);color:#ffe8b6;box-shadow:inset 0 0 0 1px #d6b36a55}
+.btn{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-size:13px;font-weight:bold;cursor:pointer;transition:.18s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.gold{background:linear-gradient(120deg,#a67b38,#f1d18c);color:#181108}.dark{background:#292117;border:1px solid #765b32;color:#f3d9a5}.wide{width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions .btn{flex:1}
+.preview-panel{position:sticky;top:88px}.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.live{font-size:10px;color:var(--green);border:1px solid #35583d;border-radius:30px;padding:3px 9px}.stage{display:flex;justify-content:center;align-items:center;padding:14px;background:radial-gradient(ellipse,#302518,#090807 72%);border:1px solid #433521;border-radius:13px;min-height:320px}.stage canvas,.stage video{display:block;max-width:100%;max-height:520px;width:auto;height:auto;object-fit:contain;border-radius:8px;background:#080706;box-shadow:0 12px 30px #0009}.stage video{width:100%;max-height:520px}.status{margin-top:12px;background:#100e0b;border:1px solid #493923;border-radius:9px;padding:11px 13px;font-size:12px;color:#d7c6a8;min-height:48px}.status[data-state=success]{border-color:#315c40;color:#b4e2c0}.status[data-state=error]{border-color:#704038;color:#ffc1b4}.status[data-state=working]{border-color:#80633b;color:#f4dca6}.progress{height:6px;background:#33291c;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9b7134,#f1d18c);transition:width .15s}
+.preview-video{width:100%;margin-top:12px;background:#050505;border-radius:8px;display:none}.download{display:none;margin-top:12px;color:var(--gold2);text-align:center;font-size:13px;font-weight:bold}.note{font-size:11px;color:#9e9588;line-height:1.9;margin-top:14px}.legal{margin-top:20px;padding:14px;border-right:3px solid #9c783f;background:#1b160e;border-radius:8px;color:#cbbd9f;font-size:11px;line-height:1.9}.foot{text-align:center;border-top:1px solid #352a1b;padding:22px;color:#928879;font-size:11px}.foot strong{color:var(--gold)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.preview-panel{position:static;grid-row:1}.stage{min-height:240px}.stage canvas,.stage video{max-height:450px}}@media(max-width:520px){.top{justify-content:center;flex-wrap:wrap}.nav{width:100%;justify-content:center;gap:13px;font-size:11px}.steps{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.templates{grid-template-columns:repeat(2,1fr)}.wrap{padding-left:12px;padding-right:12px}.hero{padding-top:30px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="index.html"><span>✦</span><span>NOKHBA<small>AD STUDIO</small></span></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="movies.html">الأعمال</a><a href="about.html">عن نخبة</a></nav>
+</header>
+<section class="hero"><div class="eyebrow">NOKHBA CREATIVE COMMERCIALS</div><h1>استوديو نخبة للإعلانات</h1><p>اصنع إعلاناً تجارياً أنيقاً لمنتجك أو خدمتك. اختر الهوية البصرية، أضف صورك ورسالتك، وشاهد معاينة الفيديو قبل اعتماده.</p></section>
+<main class="wrap">
+<div class="steps"><div class="step"><b>01</b>بيانات النشاط</div><div class="step"><b>02</b>الهوية والتصميم</div><div class="step"><b>03</b>المعاينة والتصدير</div><div class="step"><b>04</b>مراجعة واعتماد</div></div>
+<div class="layout">
+<section class="panel">
+<h2>01 — تفاصيل الإعلان</h2><p class="sub">اكتب المعلومات التي تريد ظهورها في الإعلان. الحقول الأساسية قابلة للتعديل.</p>
+<div class="field"><label for="brand">اسم النشاط أو العلامة التجارية</label><input id="brand" maxlength="48" value="اسم علامتك التجارية" placeholder="مثال: متجر النخبة"></div>
+<div class="field"><label for="product">اسم المنتج أو الخدمة</label><input id="product" maxlength="65" placeholder="ما الذي تريد الإعلان عنه؟"></div>
+<div class="field"><label for="headline">العنوان الرئيسي الجاذب</label><input id="headline" maxlength="65" value="اختيارك الأفضل يبدأ من هنا" placeholder="اكتب العبارة الأقوى"></div>
+<div class="field"><label for="offer">العرض أو الميزة الأساسية</label><input id="offer" maxlength="75" placeholder="خصم خاص، جودة مميزة، توصيل سريع..."></div>
+<div class="field"><label for="benefits">ثلاث مميزات مختصرة</label><textarea id="benefits" maxlength="240" placeholder="جودة تستحق الثقة&#10;سعر يناسبك&#10;خدمة سريعة"></textarea><small>اكتب كل ميزة في سطر مستقل.</small></div>
+<div class="field"><label for="cta">دعوة العميل لاتخاذ إجراء</label><input id="cta" maxlength="55" value="اطلب الآن"></div>
+<div class="grid2"><div class="field"><label for="phone">رقم التواصل أو الموقع</label><input id="phone" maxlength="35" placeholder="رقم الهاتف / رابط المتجر"></div><div class="field"><label for="tagline">عبارة ختامية اختيارية</label><input id="tagline" maxlength="50" placeholder="يسعدنا خدمتك"></div></div>
+<hr style="border:0;border-top:1px solid #403321;margin:20px 0">
+<h2>02 — الهوية البصرية</h2><p class="sub">اختر معالجة تصميم تناسب شخصية علامتك التجارية.</p>
+<div class="templates" role="group" aria-label="قوالب الإعلان">
+<button class="template" type="button" data-template="luxury" aria-pressed="true"><span>✦</span>فخم ذهبي</button>
+<button class="template" type="button" data-template="bold" aria-pressed="false"><span>◈</span>جريء عصري</button>
+<button class="template" type="button" data-template="clean" aria-pressed="false"><span>◇</span>نظيف راقٍ</button>
+<button class="template" type="button" data-template="food" aria-pressed="false"><span>❖</span>طعام ومطاعم</button>
+</div>
+<div class="grid2">
+<div class="field"><label for="format">مقاس الإعلان</label><select id="format"><option value="vertical">رأسي 9:16 — Reels / Shorts</option><option value="square">مربع 1:1 — Instagram</option><option value="wide">أفقي 16:9 — YouTube</option></select></div>
+<div class="field"><label for="duration">مدة الإعلان</label><select id="duration"><option value="15">15 ثانية</option><option value="20" selected>20 ثانية</option><option value="30">30 ثانية</option></select></div>
+</div>
+<div class="grid2">
+<div class="field"><label for="accent">لون الهوية</label><select id="accent"><option value="gold">ذهبي فاخر</option><option value="blue">أزرق ملكي</option><option value="green">أخضر راقٍ</option><option value="rose">وردي أنيق</option><option value="white">أبيض وأسود</option></select></div>
+<div class="field"><label for="motion">حركة المشاهد</label><select id="motion"><option value="smooth">ناعمة وراقية</option><option value="dynamic">حيوية وسريعة</option><option value="calm">هادئة وفخمة</option></select></div>
+</div>
+<div class="field"><label for="logo">شعار النشاط (اختياري)</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>استخدم شعاراً تملكه أو لديك إذن باستخدامه.</small></div>
+<div class="field"><label for="photos">صور المنتج أو الخدمة (اختياري)</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>حتى 6 صور. صورك تبقى على جهازك ولا تُرفع إلى خادم.</small></div>
+<div class="field"><label for="music">موسيقى خلفية تملك حق استخدامها (اختياري)</label><input id="music" type="file" accept="audio/*"><small>تُدمج محلياً إذا دعم المتصفح مسار الصوت.</small></div>
+<div class="actions"><button class="btn dark" id="refresh" type="button">تحديث المعاينة</button><button class="btn gold" id="render" type="button">إنتاج فيديو المعاينة</button></div>
+</section>
+<aside class="panel preview-panel">
+<div class="preview-head"><div><h2>03 — شاشة المعاينة</h2><p class="sub" style="margin:3px 0 0">تصميم الإعلان قبل إخراج ملف الفيديو</p></div><span class="live">معاينة مباشرة</span></div>
+<div class="stage" id="stage"><canvas id="art" width="360" height="640"></canvas></div>
+<div class="status" id="status" role="status" aria-live="polite">عدّل بيانات الإعلان واختر القالب، وستتحدث المعاينة تلقائياً.</div>
+<div class="progress"><span id="bar"></span></div>
+<video id="result" class="preview-video" controls playsinline></video>
+<a class="download" id="download" download>⬇ تنزيل فيديو المعاينة بعلامة مائية</a>
+<button class="btn gold wide" id="export" type="button" style="margin-top:13px">إنتاج الفيديو ومعاينته</button>
+<p class="note">الملف الناتج فيديو موشن جرافيك إعلاني من تصميمات الاستوديو وصورك الاختيارية، وليس توليد مشاهد واقعية بالذكاء الاصطناعي. صيغة الملف يحددها دعم المتصفح؛ سيظهر نوعها قبل التنزيل.</p>
+<div class="legal">حقوق الاستخدام: أضف صوراً وشعارات وأصواتاً تملكها أو لديك ترخيص واضح لاستخدامها تجارياً. نسخة المعاينة تحمل علامة مائية. إزالة العلامة المائية وتسليم النسخة النهائية بعد الدفع تحتاجان تحققاً آمناً من جهة الخادم، ولم يتم تفعيل الدفع الآلي في هذه النسخة.</div>
+</aside>
+</div>
+</main>
+<footer class="foot"><strong>NOKHBA AD STUDIO</strong><br>الثقة · الإبداع · احترام الحقوق<br>© 2026 NOKHBA</footer>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),canvas=$("art"),ctx=canvas.getContext("2d"),status=$("status"),bar=$("bar"),result=$("result"),download=$("download");
+let template="luxury",photos=[],logo=null,urls=[],logoUrl=null,recording=false,videoUrl=null;
+const palettes={gold:{a:"#21180c",b:"#9d7131",c:"#f5d99a",d:"#fff4d7"},blue:{a:"#071526",b:"#14518c",c:"#8bd4ff",d:"#f1f8ff"},green:{a:"#071b16",b:"#17634d",c:"#a5e5c4",d:"#effff5"},rose:{a:"#28101b",b:"#9b4163",c:"#ffc1d5",d:"#fff0f5"},white:{a:"#090909",b:"#414141",c:"#f0f0f0",d:"#ffffff"}};
+function val(id,fallback=""){return $(id).value.trim()||fallback}
+function data(){return{brand:val("brand","علامتك التجارية"),product:val("product","منتج مميز"),headline:val("headline","اختيارك الأفضل يبدأ من هنا"),offer:val("offer","جودة تستحق الثقة"),benefits:val("benefits","جودة مميزة\nخدمة موثوقة\nاطلب الآن").split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,3),cta:val("cta","اطلب الآن"),phone:val("phone"),tagline:val("tagline"),duration:Number(val("duration","20")),format:val("format","vertical"),accent:val("accent","gold"),motion:val("motion","smooth")}}
+function size(){const f=val("format","vertical");return f==="wide"?[960,540]:f==="square"?[640,640]:[540,960]}
+function setCanvas(){const [w,h]=size();canvas.width=w;canvas.height=h;paint(0)}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function wrap(text,maxWidth,fontSize,maxLines=3){ctx.font="bold "+fontSize+"px Tahoma,Arial";const words=String(text||"").split(/\s+/);let lines=[],line="";for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>maxWidth&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines.slice(0,maxLines)}
+function drawText(text,y,size,color,maxWidth,lines=2){const w=canvas.width;ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";const list=wrap(text,maxWidth,size,lines),gap=size*1.35;list.forEach((line,i)=>ctx.fillText(line,w/2,y+(i-(list.length-1)/2)*gap,maxWidth));return y+list.length*gap}
+function cover(img,zoom=1){const w=canvas.width,h=canvas.height,scale=Math.max(w/img.width,h/img.height)*zoom,sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,0,0,w,h)}
+function paint(scene=0,progress=0){const d=data(),p=palettes[d.accent],w=canvas.width,h=canvas.height,wide=w>h,square=w===h,compact=wide||square;ctx.clearRect(0,0,w,h);
+const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,p.a);bg.addColorStop(1,p.b);
+if(photos.length){cover(photos[Math.min(photos.length-1,scene%photos.length)],1+progress*.07);ctx.fillStyle="rgba(5,5,5,.56)";ctx.fillRect(0,0,w,h)}else{ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);const glow=ctx.createRadialGradient(w*.5,h*.34,4,w*.5,h*.4,Math.max(w,h)*.7);glow.addColorStop(0,p.b);glow.addColorStop(1,"transparent");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)}
+const inset=w*.075;ctx.strokeStyle=p.c+"88";ctx.lineWidth=Math.max(1,w*.002);rounded(inset,inset,w-inset*2,h-inset*2,22);ctx.stroke();
+if(template==="luxury"){ctx.strokeStyle=p.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(w*.18,h*.2);ctx.lineTo(w*.82,h*.2);ctx.moveTo(w*.18,h*.8);ctx.lineTo(w*.82,h*.8);ctx.stroke();ctx.fillStyle=p.c;ctx.font="24px serif";ctx.textAlign="center";ctx.fillText("✦",w/2,h*.17)}
+if(template==="bold"){ctx.fillStyle=p.c;ctx.globalAlpha=.16;ctx.save();ctx.translate(w*.75,h*.5);ctx.rotate(-.45);ctx.fillRect(-w*.12,-h*.6,w*.24,h*1.2);ctx.restore();ctx.globalAlpha=1}
+if(template==="clean"){ctx.fillStyle="rgba(0,0,0,.25)";rounded(w*.08,h*.12,w*.84,h*.76,16);ctx.fill()}
+if(template==="food"){ctx.fillStyle=p.c;ctx.globalAlpha=.2;ctx.beginPath();ctx.arc(w*.5,h*.38,w*.31,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
+const yTop=compact?h*.18:h*.21;ctx.fillStyle=p.c;ctx.textAlign="center";ctx.direction="rtl";ctx.font="bold "+Math.round(w*.043)+"px Tahoma";ctx.fillText(d.brand,w/2,yTop,w*.78);
+if(logo){const max=w*.17;const ratio=Math.min(max/logo.width,max/logo.height,1);ctx.drawImage(logo,w/2-max*ratio/2,yTop+14,max*ratio,max*ratio)}
+const mainY=compact?h*.43:h*.43;drawText(scene===0?d.headline:scene===1?d.offer:scene===2?(d.benefits[0]||d.product):d.cta,mainY,w*.075,p.d,w*.82,2);
+if(scene===1){drawText(d.product,mainY+h*.1,w*.045,p.c,w*.8,2)}
+if(scene===2){drawText(d.benefits[1]||d.benefits[2]||"جودة وخدمة تستحق ثقتك",mainY+h*.1,w*.042,p.d,w*.82,2)}
+if(scene===3){drawText(d.cta,mainY+h*.1,w*.058,p.c,w*.82,1);if(d.phone)drawText(d.phone,mainY+h*.2,w*.036,p.d,w*.82,1)}
+const foot=d.tagline||"تجربة مختلفة... وثقة تدوم";ctx.fillStyle=p.d;ctx.globalAlpha=.9;ctx.font="bold "+Math.round(w*.029)+"px Tahoma";ctx.fillText(foot,w/2,h*.87,w*.8);ctx.globalAlpha=1;
+ctx.fillStyle="rgba(255,255,255,.68)";ctx.font="bold "+Math.round(w*.022)+"px Tahoma";ctx.fillText("NOKHBA AD STUDIO  •  PREVIEW",w/2,h*.94,w*.86);
+ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(0,h*.975,w,Math.max(2,h*.004));ctx.fillStyle=p.c;ctx.fillRect(0,h*.975,w*(scene+1)/4,Math.max(2,h*.004));
+}
+function message(text,state="idle"){status.textContent=text;status.dataset.state=state}
+function revoke(){if(videoUrl){URL.revokeObjectURL(videoUrl);videoUrl=null}result.removeAttribute("src");result.style.display="none";download.style.display="none";download.removeAttribute("href")}
+function clearImages(){urls.forEach(URL.revokeObjectURL);urls=[];photos=[];if(logoUrl){URL.revokeObjectURL(logoUrl);logoUrl=null}logo=null}
+function loadImage(file){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file);urls.push(u);const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=u})}
+async function loadAssets(){clearImages();const files=Array.from($("photos").files||[]).filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).slice(0,6);try{photos=await Promise.all(files.map(loadImage));const lf=$("logo").files?.[0];if(lf&&lf.type.startsWith("image/")){logoUrl=URL.createObjectURL(lf);logo=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=logoUrl})}message("تم تجهيز "+photos.length+" صورة"+(logo?" والشعار":"")+". بياناتك ما زالت على جهازك.","success");paint(0)}catch(e){clearImages();message("تعذر فتح أحد الملفات. استخدم صور JPG أو PNG أو WebP وجرب مرة أخرى.","error")}}
+function refresh(){revoke();setCanvas();message("تم تحديث التصميم. اضغط إنتاج فيديو المعاينة لإنشاء ملف قابل للتشغيل والتنزيل.","success")}
+async function makeVideo(){if(recording)return;if(!window.MediaRecorder||!canvas.captureStream){message("متصفح الهاتف لا يدعم تسجيل الفيديو من اللوحة. افتح الصفحة بأحدث Google Chrome.","error");return}
+recording=true;$("render").disabled=true;$("export").disabled=true;revoke();bar.style.width="0%";
+const d=data(),total=d.duration*1000,sceneMs=total/4,types=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];let mime=types.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){message("لم يعثر المتصفح على صيغة فيديو مدعومة للتسجيل.","error");recording=false;$("render").disabled=false;$("export").disabled=false;return}
+let audioCtx=null,audioEl=null,audioSrc=null,audioUrl=null,recorder=null,stream=null;
+try{stream=canvas.captureStream(30);const music=$("music").files?.[0];if(music){if(!music.type.startsWith("audio/"))throw Error("نوع ملف الصوت غير مدعوم.");audioUrl=URL.createObjectURL(music);audioEl=new Audio();audioEl.src=audioUrl;audioEl.loop=true;audioEl.volume=.7;await new Promise((resolve,reject)=>{audioEl.oncanplay=resolve;audioEl.onerror=()=>reject(Error("تعذر تحميل ملف الصوت."));audioEl.load();setTimeout(()=>reject(Error("انتهت مهلة تحميل الصوت.")),12000)});const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("المتصفح لا يدعم دمج الصوت.");audioCtx=new AC();audioSrc=audioCtx.createMediaElementSource(audioEl);const dest=audioCtx.createMediaStreamDestination();audioSrc.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioCtx.resume();await audioEl.play()}
+const chunks=[];recorder=new MediaRecorder(stream,{mimeType: mime,videoBitsPerSecond:5000000});recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error("توقف تسجيل الفيديو بسبب خطأ في المتصفح."))});recorder.start(250);
+const start=performance.now();let frame=0;await new Promise((resolve,reject)=>{function tick(now){try{const elapsed=Math.min(total,now-start),scene=Math.min(3,Math.floor(elapsed/sceneMs)),local=(elapsed-scene*sceneMs)/sceneMs;paint(scene,local);bar.style.width=(elapsed/total*100).toFixed(1)+"%";if(elapsed>=total){resolve();return}frame=requestAnimationFrame(tick)}catch(e){reject(e)}}frame=requestAnimationFrame(tick)});
+cancelAnimationFrame(frame);recorder.stop();await stopped;finalize(chunks,mime);message("اكتمل إنتاج المعاينة. شغّل الفيديو لمراجعته ثم نزّل نسخة المعاينة.","success");
+}catch(e){try{if(recorder&&recorder.state!=="inactive")recorder.stop()}catch{}message(e.message||"تعذر إنتاج الفيديو على هذا الجهاز. جرّب تقليل مدة الإعلان أو إزالة ملف الصوت.","error")}
+finally{cancelAnimationFrame(0);if(audioEl){audioEl.pause();audioEl.src=""}if(audioCtx)await audioCtx.close().catch(()=>{});if(audioUrl)URL.revokeObjectURL(audioUrl);if(stream)stream.getTracks().forEach(t=>t.stop());recording=false;$("render").disabled=false;$("export").disabled=false}
+}
+function finalize(chunks,mime){const blob=new Blob(chunks,{type:mime});if(!blob.size){message("لم ينتج المتصفح ملف فيديو صالحاً.","error");return}videoUrl=URL.createObjectURL(blob);result.src=videoUrl;result.style.display="block";result.load();const ext=mime.includes("mp4")?"mp4":"webm";download.href=videoUrl;download.download="NOKHBA-Ad-Preview."+ext;download.textContent="⬇ تنزيل معاينة الإعلان ("+ext.toUpperCase()+") بعلامة مائية";download.style.display="block";message("نوع الملف: "+ext.toUpperCase()+" — الحجم التقريبي: "+(blob.size/1024/1024).toFixed(1)+" ميجابايت.","success")}
+document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>{template=b.dataset.template;document.querySelectorAll("[data-template]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));refresh()}));
+["brand","product","headline","offer","benefits","cta","phone","tagline","format","duration","accent","motion"].forEach(id=>$(id).addEventListener("input",()=>{paint(0);revoke()}));
+$("photos").addEventListener("change",loadAssets);$("logo").addEventListener("change",loadAssets);$("refresh").addEventListener("click",refresh);$("render").addEventListener("click",makeVideo);$("export").addEventListener("click",makeVideo);
+setCanvas();paint(0);
+window.addEventListener("beforeunload",()=>{revoke();clearImages()});
+})();
+</script>
+<script src="./pwa.js?v=1.0.0" defer></script>
+</body>
+</html>
