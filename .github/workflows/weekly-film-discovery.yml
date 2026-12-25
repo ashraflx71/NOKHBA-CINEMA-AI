@@ -8,6 +8,9 @@ on:
       - scripts/discover-tuna-fisheries-candidates.mjs
       - scripts/discover-tuna-fisheries-candidates.test.mjs
       - scripts/probe-valkaama-media-source.mjs
+      - scripts/film-discovery-window.mjs
+      - scripts/film-discovery-window.test.mjs
+      - scripts/discover-archive-feature-candidates.test.mjs
       - .github/workflows/weekly-film-discovery.yml
   schedule:
     - cron: "15 5 * * *"
