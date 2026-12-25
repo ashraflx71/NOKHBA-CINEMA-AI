@@ -147,6 +147,10 @@ test("scans a topic-specific query and tags every candidate with its category", 
   };
   const candidates = await discoverCandidates({ category: "ocean", pages: 1, rows: 1, fetchImpl });
   assert.match(searchQuery, /subject:ocean/);
+  assert.match(searchQuery, /subject:whales/);
+  assert.match(searchQuery, /subject:dolphins/);
+  assert.match(searchQuery, /subject:coral/);
+  assert.match(searchQuery, /subject:deep sea/);
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].category, "ocean");
 });
