@@ -7,6 +7,7 @@ const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", imp
 const legacyPage = await readFile(new URL("../movies.html", import.meta.url), "utf8");
 const libraryPage = await readFile(new URL("../licensed-library.html", import.meta.url), "utf8");
 const videosPage = await readFile(new URL("../videos.html", import.meta.url), "utf8");
+const foreignPage = await readFile(new URL("../foreign-movies.html", import.meta.url), "utf8");
 
 // Execute the real path and approval validators from the production page,
 // rather than merely checking that selected source-code strings exist.
@@ -75,7 +76,8 @@ test("the separate rights-gated library has no external viewing providers or ifr
 test("foreign feature films require complete films and the full rights-gated catalog route", () => {
   assert.ok(catalog.categories.some((category) => category.id === "foreign-films"));
   assert.match(libraryPage, /foreign-films/);
-  assert.match(libraryPage, /licensed-library\.html/);
+  assert.match(foreignPage, /licensed-library\.html\?category=foreign-films/);
+  assert.match(foreignPage, /curated-collections\.html/);
   assert.match(libraryPage, /durationMinutes>=60/);
 });
 
