@@ -40,11 +40,11 @@ test("supports distinct documentary categories without accepting arbitrary filte
   assert.match(queries[1], /subject:ocean/);
   assert.match(queries[2], /subject:tuna/);
   assert.match(queries[2], /subject:fisheries/);
-  assert.match(queries[2], /subject:biography/);
-  assert.match(queries[3], /subject:survival/);
-  assert.match(queries[4], /subject:environment/);
-  assert.match(queries[5], /subject:history/);
-  assert.match(queries[6], /subject:science/);
+  assert.match(queries[3], /subject:biography/);
+  assert.match(queries[4], /subject:survival/);
+  assert.match(queries[5], /subject:environment/);
+  assert.match(queries[6], /subject:history/);
+  assert.match(queries[7], /subject:science/);
 });
 
 test("search rejects empty terms and unsupported categories without upstream calls", async () => {
