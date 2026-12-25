@@ -23,7 +23,7 @@ export function isCommerciallyShareableLicense(value) {
       license.hash
     ) return false;
 
-    const path = license.pathname.replace(/\\/+$/, "");
+    const path = license.pathname.replace(/\/+$/, "");
     return ALLOWED_LICENSE_PATHS.has(path);
   } catch {
     return false;
