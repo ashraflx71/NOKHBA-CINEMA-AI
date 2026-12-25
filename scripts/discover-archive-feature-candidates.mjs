@@ -127,16 +127,39 @@ async function mapLimit(items, concurrency, mapper) {
   return output;
 }
 
-async function archiveJson(url, fetchImpl) {
-  const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`Internet Archive returned HTTP ${response.status}`);
-  return response.json();
+const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504, 507]);
+
+async function archiveJson(url, fetchImpl, sleepImpl = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, { headers: { Accept: "application/json" } });
+      if (response.ok) return await response.json();
+      const error = new Error(`Internet Archive returned HTTP ${response.status}`);
+      error.status = response.status;
+      lastError = error;
+      if (!RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === 3) throw error;
+      const retryAfter = Number(response.headers?.get?.("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 10000)
+        : [1000, 2000, 4000][attempt];
+      await sleepImpl(delay);
+    } catch (error) {
+      lastError = error;
+      if (error.status && !RETRYABLE_HTTP_STATUSES.has(error.status)) throw error;
+      if (attempt === 3) throw error;
+      await sleepImpl([1000, 2000, 4000][attempt]);
+    }
+  }
+  throw lastError ?? new Error("Internet Archive request failed");
 }
 
-export async function discoverCandidateReport({ collection = "", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch } = {}) {
+export async function discoverCandidateReport({ collection = "", category = "all", startPage = 1, pages = 3, rows = 100, fetchImpl = fetch, sleepImpl } = {}) {
   const categoryConfig = DISCOVERY_CATEGORIES[category];
   if (!categoryConfig) throw new Error(`Unsupported discovery category: ${category}`);
   const results = [];
+  const scanErrors = [];
+  const metadataErrors = [];
   let totalFound = 0;
   let recordsScanned = 0;
   let pagesScanned = 0;
@@ -150,7 +173,13 @@ export async function discoverCandidateReport({ collection = "", category = "all
     search.searchParams.append("sort[]", "identifier asc");
     search.searchParams.set("page", String(page));
     search.searchParams.set("output", "json");
-    const searchData = await archiveJson(search, fetchImpl);
+    let searchData;
+    try {
+      searchData = await archiveJson(search, fetchImpl, sleepImpl);
+    } catch (error) {
+      scanErrors.push({ page, message: error.message });
+      break;
+    }
     const found = Number(searchData?.response?.numFound);
     if (Number.isFinite(found) && found >= 0) totalFound = Math.max(totalFound, found);
     const docs = searchData?.response?.docs ?? [];
@@ -161,13 +190,14 @@ export async function discoverCandidateReport({ collection = "", category = "all
     recordsScanned += validDocs.length;
     const pageResults = await mapLimit(validDocs, 8, async doc => {
       try {
-        const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl);
+        const metadata = await archiveJson(`${API}/metadata/${encodeURIComponent(doc.identifier)}`, fetchImpl, sleepImpl);
         const candidate = assessArchiveMetadata(doc.identifier, metadata, category);
         // Explicitly flagged sexual/adult metadata is excluded; all remaining titles still need human content review.
         if (candidate.inappropriateContentFlag || candidate.nonFilmFormatFlag) return null;
         return candidate.durationSeconds && candidate.videoFiles.length ? candidate : null;
-      } catch {
-        // Metadata failures are excluded and can never be treated as approvals.
+      } catch (error) {
+        // Metadata failures are counted and excluded; they can never be treated as approvals.
+        metadataErrors.push({ identifier: doc.identifier, message: error.message });
         return null;
       }
     });
@@ -179,7 +209,17 @@ export async function discoverCandidateReport({ collection = "", category = "all
     const totalUnavailable = !Number.isFinite(found);
     if (docs.length === 0 || reachedKnownEnd || (totalUnavailable && docs.length < rows)) break;
   }
-  return { category, totalFound, recordsScanned, pagesScanned, candidates: results };
+  return {
+    category,
+    totalFound,
+    recordsScanned,
+    pagesScanned,
+    candidates: results,
+    complete: scanErrors.length === 0 && metadataErrors.length === 0,
+    scanErrors,
+    metadataErrorCount: metadataErrors.length,
+    metadataErrors: metadataErrors.slice(0, 50),
+  };
 }
 
 export async function discoverCandidates(options = {}) {
@@ -204,6 +244,10 @@ async function main() {
   process.stdout.write(`${JSON.stringify({ generatedAt: new Date().toISOString(), source: API, startPage: Math.max(1, Number(value("--start-page", "1")) || 1), pages: Math.max(1, Math.min(20, Number(value("--pages", "3")) || 3)), rows: Math.max(1, Math.min(100, Number(value("--rows", "100")) || 100)), rule: "category-specific Archive search + 60+ minutes + downloadable video file; explicit sexual/adult metadata excluded; all remaining content and rights require human review",
     category: value("--category", "all"),
     archiveTotalFound: report.totalFound,
+    scanComplete: report.complete,
+    scanErrors: report.scanErrors,
+    metadataErrorCount: report.metadataErrorCount,
+    metadataErrors: report.metadataErrors,
     recordsInspected: report.recordsScanned,
     pagesScanned: report.pagesScanned,
     candidateCount: candidates.length, commerciallyLicensedMetadataCount: candidates.filter(item => item.licenseEligible).length, rightsDeclarationCount: candidates.filter(item => item.rightsDeclaration).length, candidates }, null, 2)}\n`);
