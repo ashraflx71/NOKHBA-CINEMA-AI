@@ -8,6 +8,9 @@ on:
       - scripts/discover-tuna-fisheries-candidates.mjs
       - scripts/discover-tuna-fisheries-candidates.test.mjs
       - scripts/probe-valkaama-media-source.mjs
+      - scripts/film-discovery-window.mjs
+      - scripts/film-discovery-window.test.mjs
+      - scripts/discover-archive-feature-candidates.test.mjs
       - .github/workflows/weekly-film-discovery.yml
   schedule:
     - cron: "15 5 * * *"
@@ -80,53 +83,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Calculate incremental page window
+      - name: Calculate deterministic daily page window
         id: scan_window
         env:
           REQUESTED_START_PAGE: ${{ inputs.start_page }}
           REQUESTED_CATEGORY: ${{ inputs.category }}
-        run: |
-          if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
-            # Use the UTC calendar day, not GITHUB_RUN_NUMBER: pushes and manual runs
-            # must not skip or advance the scheduled category/page rotation.
-            DAY_INDEX=$(( $(date -u +%s) / 86400 ))
-            SLOT=$(( DAY_INDEX % 17 ))
-            case "$SLOT" in
-              0) CATEGORY=feature-films ;;
-              1) CATEGORY=wildlife ;;
-              2) CATEGORY=ocean ;;
-              3) CATEGORY=action-adventure ;;
-              4) CATEGORY=animation ;;
-              5) CATEGORY=wildlife ;;
-              6) CATEGORY=ocean ;;
-              7) CATEGORY=arabic-films ;;
-              8) CATEGORY=family-animation ;;
-              9) CATEGORY=true-stories ;;
-              10) CATEGORY=wildlife ;;
-              11) CATEGORY=ocean ;;
-              12) CATEGORY=survival ;;
-              13) CATEGORY=environment ;;
-              14) CATEGORY=history ;;
-              15) CATEGORY=science ;;
-              16) CATEGORY=tuna-fisheries ;;
-            esac
-            PAGE_CYCLE=$(( DAY_INDEX / 17 ))
-            DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
-          else
-            CATEGORY="$REQUESTED_CATEGORY"
-            DEFAULT_START_PAGE=1
-          fi
-          if [ -n "$REQUESTED_START_PAGE" ]; then
-            if ! [[ "$REQUESTED_START_PAGE" =~ ^[1-9][0-9]{0,5}$ ]]; then
-              echo "start_page must be a positive integer no greater than 999999" >&2
-              exit 1
-            fi
-            START_PAGE="$REQUESTED_START_PAGE"
-          else
-            START_PAGE="$DEFAULT_START_PAGE"
-          fi
-          echo "category=$CATEGORY" >> "$GITHUB_OUTPUT"
-          echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
+        run: node scripts/film-discovery-window.mjs
 
       - name: Discover the next 2,000 Internet Archive records in the selected film category
         run: |
@@ -146,6 +108,9 @@ jobs:
             "# NOKHBA CINEMA — daily feature-film discovery",
             "",
             `- Topic: **${report.category}**`,
+            `- Scan complete: **${report.scanComplete ? "yes" : "NO — upstream service errors; partial report"}**`,
+            `- Metadata lookup errors: **${report.metadataErrorCount ?? 0}**`,
+            ...(report.scanErrors ?? []).map(error => `- Search page ${error.page} error: ${safe(error.message)}`),
             `- Pages scanned: **${report.startPage}–${report.startPage + report.pages - 1}** (${report.pages * report.rows} maximum records)`,
             `- Archive matches for this topic: **${report.archiveTotalFound}**`,
             `- Records inspected in this batch: **${report.recordsInspected}**`,
@@ -171,6 +136,9 @@ jobs:
             archiveTotalFound: report.archiveTotalFound,
             recordsInspected: report.recordsInspected,
             pagesScanned: report.pagesScanned,
+            scanComplete: report.scanComplete,
+            scanErrors: report.scanErrors,
+            metadataErrorCount: report.metadataErrorCount,
             candidateCount: report.candidateCount,
             commerciallyLicensedMetadataCount: report.commerciallyLicensedMetadataCount,
             rightsDeclarationCount: report.rightsDeclarationCount,
