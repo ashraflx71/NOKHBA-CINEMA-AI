@@ -52,6 +52,8 @@ jobs:
           node --check gateway/src/index.js
           node --check worker.mjs
           node --check scripts/discover-archive-feature-candidates.mjs
+          node --check scripts/discover-tuna-fisheries-candidates.mjs
+          node --check scripts/probe-valkaama-media-source.mjs
 
       - name: Run gateway security and routing tests
         run: node --test gateway/test/*.test.js
@@ -60,7 +62,7 @@ jobs:
         run: node --test scripts/archive-license-policy.test.mjs scripts/archive-worker.test.mjs
 
       - name: Test batch feature-film discovery filters
-        run: node --test scripts/discover-archive-feature-candidates.test.mjs
+        run: node --test scripts/discover-archive-feature-candidates.test.mjs scripts/discover-tuna-fisheries-candidates.test.mjs scripts/probe-valkaama-media-source.test.mjs
 
       - name: Test homepage Archive player bridge
         run: node --test scripts/cinema-player-bridge.test.mjs
