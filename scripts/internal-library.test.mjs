@@ -1,4 +1,4 @@
-import test from "node:test";
+import { before, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
@@ -12,13 +12,15 @@ const videosPage = await readFile(new URL("../videos.html", import.meta.url), "u
 // rather than merely checking that selected source-code strings exist.
 const safePathSource = libraryPage.split("\n").find((line) => line.trimStart().startsWith("const safePath="));
 const approvedSource = libraryPage.split("\n").find((line) => line.trimStart().startsWith("const approved="));
-assert.ok(safePathSource, "production safePath validator must exist");
-assert.ok(approvedSource, "production approved validator must exist");
 const validatorContext = {
   location: { origin: "https://nokhba.example" },
   URL,
 };
-vm.runInNewContext(`
+
+before(() => {
+  assert.ok(safePathSource, "production safePath validator must exist");
+  assert.ok(approvedSource, "production approved validator must exist");
+  vm.runInNewContext(`
   const categories = [
     {id:"western"},{id:"action-films"},{id:"arabic-films"},
     {id:"arabic-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
@@ -30,6 +32,7 @@ vm.runInNewContext(`
   globalThis.validatePath = safePath;
   globalThis.validateItem = approved;
 `, validatorContext);
+});
 const validFilm = () => ({
   id: "test-film",
   title: "اختبار فيلم",

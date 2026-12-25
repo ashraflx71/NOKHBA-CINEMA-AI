@@ -1,8 +1,12 @@
-const ALLOWED_LICENSE_PATHS = [
-  /^\/licenses\/(?:by|by-sa|by-nd)\/(?:1\.0|2\.0|2\.5|3\.0|4\.0)$/,
-  /^\/publicdomain\/zero\/1\.0$/,
-  /^\/publicdomain\/mark\/1\.0$/
-];
+const ALLOWED_LICENSE_PATHS = new Set([
+  ...["1.0", "2.0", "2.5", "3.0", "4.0"].flatMap(version => [
+    `/licenses/by/${version}`,
+    `/licenses/by-sa/${version}`,
+    `/licenses/by-nd/${version}`
+  ]),
+  "/publicdomain/zero/1.0",
+  "/publicdomain/mark/1.0"
+]);
 
 export function isCommerciallyShareableLicense(value) {
   if (typeof value !== "string" || value.length > 500) return false;
@@ -20,7 +24,7 @@ export function isCommerciallyShareableLicense(value) {
     ) return false;
 
     const path = license.pathname.replace(/\/+$/, "");
-    return ALLOWED_LICENSE_PATHS.some(pattern => pattern.test(path));
+    return ALLOWED_LICENSE_PATHS.has(path);
   } catch {
     return false;
   }
