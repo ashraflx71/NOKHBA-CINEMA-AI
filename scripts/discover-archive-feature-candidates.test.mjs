@@ -29,7 +29,10 @@ test("excludes obvious interviews, talks, panels, and events from film discovery
     "Epic Conversations with John Michael Boyer",
     "Full Megacast: City Council Meeting",
     "ندوة عن التاريخ المحلي",
-    "مقابلة تلفزيونية مع الكاتب"
+    "مقابلة تلفزيونية مع الكاتب",
+    "Dars Na7w - Ch.Mazid 16OCT2011",
+    "Arabic Lesson: Grammar Basics",
+    "درس نحو للمرحلة الثانوية"
   ]) {
     assert.equal(isNonFilmFormatMetadata({ title }), true, title);
     const result = assessArchiveMetadata("non-film-record", {
