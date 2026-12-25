@@ -4,10 +4,15 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
-const cacheVersion = source.match(/const CACHE_VERSION = ["\x27]([^"\x27]+)["\x27]/)?.[1];
-assert.ok(cacheVersion, "service worker cache version must be declared");
-const STATIC_CACHE = `nokhba-cinema-static-${cacheVersion}`;
-const PAGE_CACHE = `nokhba-cinema-pages-${cacheVersion}`;
+let cacheVersion;
+let STATIC_CACHE;
+let PAGE_CACHE;
+before(() => {
+  cacheVersion = source.match(/const CACHE_VERSION = ["\\x27]([^"\\x27]+)["\\x27]/)?.[1];
+  assert.ok(cacheVersion, "service worker cache version must be declared");
+  STATIC_CACHE = `nokhba-cinema-static-${cacheVersion}`;
+  PAGE_CACHE = `nokhba-cinema-pages-${cacheVersion}`;
+});
 const ORIGIN = "https://site.test";
 
 async function assertFetchResponse({ networkResponse, seeded, mode, url, expectedBody, expectedStatus = 200 }) {
