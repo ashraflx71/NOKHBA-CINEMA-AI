@@ -24,7 +24,7 @@ async function main() {
     pages,
     rows,
   });
-  process.stdout.write(`${JSON.stringify({
+  process.stdout.write(JSON.stringify({
     generatedAt: new Date().toISOString(),
     source: "https://archive.org",
     startPage,
@@ -39,12 +39,12 @@ async function main() {
     commerciallyLicensedMetadataCount: report.candidates.filter(item => item.licenseEligible).length,
     rightsDeclarationCount: report.candidates.filter(item => item.rightsDeclaration).length,
     candidates: report.candidates,
-  }, null, 2)}\\n`);
+  }, null, 2) + String.fromCharCode(10));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch(error => {
-    process.stderr.write(`${error.message}\\n`);
+    process.stderr.write(error.message + String.fromCharCode(10));
     process.exitCode = 1;
   });
 }
