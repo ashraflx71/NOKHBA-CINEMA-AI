@@ -5,6 +5,8 @@ on:
     branches: ["main", "feat/**", "feature/**"]
     paths:
       - scripts/discover-archive-feature-candidates.mjs
+      - scripts/discover-tuna-fisheries-candidates.mjs
+      - scripts/discover-tuna-fisheries-candidates.test.mjs
       - scripts/probe-valkaama-media-source.mjs
       - .github/workflows/weekly-film-discovery.yml
   schedule:
@@ -30,6 +32,7 @@ on:
           - environment
           - history
           - science
+          - tuna-fisheries
         default: auto
       start_page:
         description: "First Internet Archive page to scan (leave blank for the next scheduled batch)"
@@ -84,7 +87,7 @@ jobs:
           REQUESTED_CATEGORY: ${{ inputs.category }}
         run: |
           if [ -z "$REQUESTED_CATEGORY" ] || [ "$REQUESTED_CATEGORY" = "auto" ]; then
-            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 16 ))
+            SLOT=$(( (GITHUB_RUN_NUMBER - 1) % 17 ))
             case "$SLOT" in
               0) CATEGORY=feature-films ;;
               1) CATEGORY=wildlife ;;
@@ -102,8 +105,9 @@ jobs:
               13) CATEGORY=environment ;;
               14) CATEGORY=history ;;
               15) CATEGORY=science ;;
+              16) CATEGORY=tuna-fisheries ;;
             esac
-            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 16 ))
+            PAGE_CYCLE=$(( (GITHUB_RUN_NUMBER - 1) / 17 ))
             DEFAULT_START_PAGE=$(( PAGE_CYCLE * 20 + 1 ))
           else
             CATEGORY="$REQUESTED_CATEGORY"
@@ -122,7 +126,12 @@ jobs:
           echo "start_page=$START_PAGE" >> "$GITHUB_OUTPUT"
 
       - name: Discover the next 2,000 Internet Archive records in the selected film category
-        run: node scripts/discover-archive-feature-candidates.mjs --category "${{ steps.scan_window.outputs.category }}" --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
+        run: |
+          if [ "${{ steps.scan_window.outputs.category }}" = "tuna-fisheries" ]; then
+            node scripts/discover-tuna-fisheries-candidates.mjs --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
+          else
+            node scripts/discover-archive-feature-candidates.mjs --category "${{ steps.scan_window.outputs.category }}" --start-page "${{ steps.scan_window.outputs.start_page }}" --pages 20 --rows 100 > /tmp/film-candidates.json
+          fi
 
       - name: Add candidate report to workflow summary
         run: |
@@ -177,3 +186,12 @@ jobs:
             }))
           }, null, 2));
           NODE
+
+      - name: Preserve machine-readable candidate report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nokhba-film-candidates-${{ github.run_id }}
+          path: /tmp/film-candidates.json
+          if-no-files-found: warn
+          retention-days: 30
