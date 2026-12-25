@@ -160,6 +160,8 @@ export async function handleB2MediaRequest(request, env, fetchImpl = fetch) {
   const item = Array.isArray(catalog?.items)
     ? catalog.items.find((candidate) => candidate?.mediaPath === url.pathname)
     : null;
+  // Keep posters, subtitles, and locally hosted media on the static-assets path.
+  if (!item || !item.storageKey) return null;
   if (!approvedMediaItem(item, url.pathname)) {
     return new Response("Media is not approved for playback.", {
       status: 404,
