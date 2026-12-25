@@ -131,3 +131,10 @@ test("no catalogue page embeds or links to YouTube", () => {
   assert.doesNotMatch(videosPage, /youtube\.com|ytimg|<iframe/i);
   assert.match(videosPage, /المشاهدة معلّقة حتى توثيق الحقوق/);
 });
+
+test("comedy library never embeds or links to external viewing providers", async () => {
+  const comedyPage = await readFile(new URL("../comedy.html", import.meta.url), "utf8");
+  assert.doesNotMatch(comedyPage, /youtube|youtube-nocookie|shahid|workshopproduction|<iframe|<video/i);
+  assert.match(comedyPage, /لا توجد عروض معتمدة للمشاهدة الداخلية حالياً/);
+  assert.match(comedyPage, /licensed-library\.html/);
+});
