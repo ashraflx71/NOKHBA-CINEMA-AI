@@ -4,7 +4,7 @@ const API = "https://archive.org";
 const VIDEO_EXTENSIONS = new Set(["mp4", "m4v", "webm", "mkv", "mov", "avi", "ogv", "mpg", "mpeg", "ts"]);
 const CONTENT_METADATA_FIELDS = ["title", "description", "subject", "keywords", "collection", "genre", "notes", "comment"];
 
-const NON_FILM_FORMAT_PATTERN = /\b(?:interviews?|panel discussions?|forums?|webinars?|podcasts?|lectures?|seminars?|meetings?|conferences?|press conferences?|conversations?|town halls?|public hearings?|news broadcasts?|television programs?|full episodes?|megacasts?|library events?|lessons?|classes?|courses?|tutorials?|dars)\b|(?:ندوة|ندوات|مقابلة|مقابلات|حوار|حوارات|مؤتمر|مؤتمرات|محاضرة|محاضرات|جلسة نقاش|اجتماع|درس|دروس|شرح دروس)/i;
+const NON_FILM_FORMAT_PATTERN = /\b(?:interviews?|panel discussions?|forums?|webinars?|podcasts?|lectures?|seminars?|meetings?|conferences?|press conferences?|conversations?|town halls?|public hearings?|news broadcasts?|television programs?|full episodes?|megacasts?|library events?|lessons?|classes?|courses?|tutorials?|dars|film festivals?|festival ceremonies?|awards ceremonies?|award shows?|roundtables?)\b|(?:ندوة|ندوات|مقابلة|مقابلات|حوار|حوارات|مؤتمر|مؤتمرات|محاضرة|محاضرات|جلسة نقاش|اجتماع|درس|دروس|شرح دروس|مهرجان(?:ات)?|حفل(?:ات)? توزيع الجوائز)/i;
 
 export function isNonFilmFormatMetadata(metadata = {}) {
   const title = typeof metadata.title === "string" ? metadata.title : "";
