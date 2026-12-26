@@ -96,7 +96,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       ""
     );
   }
-  const markdown = lines.join("\\n");
+  const markdown = lines.join("\n");
   console.log(markdown);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const fs = await import("node:fs");
