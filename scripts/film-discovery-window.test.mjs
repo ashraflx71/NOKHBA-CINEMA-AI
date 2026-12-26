@@ -54,6 +54,8 @@ test("manual category and page overrides remain explicit and bounded", () => {
 });
 
 test("category rotation covers the intended 17 discovery slots", () => {
-  assert.equal(DAILY_DISCOVERY_CATEGORIES.length, 17);
+  assert.equal(DAILY_DISCOVERY_CATEGORIES.length, 19);
   assert.equal(DAILY_DISCOVERY_CATEGORIES[16], "tuna-fisheries");
+  assert.equal(DAILY_DISCOVERY_CATEGORIES[17], "universe-nature");
+  assert.equal(DAILY_DISCOVERY_CATEGORIES[18], "agriculture-food");
 });
