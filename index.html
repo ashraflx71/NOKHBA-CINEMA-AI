@@ -156,6 +156,17 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 #categories .category b{font-size:18px;text-shadow:0 2px 12px #000}
 #categories .category small{font-size:10px;text-shadow:0 2px 9px #000}
 @media(max-width:700px){.hero{min-height:570px}.hero-image{object-position:50% center;opacity:.65}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505e8 26%,#05050566 68%,#05050520 100%)}.hero-copy{width:100%;margin:0}.hero h1{font-size:clamp(40px,11vw,60px)}#categories .category:nth-child(1),#categories .category:nth-child(2),#categories .category:nth-child(3),#categories .category:nth-child(4),#categories .category:nth-child(5),#categories .category:nth-child(7),#categories .category:nth-child(8){min-height:170px}}
+
+/* Correct category artwork mapping to the visible category order */
+#categories .category:nth-child(1){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/foreign-films.svg')}
+#categories .category:nth-child(2),#categories .category:nth-child(7){background-image:none;background-color:#0b0b0b}
+#categories .category:nth-child(3){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/arabic-cinema.svg')}
+#categories .category:nth-child(4){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/kids-world.svg')}
+#categories .category:nth-child(5){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/theatre.svg')}
+#categories .category:nth-child(6){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/universe.svg')}
+#categories .category:nth-child(8){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/true-stories.svg')}
+#categories .category:nth-child(9){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/turkish-series.svg')}
+#categories .category:nth-child(2):before,#categories .category:nth-child(7):before{display:grid}
 </style>
 </head>
 <body>
