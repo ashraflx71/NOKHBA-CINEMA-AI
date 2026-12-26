@@ -61,7 +61,16 @@ test("filters real-world civic, library, symposium, and broadcast-event records 
     "Albany Hill Community Walk",
     "Town of Apple Valley's 2023 Wildlife Presentation",
     "Pricing The Planet (2015) Ep 1 : ALJAZ : October 6, 2017 11:00pm-12:00am AST",
-    "جلسة عادية لمجلس محلي"
+    "جلسة عادية لمجلس محلي",
+    "Berwick Public Library - Wildlife Encounters 7/21/2023",
+    "Berwick Public Library • Corrie Ann Borges • Maine’s Winged Wonders",
+    '"Keep the Field in Broomfield" - Open Space Speaker Series - April 4, 2018',
+    "Dummerston Conservation Commission: Living with Black Bears",
+    "Putney Selectboard Mtg 10/24/18",
+    "Front Range Mountain Lion Research Presentation by Mat Alldredge",
+    "Public Information: Guilford - Beech Leaf Disease Community Awareness",
+    "Butter & Egg Days 2025: FULL PARADE",
+    "Energy Week: 3/15/18"
   ]) {
     assert.equal(isNonFilmFormatMetadata({ title }), true, title);
     const result = assessArchiveMetadata("event-record", {
@@ -74,7 +83,9 @@ test("filters real-world civic, library, symposium, and broadcast-event records 
   for (const title of [
     "Animal Planet 2015 Butterfly Discovery Channel Wildlife Animals Documentary",
     "Midway Atoll: Earth Day",
-    "The Last Adventure — Feature Film"
+    "The Last Adventure — Feature Film",
+    "Wildlife: A Complete Nature Documentary",
+    "The Public Library of Alexandria — A Historical Documentary"
   ]) {
     assert.equal(isNonFilmFormatMetadata({ title }), false, title);
   }
