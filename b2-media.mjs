@@ -38,7 +38,8 @@ function territoryAllowsRequest(territory, country) {
   if (allowed.some((entry) => ["worldwide", "world wide", "global", "all territories"].includes(entry))) {
     return true;
   }
-  const aliases = country === "EG" ? ["eg", "egypt"] : [country.toLowerCase()];
+  const countryNames = { EG: "egypt", SA: "saudi arabia", AE: "united arab emirates", US: "united states", GB: "united kingdom" };
+  const aliases = [country.toLowerCase(), countryNames[country]].filter(Boolean);
   return allowed.some((entry) => aliases.includes(entry));
 }
 
