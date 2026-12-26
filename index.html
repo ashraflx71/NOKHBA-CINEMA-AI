@@ -138,6 +138,25 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 @media(max-width:700px){.hero{min-height:590px}.hero:after{inset:8px}.cinema-promise{grid-template-columns:1fr;gap:9px;padding-top:14px}.promise-item{min-height:72px;padding:12px 14px}.promise-item small{font-size:10px}.hero-copy{padding-bottom:76px}}
 
 
+
+/* VISUAL HOMEPAGE REFRESH — image-led NOKHBA gold cinema edition */
+.hero{min-height:clamp(560px,66vw,740px);background:#050505}
+.hero-image{object-position:center center;opacity:.82;filter:brightness(.78) saturate(.9)}
+.hero:before{background:linear-gradient(270deg,#050505 0%,#050505e8 17%,#0505059c 43%,#05050518 100%),linear-gradient(0deg,#050505 0%,transparent 28%,#05050530 100%)}
+.hero-copy{width:min(650px,55%);margin-right:clamp(12px,4vw,65px)}
+#categories .category:nth-child(1),#categories .category:nth-child(2),#categories .category:nth-child(3),#categories .category:nth-child(4),#categories .category:nth-child(5),#categories .category:nth-child(6),#categories .category:nth-child(11),#categories .category:nth-child(12){min-height:205px;background-size:cover;background-position:center;background-repeat:no-repeat;border-color:#e7b83f99;box-shadow:inset 0 0 0 1px #e7b83f25,0 12px 28px #0009}
+#categories .category:nth-child(1){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/foreign-films.svg')}
+#categories .category:nth-child(2){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/true-stories.svg')}
+#categories .category:nth-child(3){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/theatre.svg')}
+#categories .category:nth-child(4){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/arabic-cinema.svg')}
+#categories .category:nth-child(5){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/turkish-series.svg')}
+#categories .category:nth-child(6){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/universe.svg')}
+#categories .category:nth-child(11){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/theatre.svg')}
+#categories .category:nth-child(12){background-image:linear-gradient(0deg,#050505f5 0%,#050505a8 42%,#05050508 100%),url('./assets/categories/kids-world.svg')}
+#categories .category:nth-child(1):before,#categories .category:nth-child(2):before,#categories .category:nth-child(3):before,#categories .category:nth-child(4):before,#categories .category:nth-child(5):before,#categories .category:nth-child(6):before,#categories .category:nth-child(11):before,#categories .category:nth-child(12):before{display:none}
+#categories .category b{font-size:18px;text-shadow:0 2px 12px #000}
+#categories .category small{font-size:10px;text-shadow:0 2px 9px #000}
+@media(max-width:700px){.hero{min-height:570px}.hero-image{object-position:50% center;opacity:.65}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505e8 26%,#05050566 68%,#05050520 100%)}.hero-copy{width:100%;margin:0}.hero h1{font-size:clamp(40px,11vw,60px)}#categories .category:nth-child(1),#categories .category:nth-child(2),#categories .category:nth-child(3),#categories .category:nth-child(4),#categories .category:nth-child(5),#categories .category:nth-child(6),#categories .category:nth-child(11),#categories .category:nth-child(12){min-height:170px}}
 </style>
 </head>
 <body>
@@ -150,7 +169,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 </div>
 <main>
 <section class="hero" aria-labelledby="hero-title">
-<img class="hero-image" src="./assets/nokhba-action-hero.svg" data-fallback="./assets/nokhba-action-hero.svg" onerror="this.onerror=null;this.src=this.dataset.fallback" alt="رسم توضيحي محلي بطابع الأكشن من تصميم نخبة سينما، وليس لقطة أصلية من فيلم" fetchpriority="high">
+<img class="hero-image" src="./nokhba-cinema-hero.jpg" alt="هوية نخبة سينما الذهبية برسوم سينمائية أصلية" fetchpriority="high">
 <div class="shell"><div class="hero-copy">
 <div class="kicker">NOKHBA CINEMA · عالم من الحكايات</div>
 <h1 id="hero-title">عالم من الأكشن<br><span>والمغامرة</span></h1>
