@@ -30,6 +30,18 @@ function safeMediaPath(value) {
     && !value.split("/").includes("..");
 }
 
+function territoryAllowsRequest(territory, country) {
+  if (typeof territory !== "string" || typeof country !== "string" || !/^[A-Z]{2}$/.test(country)) {
+    return false;
+  }
+  const allowed = territory.split(/[,;|]/).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+  if (allowed.some((entry) => ["worldwide", "world wide", "global", "all territories"].includes(entry))) {
+    return true;
+  }
+  const aliases = country === "EG" ? ["eg", "egypt"] : [country.toLowerCase()];
+  return allowed.some((entry) => aliases.includes(entry));
+}
+
 function approvedMediaItem(item, pathname) {
   const rights = item?.rights;
   return !!item
@@ -185,6 +197,12 @@ export async function handleB2MediaRequest(request, env, fetchImpl = fetch) {
       headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
     });
   }
+  if (!territoryAllowsRequest(item.rights.territory, request.cf?.country)) {
+    return new Response("Media is not licensed for this territory.", {
+      status: 403,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+    });
+  }
 
   try {
     const signed = await signedObjectRequest(config, item.storageKey, request.method, range);
@@ -205,4 +223,4 @@ export async function handleB2MediaRequest(request, env, fetchImpl = fetch) {
   }
 }
 
-export { approvedMediaItem, getB2Config, safeObjectKey };
+export { approvedMediaItem, getB2Config, safeObjectKey, territoryAllowsRequest };
