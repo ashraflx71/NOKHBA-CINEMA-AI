@@ -118,3 +118,11 @@ Do not convert a research lead into an approved catalogue item based only on a g
 - U.S. public-domain status does not automatically establish public-domain status in Egypt or every target territory. Record a territory-specific basis and review date for every title.
 - Even when a film image track is public domain, separately review soundtrack/music, restoration additions, subtitles, artwork, and donor/access terms for the exact master file.
 - Valkaama: Creative Commons' case study identifies the feature as 93 minutes and records its CC BY-SA 3.0 license. This confirms runtime suitability as a research lead, not final clearance. Keep it on RESEARCH HOLD until the exact full master, soundtrack, attribution package, territory and same-origin hosting rights are verified: https://wiki.creativecommons.org/Case_Studies/Valkaama
+
+
+## Separate short-films collection
+
+- Short films have their own `short-films` category, separate from short-form clips (`short-videos`).
+- A short film must be a complete work with a clear beginning and ending, a verified runtime below 60 minutes, and the same local-media, poster, attribution, audio, music, territory, and commercial-rights evidence required for every published title.
+- Trailers, excerpts, teasers, and social clips do not qualify as short films; they belong in a separately governed clips category only if their rights are verified.
+- The category may remain empty until a complete authorized master and all evidence are available.

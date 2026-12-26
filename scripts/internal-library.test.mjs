@@ -23,7 +23,7 @@ before(() => {
   assert.ok(approvedSource, "production approved validator must exist");
   vm.runInNewContext(`
   const categories = [
-    {id:"short-videos"},{id:"foreign-films"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
+    {id:"short-videos"},{id:"short-films"},{id:"foreign-films"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
     {id:"arabic-series"},{id:"turkish-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
   ];
   const allowedCategories = new Set(categories.map(c => c.id));
@@ -95,7 +95,7 @@ test("every published catalogue item has local media, local poster, and independ
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
   const ids = catalog.categories.map((category) => category.id);
-  for (const id of ["foreign-films", "short-videos", "western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
+  for (const id of ["foreign-films", "short-films", "short-videos", "western", "arabic-films", "arabic-series", "masr-theatre", "documentaries", "animation"]) {
     assert.ok(ids.includes(id), "missing category: " + id);
   }
   assert.deepEqual(catalog.items, [], "catalog must not invent unlicensed titles");
@@ -172,6 +172,20 @@ test("production approval validator rejects missing or incomplete rights and uns
   assert.equal(validatorContext.validateItem(null), false);
 });
 
+
+test("short films are a distinct complete-work category under 60 minutes", () => {
+  const item = validFilm();
+  item.category = "short-films";
+  item.durationMinutes = 12;
+  assert.equal(validatorContext.validateItem(item), true);
+  for (const duration of [0, 60, 90, 12.5, null]) {
+    const invalid = { ...item, durationMinutes: duration };
+    assert.equal(validatorContext.validateItem(invalid), false, "must reject short-film duration " + duration);
+  }
+  delete item.durationMinutes;
+  item.durationSeconds = 30;
+  assert.equal(validatorContext.validateItem(item), false, "short films require a verified whole-minute runtime");
+});
 
 test("short videos require a verified duration below 60 minutes and full commercial rights", () => {
   const item = validFilm();
