@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "work": {
+    "id": "valkaama-2010",
+    "title": "Valkaama",
+    "year": 2010,
+    "type": "feature-film",
+    "runtimeMinutes": 93,
+    "category": "foreign-films"
+  },
+  "review": {
+    "status": "candidate_not_approved",
+    "catalogEligible": false,
+    "playbackEligible": false,
+    "reviewedAt": "2026-12-26",
+    "reason": "The official film license is documented, but the complete media file has not been downloaded into NOKHBA-controlled storage, technically inspected, or tested for internal playback. No approved local media path exists.",
+    "blockers": [
+      "Obtain the official 720p or 1080p file into storage controlled by NOKHBA; do not stream from the source website.",
+      "Run FFprobe/FFmpeg against the complete downloaded file and record duration, codecs, streams, integrity, and audio/subtitle tracks.",
+      "Verify the exact soundtrack/version and preserve attribution for all included contributors.",
+      "Prepare and review Arabic subtitles only after confirming the applicable ShareAlike obligations.",
+      "Complete an attribution record and confirm the CC BY-SA 3.0 terms are presented with the work.",
+      "Test same-origin /media/ playback on desktop and mobile before any catalog entry."
+    ]
+  },
+  "rights": {
+    "workLicense": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "officialMoviePage": "https://www.valkaama.com/index.php?l=en&page=movie",
+    "officialHdDownloadsPage": "https://www.valkaama.com/index.php?l=en&page=valkaama",
+    "commercialUseAllowedByLicense": true,
+    "attributionRequired": true,
+    "adaptationsMustUseSameLicense": true,
+    "noAdditionalRestrictions": true,
+    "notes": [
+      "Commercial reuse is permitted by CC BY-SA 3.0, subject to attribution and ShareAlike conditions.",
+      "Do not place this work behind DRM or exclusive terms that restrict rights granted by the license.",
+      "A separate license is stated for pictures/poster assets: CC BY-ND 3.0. Do not reuse poster or artwork until the exact asset and its terms are reviewed separately.",
+      "The official HD page lists English, German, French, Italian, Korean, Polish, and Spanish subtitles; Arabic subtitles are not listed."
+    ]
+  },
+  "sourceMedia": {
+    "preferredQualityForInitialEvaluation": "720p",
+    "official720pUrl": "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_720p.mkv",
+    "official1080pUrl": "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv",
+    "720pBytesReportedByRangeProbe": 4562496236,
+    "1080pBytesReportedByRangeProbe": 7077186566,
+    "rangeProbeBytesReadPerQuality": 1024,
+    "fullFileDownloaded": false,
+    "localMediaPath": null
+  },
+  "catalog": {
+    "entryCreated": false,
+    "reason": "Rights and technical acceptance gates are not complete."
+  }
+}
