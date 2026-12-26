@@ -12,6 +12,7 @@ const approvedItem = () => ({
   id: "sample-feature",
   title: "Verified feature",
   mediaPath: "/media/sample-feature.mp4",
+  sourceRef: "https://rights.example/sample-feature",
   storageKey: "approved/sample-feature.mp4",
   rights: {
     status: "approved",
@@ -19,7 +20,10 @@ const approvedItem = () => ({
     reviewedAt: "2026-12-25",
     evidenceRef: "RIGHTS-TEST-001",
     territory: "Egypt",
-    commercialUse: true
+    commercialUse: true,
+    audioEvidenceRef: "AUDIO-001",
+    musicEvidenceRef: "MUSIC-001",
+    posterEvidenceRef: "POSTER-001"
   }
 });
 function envFor(item = approvedItem(), overrides = {}) {
@@ -52,6 +56,10 @@ test("rights gate requires approved commercial evidence and a safe object key", 
     (item) => { item.rights.status = "pending"; },
     (item) => { item.rights.commercialUse = false; },
     (item) => { item.rights.evidenceRef = ""; },
+    (item) => { item.sourceRef = ""; },
+    (item) => { item.rights.audioEvidenceRef = ""; },
+    (item) => { item.rights.musicEvidenceRef = ""; },
+    (item) => { item.rights.posterEvidenceRef = ""; },
     (item) => { item.storageKey = "../outside.mp4"; },
     (item) => { item.storageKey = "/absolute.mp4"; },
     (item) => { item.mediaPath = "/media/../secret.mp4"; }
@@ -61,6 +69,20 @@ test("rights gate requires approved commercial evidence and a safe object key", 
     mutate(item);
     assert.equal(approvedMediaItem(item, "/media/sample-feature.mp4"), false);
   }
+});
+
+test("action-film B2 streaming requires reviewed Arabic subtitle and adaptation evidence", () => {
+  const item = approvedItem();
+  item.category = "action-films";
+  assert.equal(approvedMediaItem(item, "/media/sample-feature.mp4"), false);
+  item.subtitlePath = "/media/sample-feature-ar.vtt";
+  item.subtitleLanguage = "ar";
+  item.subtitleStatus = "reviewed";
+  item.rights.adaptationsAllowed = true;
+  item.rights.subtitleEvidenceRef = "SUBTITLE-001";
+  assert.equal(approvedMediaItem(item, "/media/sample-feature.mp4"), true);
+  item.rights.subtitleEvidenceRef = "";
+  assert.equal(approvedMediaItem(item, "/media/sample-feature.mp4"), false);
 });
 
 test("GET streams the signed object through the same-origin route and forwards one byte range", async () => {

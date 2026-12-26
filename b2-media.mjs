@@ -43,7 +43,24 @@ function approvedMediaItem(item, pathname) {
     && typeof rights.reviewedAt === "string" && !Number.isNaN(Date.parse(rights.reviewedAt))
     && typeof rights.evidenceRef === "string" && rights.evidenceRef.trim().length > 0
     && typeof rights.territory === "string" && rights.territory.trim().length > 0
-    && rights.commercialUse === true;
+    && rights.commercialUse === true
+    && typeof item.sourceRef === "string" && item.sourceRef.trim().length > 0
+    && typeof rights.audioEvidenceRef === "string" && rights.audioEvidenceRef.trim().length > 0
+    && typeof rights.musicEvidenceRef === "string" && rights.musicEvidenceRef.trim().length > 0
+    && typeof rights.posterEvidenceRef === "string" && rights.posterEvidenceRef.trim().length > 0
+    && (item.category !== "action-films" || (
+      rights.adaptationsAllowed === true
+      && item.subtitleLanguage === "ar"
+      && item.subtitleStatus === "reviewed"
+      && safeMediaPath(item.subtitlePath)
+      && /\.vtt$/i.test(item.subtitlePath)
+      && typeof rights.subtitleEvidenceRef === "string"
+      && rights.subtitleEvidenceRef.trim().length > 0
+    ))
+    && (!item.subtitlePath || (
+      typeof rights.subtitleEvidenceRef === "string"
+      && rights.subtitleEvidenceRef.trim().length > 0
+    ));
 }
 
 function getB2Config(env) {

@@ -37,6 +37,9 @@ before(() => {
 const validFilm = () => ({
   id: "test-film",
   title: "اختبار فيلم",
+  description: "وصف اختباري لعمل مرخص",
+  language: "en",
+  sourceRef: "https://rights.example/test-film",
   category: "western",
   year: 1926,
   durationMinutes: 66,
@@ -48,7 +51,10 @@ const validFilm = () => ({
     reviewedAt: "2026-12-23",
     evidenceRef: "RIGHTS-REVIEW-001",
     territory: "Egypt",
-    commercialUse: true
+    commercialUse: true,
+    audioEvidenceRef: "AUDIO-TEST-001",
+    musicEvidenceRef: "MUSIC-TEST-001",
+    posterEvidenceRef: "POSTER-TEST-001"
   }
 });
 
@@ -138,6 +144,10 @@ test("production approval validator rejects missing or incomplete rights and uns
     (x) => { x.rights.evidenceRef = ""; },
     (x) => { x.rights.territory = ""; },
     (x) => { x.rights.commercialUse = false; },
+    (x) => { x.sourceRef = ""; },
+    (x) => { x.rights.audioEvidenceRef = ""; },
+    (x) => { x.rights.musicEvidenceRef = ""; },
+    (x) => { x.rights.posterEvidenceRef = ""; },
     (x) => { x.mediaPath = "https://outside.example/film.mp4"; },
     (x) => { x.posterPath = "/media/../private/poster.jpg"; },
     (x) => { x.durationMinutes = 59; },
@@ -183,6 +193,7 @@ test("action films require reviewed Arabic WebVTT subtitles on the same site", (
   item.subtitlePath = "/media/test-film-ar.vtt";
   assert.equal(validatorContext.validateItem(item), false, "subtitle rights must be explicit");
   item.rights.adaptationsAllowed = true;
+  item.rights.subtitleEvidenceRef = "SUBTITLE-TEST-001";
   assert.equal(validatorContext.validateItem(item), true);
   item.subtitlePath = "https://outside.example/subtitles.vtt";
   assert.equal(validatorContext.validateItem(item), false);
