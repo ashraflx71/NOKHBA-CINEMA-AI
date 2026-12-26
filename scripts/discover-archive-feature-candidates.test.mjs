@@ -24,7 +24,10 @@ test("excludes explicit sexual and adult-content metadata", () => {
 test("excludes obvious interviews, talks, panels, and events from film discovery", () => {
   for (const title of [
     "Journalist Interview with the Mayor",
+    "2015 Davis International Film Festival Ceremony",
+    "2016 Davis International Film Festival: Opening & Awards Ceremony",
     "Community Forum: Public Safety Panel",
+    "Film Festival Roundtable",
     "Library Events: Local History Lecture",
     "Epic Conversations with John Michael Boyer",
     "Full Megacast: City Council Meeting",
