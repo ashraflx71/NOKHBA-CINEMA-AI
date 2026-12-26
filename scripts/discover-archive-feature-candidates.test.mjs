@@ -49,6 +49,37 @@ test("excludes obvious interviews, talks, panels, and events from film discovery
   assert.equal(isNonFilmFormatMetadata({ title: "The Last Adventure — Feature Film" }), false);
 });
 
+
+test("filters real-world civic, library, symposium, and broadcast-event records seen in discovery batches", () => {
+  for (const title of [
+    "2016 Greater West Bloomfield Michigan Week",
+    "2018 Lake Oswego Reads: Polar Bears",
+    "2018 Montana Stream Access Law Symposium p3",
+    "36th Public Land Law Review #2",
+    "08-07-2018 Regular Session",
+    "Arlington Land Trust - May 14, 2024",
+    "Albany Hill Community Walk",
+    "Town of Apple Valley's 2023 Wildlife Presentation",
+    "Pricing The Planet (2015) Ep 1 : ALJAZ : October 6, 2017 11:00pm-12:00am AST",
+    "جلسة عادية لمجلس محلي"
+  ]) {
+    assert.equal(isNonFilmFormatMetadata({ title }), true, title);
+    const result = assessArchiveMetadata("event-record", {
+      metadata: { title, runtime: "1:20:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
+      files: [{ name: "recording.mp4", size: "1000000", format: "MPEG4" }]
+    });
+    assert.equal(result.status, "excluded-non-film-format");
+    assert.equal(result.approvedForPublication, false);
+  }
+  for (const title of [
+    "Animal Planet 2015 Butterfly Discovery Channel Wildlife Animals Documentary",
+    "Midway Atoll: Earth Day",
+    "The Last Adventure — Feature Film"
+  ]) {
+    assert.equal(isNonFilmFormatMetadata({ title }), false, title);
+  }
+});
+
 test("flags inappropriate titles as excluded and never approved", () => {
   const result = assessArchiveMetadata("adult-sample", {
     metadata: { title: "Erotic feature", runtime: "1:25:00", licenseurl: "https://creativecommons.org/licenses/by/4.0/" },
