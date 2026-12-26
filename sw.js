@@ -1,13 +1,15 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.1.2";
+const CACHE_VERSION = "v1.1.3";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./licensed-library.html",
+  "./library/catalog.json",
   "./assets/nokhba-action-hero.svg",
   "./assets/categories/foreign-films.svg",
   "./assets/categories/arabic-cinema.svg",
@@ -62,6 +64,13 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  // Stream video and byte-range requests directly; never place large media
+  // files or partial responses in the static application cache.
+  if (url.pathname.includes("/media/") || request.headers.has("range")) {
+    event.respondWith(fetch(request));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
