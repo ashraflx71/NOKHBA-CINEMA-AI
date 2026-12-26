@@ -1,6 +1,6 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import vm from "node:vm";
 
 const catalog = JSON.parse(await readFile(new URL("../library/catalog.json", import.meta.url), "utf8"));
@@ -58,6 +58,33 @@ test("legacy movies page routes to the internal library and never embeds externa
   assert.match(legacyPage, /لا روابط مشاهدة خارجية/);
   assert.doesNotMatch(legacyPage, /function playEmbedded|archive[.]org|video[.]blender[.]org|<iframe/i);
   assert.doesNotMatch(legacyPage, /youtube|ytimg|data-play-youtube|data-play-peertube/i);
+});
+
+test("every published catalogue item has local media, local poster, and independently recorded rights evidence", async () => {
+  for (const item of catalog.items) {
+    assert.equal(validatorContext.validateItem(item), true, "catalogue item must pass the production approval validator: " + item?.id);
+    assert.equal(typeof item.description, "string");
+    assert.ok(item.description.trim().length > 0, "published item needs a verified description");
+    assert.equal(typeof item.language, "string");
+    assert.ok(item.language.trim().length > 0, "published item needs a verified language");
+    assert.equal(typeof item.sourceRef, "string");
+    assert.ok(item.sourceRef.trim().length > 0, "published item needs an exact source reference");
+    assert.equal(typeof item.rights.audioEvidenceRef, "string");
+    assert.ok(item.rights.audioEvidenceRef.trim().length > 0, "audio rights need separate evidence");
+    assert.equal(typeof item.rights.musicEvidenceRef, "string");
+    assert.ok(item.rights.musicEvidenceRef.trim().length > 0, "music rights need separate evidence");
+    assert.equal(typeof item.rights.posterEvidenceRef, "string");
+    assert.ok(item.rights.posterEvidenceRef.trim().length > 0, "poster rights need separate evidence");
+    for (const path of [item.mediaPath, item.posterPath, ...(item.subtitlePath ? [item.subtitlePath] : [])]) {
+      assert.match(path, /^\/media\//, "published assets must be same-origin /media files");
+      const file = await stat(new URL("../" + path.slice(1), import.meta.url));
+      assert.ok(file.isFile() && file.size > 0, "published asset must exist and be non-empty: " + path);
+    }
+    if (item.subtitlePath) {
+      assert.equal(typeof item.rights.subtitleEvidenceRef, "string");
+      assert.ok(item.rights.subtitleEvidenceRef.trim().length > 0, "subtitle rights need separate evidence");
+    }
+  }
 });
 
 test("the rights-gated catalog defines requested sections and starts empty", () => {
