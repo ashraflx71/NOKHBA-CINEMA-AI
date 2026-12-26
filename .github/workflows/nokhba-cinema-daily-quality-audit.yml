@@ -65,6 +65,9 @@ jobs:
       - name: Test batch feature-film discovery filters
         run: node --test scripts/discover-archive-feature-candidates.test.mjs scripts/discover-tuna-fisheries-candidates.test.mjs scripts/probe-valkaama-media-source.test.mjs scripts/film-discovery-window.test.mjs
 
+      - name: Test rights-gated library, local media paths, and homepage artwork
+        run: node --test scripts/internal-library.test.mjs scripts/b2-media.test.mjs scripts/homepage-artwork.test.mjs
+
       - name: Test homepage Archive player bridge
         run: node --test scripts/cinema-player-bridge.test.mjs
 
