@@ -1,12 +1,16 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const VALKAAMA_SOURCE_URL = "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv";
+export const VALKAAMA_SOURCE_URLS = Object.freeze({
+  "1080p": "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv",
+  "720p": "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_720p.mkv"
+});
+export const VALKAAMA_SOURCE_URL = VALKAAMA_SOURCE_URLS["1080p"];
 
-export async function probeMediaSource(fetchImpl = fetch) {
+export async function probeMediaSource(fetchImpl = fetch, sourceUrl = VALKAAMA_SOURCE_URL) {
   let response;
   try {
-    response = await fetchImpl(VALKAAMA_SOURCE_URL, {
+    response = await fetchImpl(sourceUrl, {
       method: "GET",
       headers: {
         Range: "bytes=0-1023",
@@ -66,31 +70,37 @@ export async function probeMediaSource(fetchImpl = fetch) {
   }
 
   let finalHost = "unknown";
-  try { finalHost = new URL(response.url || VALKAAMA_SOURCE_URL).hostname; } catch {}
+  try { finalHost = new URL(response.url || sourceUrl).hostname; } catch {}
   return { ok: true, status: response.status, contentRange, totalBytes, contentType, finalHost, bytesRead };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const result = await probeMediaSource();
-  const size = result.totalBytes ? (result.totalBytes / (1024 * 1024)).toFixed(2) + " MiB (" + result.totalBytes + " bytes)" : "not established";
-  const lines = [
-    "## Valkaama official media source probe",
-    "",
-    "- Byte-range support: **" + (result.ok ? "PASS" : "NOT VERIFIED") + "**",
-    "- HTTP status: " + (result.status ?? "request error"),
-    "- Content-Range: " + (result.contentRange || "not provided"),
-    "- Reported file size: " + size,
-    "- Media type: " + (result.contentType || "unknown"),
-    "- Final host: " + (result.finalHost || "not established"),
-    "- Bytes read: " + (result.bytesRead ?? 0) + " (maximum requested: 1,024)",
-    "- Result: " + (result.reason || "A bounded range response was verified; the full film was not downloaded."),
-    ""
-  ];
-  const markdown = lines.join("\n");
+  const results = await Promise.all(Object.entries(VALKAAMA_SOURCE_URLS).map(async ([quality, url]) => ({
+    quality,
+    result: await probeMediaSource(fetch, url)
+  })));
+  const lines = ["## Valkaama official media source probes", ""];
+  for (const { quality, result } of results) {
+    const size = result.totalBytes ? (result.totalBytes / (1024 * 1024)).toFixed(2) + " MiB (" + result.totalBytes + " bytes)" : "not established";
+    lines.push(
+      "### " + quality,
+      "",
+      "- Byte-range support: **" + (result.ok ? "PASS" : "NOT VERIFIED") + "**",
+      "- HTTP status: " + (result.status ?? "request error"),
+      "- Content-Range: " + (result.contentRange || "not provided"),
+      "- Reported file size: " + size,
+      "- Media type: " + (result.contentType || "unknown"),
+      "- Final host: " + (result.finalHost || "not established"),
+      "- Bytes read: " + (result.bytesRead ?? 0) + " (maximum requested: 1,024)",
+      "- Result: " + (result.reason || "A bounded range response was verified; the full film was not downloaded."),
+      ""
+    );
+  }
+  const markdown = lines.join("\\n");
   console.log(markdown);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const fs = await import("node:fs");
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
   }
-  if (!result.ok) process.exitCode = 1;
+  if (results.some(({ result }) => !result.ok)) process.exitCode = 1;
 }
