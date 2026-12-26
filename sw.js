@@ -67,7 +67,7 @@ self.addEventListener("fetch", event => {
 
   // Stream video and byte-range requests directly; never place large media
   // files or partial responses in the static application cache.
-  if (url.pathname.includes("/media/") || request.headers.has("range")) {
+  if (url.pathname.includes("/media/") || request.headers?.has?.("range")) {
     event.respondWith(fetch(request));
     return;
   }
