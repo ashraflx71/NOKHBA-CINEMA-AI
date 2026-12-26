@@ -23,11 +23,11 @@ before(() => {
   assert.ok(approvedSource, "production approved validator must exist");
   vm.runInNewContext(`
   const categories = [
-    {id:"short-videos"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
+    {id:"short-videos"},{id:"foreign-films"},{id:"western"},{id:"action-films"},{id:"arabic-films"},
     {id:"arabic-series"},{id:"turkish-series"},{id:"masr-theatre"},{id:"documentaries"},{id:"animation"}
   ];
   const allowedCategories = new Set(categories.map(c => c.id));
-  const featureFilmCategories = new Set(["western","action-films","arabic-films","documentaries","animation"]);
+  const featureFilmCategories = new Set(["foreign-films","western","action-films","arabic-films","documentaries","animation"]);
   ${safePathSource}
   ${approvedSource}
   globalThis.validatePath = safePath;
@@ -134,6 +134,17 @@ test("production path validator accepts only canonical same-origin /media paths"
 
 test("production approval validator accepts a complete, documented feature-film record", () => {
   assert.equal(validatorContext.validateItem(validFilm()), true);
+});
+
+test("foreign feature films require a verified runtime of at least 60 minutes", () => {
+  const item = validFilm();
+  item.category = "foreign-films";
+  item.durationMinutes = 60;
+  assert.equal(validatorContext.validateItem(item), true);
+  item.durationMinutes = 59;
+  assert.equal(validatorContext.validateItem(item), false);
+  delete item.durationMinutes;
+  assert.equal(validatorContext.validateItem(item), false);
 });
 
 test("production approval validator rejects missing or incomplete rights and unsafe media", () => {
