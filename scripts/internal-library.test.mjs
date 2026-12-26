@@ -76,7 +76,7 @@ test("every published catalogue item has local media, local poster, and independ
     assert.equal(typeof item.rights.posterEvidenceRef, "string");
     assert.ok(item.rights.posterEvidenceRef.trim().length > 0, "poster rights need separate evidence");
     for (const path of [item.mediaPath, item.posterPath, ...(item.subtitlePath ? [item.subtitlePath] : [])]) {
-      assert.match(path, /^\\/media\\//, "published assets must be same-origin /media files");
+      assert.match(path, /^\/media\//, "published assets must be same-origin /media files");
       const file = await stat(new URL("../" + path.slice(1), import.meta.url));
       assert.ok(file.isFile() && file.size > 0, "published asset must exist and be non-empty: " + path);
     }
