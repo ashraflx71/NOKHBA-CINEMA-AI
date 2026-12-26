@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:#f8f3e9;font-family:Cairo,Arial,sans-se
 a{color:inherit;text-decoration:none}
 button,input{font:inherit}
 .shell{width:min(1540px,95%);margin:auto}
-.site-header{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line);background:#050505;position:relative;z-index:5;padding:10px 0}
+.site-header{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line);background:#050505;position:sticky;top:0;z-index:20;padding:10px 0;backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
 .brand-mark{width:54px;height:54px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 18px #e7b83f25}
 .brand-name b{display:block;font:900 24px Georgia,serif;letter-spacing:1.5px;line-height:1.05;color:#f6d887}
@@ -51,7 +51,11 @@ button,input{font:inherit}
 .hero-dots{position:absolute;bottom:18px;left:50%;display:flex;gap:9px;transform:translateX(-50%)}
 .hero-dots i{width:9px;height:9px;border-radius:50%;background:#777}
 .hero-dots i:first-child{background:var(--gold);box-shadow:0 0 12px var(--gold)}
-.section{padding:36px 0 20px}
+.section{padding:42px 0 24px}
+#categories{padding-top:48px}
+#categories .section-heading{margin-bottom:24px}
+#categories .section-heading h2{font-size:clamp(25px,3vw,36px)}
+#categories .section-heading p{font-size:13px}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:19px}
 .section-heading h2{margin:0;color:#f5d37d;font-size:clamp(22px,2.4vw,31px)}
 .section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
@@ -66,7 +70,14 @@ button,input{font:inherit}
 .film-meta h3{margin:4px 0;font-size:18px}
 .source-label{display:inline-block;margin:2px 0 7px;padding:3px 8px;border:1px solid #d5b16c88;border-radius:20px;color:#f3d27e;font-size:10px;font-weight:700}
 .film-meta p{margin:0;color:#bdb5a6;font-size:11px;line-height:1.8}
-.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.category{position:relative;min-height:178px;padding:18px 16px;justify-content:flex-end;gap:5px;border:1px solid #c99b3d88;border-radius:13px;background:radial-gradient(circle at 50% 22%,#49330f66 0,transparent 42%),linear-gradient(155deg,#19150d 0%,#090909 72%);box-shadow:inset 0 1px #fff1,0 9px 24px #0008}
+.category:before{content:"";position:absolute;top:18px;right:50%;transform:translateX(50%);width:64px;height:64px;display:grid;place-items:center;border:1px solid #e7b83f88;border-radius:50%;background:radial-gradient(circle,#2b210e,#080808 72%);color:#f4cf72;font-size:35px;line-height:1;box-shadow:0 0 25px #e7b83f20}
+.category:nth-child(1):before{content:"🎬"}.category:nth-child(2):before{content:"✦"}.category:nth-child(3):before{content:"📖"}.category:nth-child(4):before{content:"🎞"}.category:nth-child(5):before{content:"🌙"}.category:nth-child(6):before{content:"🌌"}.category:nth-child(7):before{content:"⚔"}.category:nth-child(8):before{content:"🧭"}.category:nth-child(9):before{content:"🚀"}.category:nth-child(10):before{content:"🌍"}.category:nth-child(11):before{content:"🎭"}.category:nth-child(12):before{content:"🐾"}.category:nth-child(13):before{content:"▶"}.category:nth-child(14):before{content:"📽"}.category:nth-child(15):before{content:"🌿"}.category:nth-child(16):before{content:"☪"}.category:nth-child(17):before{content:"✨"}.category:nth-child(18):before{content:"▣"}.category:nth-child(19):before{content:"⭐"}.category:nth-child(20):before{content:"◇"}
+.category b{position:relative;z-index:1;text-align:center;font-size:16px;line-height:1.7}
+.category small{position:relative;z-index:1;text-align:center;font-size:9px;color:#d4ad58;letter-spacing:1px}
+.category:after{content:"";position:absolute;inset:7px;border:1px solid #e7b83f20;border-radius:9px;pointer-events:none}
+.category:hover{transform:translateY(-5px);border-color:#ffe18a;background:radial-gradient(circle at 50% 22%,#75501477 0,transparent 46%),linear-gradient(155deg,#211908,#080808);box-shadow:0 15px 32px #d5a72d24}
 .category{min-height:115px;padding:18px;display:flex;flex-direction:column;justify-content:end;border:1px solid #d5b16c55;border-radius:9px;background:linear-gradient(140deg,#1a150b,#080808)}
 .category b{font-size:18px;color:#f3d27e}
 .category small{color:#c79a3c;letter-spacing:1.5px;font-size:10px}
@@ -74,9 +85,10 @@ button,input{font:inherit}
 .license-note a{color:var(--gold);text-decoration:underline}
 footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:11px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:1050px){.site-header{flex-wrap:wrap}.nav{order:3;width:100%;justify-content:center}.nav a{padding:8px 0 10px}.search{min-width:170px}.hero-copy{width:67%}.featured-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1150px){.categories{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1050px){.site-header{flex-wrap:wrap}.nav{order:3;width:100%;justify-content:flex-start}.nav a{padding:8px 0 10px}.search{min-width:170px}.hero-copy{width:67%}.featured-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.shell{width:92%}.site-header{gap:10px;padding:10px 0}.brand-mark{width:43px;height:43px;font-size:23px}.brand-name b{font-size:19px}.brand-name small{font-size:10px}.header-tools{margin-right:auto}.search{min-width:0;width:145px;padding:3px 8px}.search input{font-size:10px}.header-cta{font-size:10px;padding:8px 10px}.nav{justify-content:flex-start;overflow-x:auto;gap:22px;font-size:12px}.nav a{padding:8px 0 10px}.hero{min-height:560px;align-items:end}.hero-image{object-position:57% center}.hero:before{background:linear-gradient(0deg,#050505 0%,#050505eb 24%,#05050578 64%,#05050518 100%)}.hero-copy{width:100%;margin:0;padding:0 0 70px}.hero h1{font-size:clamp(43px,12vw,62px)}.hero p{font-size:14px;line-height:2}.btn{min-height:49px;padding:10px 20px;font-size:14px}.hero-note{font-size:8px;bottom:10px}.hero-dots{bottom:28px}.section{padding:29px 0 13px}.section-heading h2{font-size:21px}.section-heading p,.section-link{font-size:11px}.featured-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.film-meta{padding:10px}.film-meta h3{font-size:15px}
-.source-label{font-size:9px;padding:2px 7px}.film-meta p{font-size:10px}.film-meta small{font-size:9px}.categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category{min-height:95px;padding:13px}.category b{font-size:15px}.license-note{font-size:10px;margin:20px 0 30px}}
+.source-label{font-size:9px;padding:2px 7px}.film-meta p{font-size:10px}.film-meta small{font-size:9px}.categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category{min-height:148px;padding:14px 9px 12px}.category:before{top:13px;width:54px;height:54px;font-size:29px}.category b{font-size:14px}.category small{font-size:8px}.license-note{font-size:10px;margin:20px 0 30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 
 
@@ -182,7 +194,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 </section>
 
 <section class="section shell" id="categories" aria-labelledby="categories-title">
-<div class="section-heading"><div><h2 id="categories-title">اكتشف حسب النوع</h2><p>اختر بوابتك إلى عالم نخبة السينمائي</p></div></div>
+<div class="section-heading"><div><h2 id="categories-title">✦ اكتشف عوالم نخبة</h2><p>اختر بوابتك إلى عالم السينما والحكايات — كل قسم يقودك إلى مكتبته المتخصصة</p></div><a class="section-link" href="./movies.html">كل المكتبة ←</a></div>
 <div class="categories">
 <a class="category" href="./foreign-movies.html"><b>الأفلام الأجنبية</b><small>FOREIGN FILMS</small></a>
 <a class="category" href="./curated-collections.html"><b>اختيارات نخبة السينمائية</b><small>JET LI · HONG KONG · TREASURE · COMEDY</small></a>
