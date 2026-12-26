@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { probeMediaSource } from "./probe-valkaama-media-source.mjs";
+import { probeMediaSource, VALKAAMA_SOURCE_URLS } from "./probe-valkaama-media-source.mjs";
 
 test("accepts a bounded HTTP byte-range response and reads only the requested bytes", async () => {
   let request;
@@ -61,4 +61,22 @@ test("reports network failures without throwing", async () => {
   const result = await probeMediaSource(async () => { throw new Error("offline"); });
   assert.equal(result.ok, false);
   assert.match(result.reason, /offline/);
+});
+
+test("probes the official 720p source URL without downloading the full film", async () => {
+  let requestedUrl;
+  const result = await probeMediaSource(async (url, options) => {
+    requestedUrl = String(url);
+    assert.equal(options.headers.Range, "bytes=0-1023");
+    return new Response(new Uint8Array(1024), {
+      status: 206,
+      headers: {
+        "content-range": "bytes 0-1023/1234567890",
+        "content-type": "video/x-matroska"
+      }
+    });
+  }, VALKAAMA_SOURCE_URLS["720p"]);
+  assert.equal(requestedUrl, "https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_720p.mkv");
+  assert.equal(result.ok, true);
+  assert.equal(result.totalBytes, 1234567890);
 });
