@@ -17,12 +17,16 @@ const artworkByPosition = new Map([
 
 test("homepage category artwork matches the intended category order", async () => {
   for (const [position, filename] of artworkByPosition) {
-    const selector = new RegExp(
-      String.raw`#categories\\s+\\.category:nth-child\\(${position}\\)\\s*\\{[^}]*background-image:[^}]*url\\(['"]?\\./assets/categories/${filename.replace(".", "\\\\.")}['"]?\\)[^}]*\\}`
+    const selector = `#categories .category:nth-child(${position}){`;
+    assert.ok(homepage.includes(selector), `category selector must exist: ${selector}`);
+    const ruleStart = homepage.indexOf(selector);
+    const ruleEnd = homepage.indexOf("}", ruleStart);
+    const rule = homepage.slice(ruleStart, ruleEnd + 1);
+    assert.ok(
+      rule.includes(`url('./assets/categories/${filename}')`),
+      `category ${position} must use ${filename}`
     );
-    assert.match(homepage, selector, `category ${position} must use ${filename}`);
-    const asset = new URL(`../assets/categories/${filename}`, import.meta.url);
-    const info = await stat(asset);
+    const info = await stat(new URL(`../assets/categories/${filename}`, import.meta.url));
     assert.ok(info.isFile() && info.size > 0, `artwork asset must exist: ${filename}`);
     assert.ok(
       serviceWorker.includes(`./assets/categories/${filename}`),
@@ -31,12 +35,9 @@ test("homepage category artwork matches the intended category order", async () =
   }
 });
 
-test("categories without dedicated artwork do not receive a misleading film image", () => {
-  for (const position of [2, 7]) {
-    const rule = homepage.match(new RegExp(
-      String.raw`#categories\\s+\\.category:nth-child\\(${position}\\)[^\\{]*\\{([^}]*)\\}`
-    ));
-    assert.ok(rule, `category ${position} must have an explicit neutral fallback`);
-    assert.match(rule[1], /background-image:\\s*none/);
-  }
+test("categories without dedicated artwork keep a neutral fallback", () => {
+  assert.ok(
+    homepage.includes("#categories .category:nth-child(2),#categories .category:nth-child(7){background-image:none"),
+    "short-film and curated-collection cards must not reuse unrelated category artwork"
+  );
 });
