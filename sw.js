@@ -1,7 +1,7 @@
 "use strict";
 
 const CACHE_PREFIX = "nokhba-cinema";
-const CACHE_VERSION = "v1.1.1";
+const CACHE_VERSION = "v1.1.2";
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`;
 const PAGE_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`;
 
@@ -9,6 +9,13 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./assets/nokhba-action-hero.svg",
+  "./assets/categories/foreign-films.svg",
+  "./assets/categories/arabic-cinema.svg",
+  "./assets/categories/turkish-series.svg",
+  "./assets/categories/universe.svg",
+  "./assets/categories/kids-world.svg",
+  "./assets/categories/theatre.svg",
+  "./assets/categories/true-stories.svg",
   "./about.html",
   "./gallery.html",
   "./islamic-heritage.html",
