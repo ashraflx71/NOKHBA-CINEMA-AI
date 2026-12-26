@@ -15,16 +15,17 @@ const artworkByPosition = new Map([
   [9, "turkish-series.svg"]
 ]);
 
-test("homepage category artwork matches the intended category order", async () => {
+test("homepage category artwork matches the final CSS rule for each category", async () => {
   for (const [position, filename] of artworkByPosition) {
     const selector = `#categories .category:nth-child(${position}){`;
-    assert.ok(homepage.includes(selector), `category selector must exist: ${selector}`);
-    const ruleStart = homepage.indexOf(selector);
+    const ruleStart = homepage.lastIndexOf(selector);
+    assert.notEqual(ruleStart, -1, `category selector must exist: ${selector}`);
     const ruleEnd = homepage.indexOf("}", ruleStart);
+    assert.notEqual(ruleEnd, -1, `category CSS rule must close: ${selector}`);
     const rule = homepage.slice(ruleStart, ruleEnd + 1);
     assert.ok(
       rule.includes(`url('./assets/categories/${filename}')`),
-      `category ${position} must use ${filename}`
+      `category ${position} must use ${filename} in its final CSS rule`
     );
     const info = await stat(new URL(`../assets/categories/${filename}`, import.meta.url));
     assert.ok(info.isFile() && info.size > 0, `artwork asset must exist: ${filename}`);
