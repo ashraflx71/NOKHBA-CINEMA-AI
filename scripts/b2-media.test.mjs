@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleB2MediaRequest, approvedMediaItem, getB2Config } from "../b2-media.mjs";
+import { handleB2MediaRequest, approvedMediaItem, getB2Config, territoryAllowsRequest } from "../b2-media.mjs";
 
 const config = {
   B2_ENDPOINT: "https://s3.us-west-004.backblazeb2.com",
@@ -26,6 +26,11 @@ const approvedItem = () => ({
     posterEvidenceRef: "POSTER-001"
   }
 });
+function mediaRequest(url, init, country = "EG") {
+  const request = new Request(url, init);
+  if (country !== null) Object.defineProperty(request, "cf", { value: { country } });
+  return request;
+}
 function envFor(item = approvedItem(), overrides = {}) {
   return {
     ...config,
@@ -102,7 +107,7 @@ test("GET streams the signed object through the same-origin route and forwards o
       }
     });
   };
-  const request = new Request("https://cinema.example/media/sample-feature.mp4", {
+  const request = mediaRequest("https://cinema.example/media/sample-feature.mp4", {
     headers: { Range: "bytes=0-12" }
   });
   const response = await handleB2MediaRequest(request, envFor(), handlerFetch);
@@ -121,7 +126,7 @@ test("GET streams the signed object through the same-origin route and forwards o
 test("HEAD checks the same approved object without returning a response body", async () => {
   let method;
   const response = await handleB2MediaRequest(
-    new Request("https://cinema.example/media/sample-feature.mp4", { method: "HEAD" }),
+    mediaRequest("https://cinema.example/media/sample-feature.mp4", { method: "HEAD" }),
     envFor(),
     async (_url, init) => {
       method = init.method;
@@ -139,7 +144,7 @@ test("unapproved or unknown catalogue items never reach B2", async () => {
   const item = approvedItem();
   item.rights.status = "pending";
   const response = await handleB2MediaRequest(
-    new Request("https://cinema.example/media/sample-feature.mp4"),
+    mediaRequest("https://cinema.example/media/sample-feature.mp4"),
     envFor(item),
     async () => { upstreamCalls += 1; return new Response("should not run"); }
   );
@@ -151,7 +156,7 @@ test("invalid or multi-range requests are rejected before contacting storage", a
   let upstreamCalls = 0;
   for (const range of ["bytes=0-1,4-5", "bytes=abc", "bytes=-", "items=0-1"]) {
     const response = await handleB2MediaRequest(
-      new Request("https://cinema.example/media/sample-feature.mp4", { headers: { Range: range } }),
+      mediaRequest("https://cinema.example/media/sample-feature.mp4", { headers: { Range: range } }),
       envFor(),
       async () => { upstreamCalls += 1; return new Response(); }
     );
@@ -162,7 +167,7 @@ test("invalid or multi-range requests are rejected before contacting storage", a
 
 test("redirects from B2 are blocked and storage failures are hidden behind a generic response", async () => {
   const response = await handleB2MediaRequest(
-    new Request("https://cinema.example/media/sample-feature.mp4"),
+    mediaRequest("https://cinema.example/media/sample-feature.mp4"),
     envFor(),
     async () => new Response(null, { status: 302, headers: { Location: "https://outside.example/video" } })
   );
@@ -170,8 +175,37 @@ test("redirects from B2 are blocked and storage failures are hidden behind a gen
   assert.doesNotMatch(await response.text(), /outside\.example/);
 });
 
+
+test("territory declarations are enforced against Cloudflare country codes", () => {
+  assert.equal(territoryAllowsRequest("Egypt", "EG"), true);
+  assert.equal(territoryAllowsRequest("EG", "EG"), true);
+  assert.equal(territoryAllowsRequest("Egypt; Saudi Arabia", "EG"), true);
+  assert.equal(territoryAllowsRequest("Egypt; Saudi Arabia", "SA"), true);
+  assert.equal(territoryAllowsRequest("Egypt", "SA"), false);
+  assert.equal(territoryAllowsRequest("Worldwide", "SA"), true);
+  assert.equal(territoryAllowsRequest("Egypt", undefined), false);
+  assert.equal(territoryAllowsRequest("Egypt", "unknown"), false);
+});
+
+test("B2 playback is denied outside the licensed territory or when location is unavailable", async () => {
+  let upstreamCalls = 0;
+  const outside = await handleB2MediaRequest(
+    mediaRequest("https://cinema.example/media/sample-feature.mp4", undefined, "SA"),
+    envFor(),
+    async () => { upstreamCalls += 1; return new Response("should not run"); }
+  );
+  const unknown = await handleB2MediaRequest(
+    mediaRequest("https://cinema.example/media/sample-feature.mp4", undefined, null),
+    envFor(),
+    async () => { upstreamCalls += 1; return new Response("should not run"); }
+  );
+  assert.equal(outside.status, 403);
+  assert.equal(unknown.status, 403);
+  assert.equal(upstreamCalls, 0);
+});
+
 test("without B2 configuration the handler leaves local static assets untouched", async () => {
-  const request = new Request("https://cinema.example/media/local-test.mp4");
+  const request = mediaRequest("https://cinema.example/media/local-test.mp4");
   const response = await handleB2MediaRequest(request, {
     ASSETS: { fetch: async () => new Response("local asset") }
   }, async () => { throw new Error("B2 must not be called"); });
@@ -181,12 +215,12 @@ test("without B2 configuration the handler leaves local static assets untouched"
 test("poster, subtitle, and non-catalogue paths remain on static assets", async () => {
   let upstreamCalls = 0;
   const poster = await handleB2MediaRequest(
-    new Request("https://cinema.example/media/poster.jpg"),
+    mediaRequest("https://cinema.example/media/poster.jpg"),
     envFor(),
     async () => { upstreamCalls += 1; return new Response(); }
   );
   const subtitle = await handleB2MediaRequest(
-    new Request("https://cinema.example/media/sample-feature-ar.vtt"),
+    mediaRequest("https://cinema.example/media/sample-feature-ar.vtt"),
     envFor(),
     async () => { upstreamCalls += 1; return new Response(); }
   );
