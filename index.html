@@ -78,9 +78,9 @@ button,input{font:inherit}
 .category small{position:relative;z-index:1;text-align:center;font-size:9px;color:#d4ad58;letter-spacing:1px}
 .category:after{content:"";position:absolute;inset:7px;border:1px solid #e7b83f20;border-radius:9px;pointer-events:none}
 .category:hover{transform:translateY(-5px);border-color:#ffe18a;background:radial-gradient(circle at 50% 22%,#75501477 0,transparent 46%),linear-gradient(155deg,#211908,#080808);box-shadow:0 15px 32px #d5a72d24}
-.category{min-height:115px;padding:18px;display:flex;flex-direction:column;justify-content:end;border:1px solid #d5b16c55;border-radius:9px;background:linear-gradient(140deg,#1a150b,#080808)}
-.category b{font-size:18px;color:#f3d27e}
-.category small{color:#c79a3c;letter-spacing:1.5px;font-size:10px}
+.category{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+.category b{color:#f3d27e}
+.category small{color:#d4ad58}
 .license-note{padding:18px;border-right:3px solid var(--gold);background:#100e0a;color:#c9c0b0;font-size:11px;line-height:2;margin:28px 0 42px}
 .license-note a{color:var(--gold);text-decoration:underline}
 footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:11px}
@@ -131,7 +131,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#a79e8e;font-size:1
 .film-card img{background:linear-gradient(135deg,#201a0e,#080808)}
 .section-heading{padding-bottom:12px;border-bottom:1px solid #d5b16c35}
 .category{position:relative;overflow:hidden;transition:transform .2s,border-color .2s,background .2s}
-.category:after{content:"";position:absolute;inset:auto -20% -60% auto;width:150px;height:150px;border:1px solid #e7b83f22;border-radius:50%;box-shadow:0 0 0 16px #e7b83f08,0 0 0 32px #e7b83f05}
+.category:after{content:"";position:absolute;inset:7px;border:1px solid #e7b83f20;border-radius:9px;pointer-events:none}
+.category:before{z-index:0}
 .category:hover{transform:translateY(-3px);border-color:#e7b83f;background:linear-gradient(140deg,#241b0a,#080808)}
 .license-note{border-radius:0 8px 8px 0}
 @media(max-width:700px){.hero{min-height:590px}.hero:after{inset:8px}.cinema-promise{grid-template-columns:1fr;gap:9px;padding-top:14px}.promise-item{min-height:72px;padding:12px 14px}.promise-item small{font-size:10px}.hero-copy{padding-bottom:76px}}
