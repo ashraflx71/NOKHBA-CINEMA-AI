@@ -36,6 +36,8 @@ on:
           - history
           - science
           - tuna-fisheries
+          - universe-nature
+          - agriculture-food
         default: auto
       start_page:
         description: "First Internet Archive page to scan (leave blank for the next scheduled batch)"

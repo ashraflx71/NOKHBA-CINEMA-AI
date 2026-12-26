@@ -118,7 +118,7 @@ test("scans the requested page window deterministically and excludes flagged con
 
 test("provides bounded film and documentary categories with fixed Archive queries", () => {
   const filmCategories = ["all", "feature-films", "action-adventure", "animation", "arabic-films", "family-animation"];
-  const documentaryCategories = ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science"];
+  const documentaryCategories = ["wildlife", "ocean", "true-stories", "survival", "environment", "history", "science", "universe-nature", "agriculture-food"];
   for (const category of [...filmCategories, ...documentaryCategories]) {
     assert.equal(typeof DISCOVERY_CATEGORIES[category].query, "string");
     assert.ok(DISCOVERY_CATEGORIES[category].query.length > 0);

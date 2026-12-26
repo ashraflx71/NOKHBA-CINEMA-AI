@@ -23,14 +23,14 @@ test("advances one category per UTC calendar day without consuming extra pages",
   });
 });
 
-test("advances the page window only after a full 17-day category cycle", () => {
-  assert.deepEqual(getDailyDiscoveryWindow("2027-01-11T00:00:00Z"), {
-    dayIndex: 17,
+test("advances the page window only after a full 19-day category cycle", () => {
+  assert.deepEqual(getDailyDiscoveryWindow("2027-01-13T00:00:00Z"), {
+    dayIndex: 19,
     category: "feature-films",
     startPage: 21,
   });
-  assert.deepEqual(getDailyDiscoveryWindow("2027-01-28T00:00:00Z"), {
-    dayIndex: 34,
+  assert.deepEqual(getDailyDiscoveryWindow("2027-02-01T00:00:00Z"), {
+    dayIndex: 38,
     category: "feature-films",
     startPage: 41,
   });
@@ -54,6 +54,8 @@ test("manual category and page overrides remain explicit and bounded", () => {
 });
 
 test("category rotation covers the intended 17 discovery slots", () => {
-  assert.equal(DAILY_DISCOVERY_CATEGORIES.length, 17);
+  assert.equal(DAILY_DISCOVERY_CATEGORIES.length, 19);
   assert.equal(DAILY_DISCOVERY_CATEGORIES[16], "tuna-fisheries");
+  assert.equal(DAILY_DISCOVERY_CATEGORIES[17], "universe-nature");
+  assert.equal(DAILY_DISCOVERY_CATEGORIES[18], "agriculture-food");
 });
