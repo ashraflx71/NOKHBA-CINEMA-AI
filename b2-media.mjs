@@ -53,7 +53,7 @@ function approvedMediaItem(item, pathname) {
       && item.subtitleLanguage === "ar"
       && item.subtitleStatus === "reviewed"
       && safeMediaPath(item.subtitlePath)
-      && /\\.vtt$/i.test(item.subtitlePath)
+      && /\.vtt$/i.test(item.subtitlePath)
       && typeof rights.subtitleEvidenceRef === "string"
       && rights.subtitleEvidenceRef.trim().length > 0
     ))
