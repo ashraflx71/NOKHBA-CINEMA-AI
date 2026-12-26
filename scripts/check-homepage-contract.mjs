@@ -67,6 +67,20 @@ for (const page of libraryPages) {
   assert.ok(!/<style id=["']nokhba-library-navigation["']>/i.test(pageHtml),
     `${page} must not duplicate the shared navigation CSS inline.`);
 }
+
+const licensedLibrary = readFileSync("licensed-library.html", "utf8");
+const catalog = JSON.parse(readFileSync("library/catalog.json", "utf8"));
+const knowledgeCategories = ["science-tech","universe-nature","history-civilizations","faith-values","agriculture-food","industry-engineering","business-economy","health-safety","environment-society","family-education","marine-fisheries","true-stories"];
+for (const category of knowledgeCategories) {
+  assert.ok(catalog.categories.some(item => item.id === category), `Catalog must define educational category: ${category}`);
+  assert.ok(licensedLibrary.includes(`id:"${category}"`), `Library UI must expose educational category: ${category}`);
+  assert.ok(licensedLibrary.includes(`"${category}"`), `Category must pass rights-gated validation: ${category}`);
+}
+assert.match(licensedLibrary, /rights\.status==="approved"/, "Educational titles must retain explicit rights approval.");
+assert.match(licensedLibrary, /durationMinutes>=60/, "Educational feature films must retain the full-length gate.");
+assert.match(licensedLibrary, /safePath\(item\.mediaPath\)/, "Educational titles must use internal media playback.");
+assert.deepEqual(catalog.items, [], "No film title may be invented or published without a reviewed rights record.");
+
 const sharedStyles = readFileSync("style.css", "utf8");
 assert.match(sharedStyles, /\.nokhba-library-nav\s*\{/,
   "Shared library navigation styles must live in style.css.");
