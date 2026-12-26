@@ -18,6 +18,8 @@ export const DAILY_DISCOVERY_CATEGORIES = [
   "history",
   "science",
   "tuna-fisheries",
+  "universe-nature",
+  "agriculture-food",
 ];
 
 export const DISCOVERY_BASELINE_UTC = "2026-12-25";
@@ -43,7 +45,7 @@ export function resolveDiscoveryWindow({ category = "auto", startPage = "", now 
   if (requestedCategory === "auto") {
     resolved = getDailyDiscoveryWindow(now);
   } else {
-    const allowed = new Set(["all", "feature-films", "action-adventure", "animation", "arabic-films", "family-animation", "wildlife", "ocean", "true-stories", "survival", "environment", "history", "science", "tuna-fisheries"]);
+    const allowed = new Set(["all", "feature-films", "action-adventure", "animation", "arabic-films", "family-animation", "wildlife", "ocean", "true-stories", "survival", "environment", "history", "science", "tuna-fisheries", "universe-nature", "agriculture-food"]);
     if (!allowed.has(requestedCategory)) throw new Error(`Unsupported discovery category: ${requestedCategory}`);
     resolved = { category: requestedCategory, startPage: 1, dayIndex: null };
   }
