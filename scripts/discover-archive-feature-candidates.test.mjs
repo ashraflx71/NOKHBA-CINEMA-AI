@@ -70,7 +70,9 @@ test("filters real-world civic, library, symposium, and broadcast-event records 
     "Front Range Mountain Lion Research Presentation by Mat Alldredge",
     "Public Information: Guilford - Beech Leaf Disease Community Awareness",
     "Butter & Egg Days 2025: FULL PARADE",
-    "Energy Week: 3/15/18"
+    "Energy Week: 3/15/18",
+    "Gardening For Hot People (Episode 04) Save the Monarch, Save the World",
+    "The Need for a 2014 Water Bond - Local Perspectives"
   ]) {
     assert.equal(isNonFilmFormatMetadata({ title }), true, title);
     const result = assessArchiveMetadata("event-record", {
