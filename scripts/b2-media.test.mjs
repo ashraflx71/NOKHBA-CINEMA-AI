@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 import { handleB2MediaRequest, approvedMediaItem, getB2Config, territoryAllowsRequest } from "../b2-media.mjs";
 
 const config = {
@@ -26,6 +27,44 @@ const approvedItem = () => ({
     posterEvidenceRef: "POSTER-001"
   }
 });
+
+const crypto = webcrypto;
+const EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const encoder = new TextEncoder();
+const toHex = (bytes) => [...new Uint8Array(bytes)].map(value => value.toString(16).padStart(2, "0")).join("");
+async function digest(value) {
+  return toHex(await crypto.subtle.digest("SHA-256", encoder.encode(value)));
+}
+async function sign(key, value) {
+  const imported = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", imported, encoder.encode(value)));
+}
+async function independentlyVerifySigV4(url, init) {
+  const authorization = init.headers.get("Authorization");
+  const date = init.headers.get("x-amz-date");
+  const credential = authorization.match(/Credential=([^/]+)\/(\d{8})\/([^/]+)\/s3\/aws4_request/);
+  const signature = authorization.match(/Signature=([a-f0-9]{64})$/)?.[1];
+  assert.ok(credential && signature, "SigV4 authorization fields must be present");
+  const [, keyId, dateStamp, region] = credential;
+  assert.equal(keyId, config.B2_KEY_ID);
+  assert.equal(date.slice(0, 8), dateStamp);
+  const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+  const canonicalHeaders = "host:" + url.host + "\n"
+    + "x-amz-content-sha256:" + EMPTY_SHA256 + "\n"
+    + "x-amz-date:" + date + "\n";
+  const canonicalRequest = [
+    init.method, url.pathname, "", canonicalHeaders + signedHeaders, EMPTY_SHA256
+  ].join("\n");
+  const scope = dateStamp + "/" + region + "/s3/aws4_request";
+  const stringToSign = ["AWS4-HMAC-SHA256", date, scope, await digest(canonicalRequest)].join("\n");
+  const dateKey = await sign(encoder.encode("AWS4" + config.B2_APPLICATION_KEY), dateStamp);
+  const regionKey = await sign(dateKey, region);
+  const serviceKey = await sign(regionKey, "s3");
+  const signingKey = await sign(serviceKey, "aws4_request");
+  assert.equal(toHex(await sign(signingKey, stringToSign)), signature,
+    "Authorization signature must match an independently reconstructed AWS SigV4 canonical request");
+}
+
 function mediaRequest(url, init, country = "EG") {
   const request = new Request(url, init);
   if (country !== null) Object.defineProperty(request, "cf", { value: { country } });
@@ -117,6 +156,7 @@ test("GET streams the signed object through the same-origin route and forwards o
   assert.equal(upstreamUrl.pathname, "/nokhba-cinema-media/approved/sample-feature.mp4");
   assert.equal(upstreamInit.method, "GET");
   assert.equal(upstreamInit.headers.get("Range"), "bytes=0-12");
+  await independentlyVerifySigV4(upstreamUrl, upstreamInit);
   assert.match(upstreamInit.headers.get("Authorization"), /^AWS4-HMAC-SHA256 Credential=test-key-id\//);
   assert.equal(response.headers.get("Content-Range"), "bytes 0-12/100");
   assert.equal(response.headers.get("Accept-Ranges"), "bytes");
