@@ -114,8 +114,10 @@ async function signedObjectRequest(config, objectKey, method, range) {
     + "x-amz-content-sha256:" + EMPTY_SHA256 + "\n"
     + "x-amz-date:" + amzDate + "\n";
   const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+  // canonicalHeaders already ends with a newline; concatenate SignedHeaders directly
+  // so the canonical request contains no extra blank line before SignedHeaders.
   const canonicalRequest = [
-    method, canonicalUri, "", canonicalHeaders, signedHeaders, EMPTY_SHA256
+    method, canonicalUri, "", canonicalHeaders + signedHeaders, EMPTY_SHA256
   ].join("\n");
   const scope = dateStamp + "/" + config.region + "/s3/aws4_request";
   const stringToSign = [
