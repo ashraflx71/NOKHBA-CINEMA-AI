@@ -1,52 +1,5 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-30",
-  "items": [
-    {
-      "id": "valkaama",
-      "title": "Valkaama",
-      "type": "feature-film",
-      "category": "foreign-films",
-      "description": "دراما مستقلة عن رحلة ثلاثة أشخاص تتقاطع مصائرهم في شمال فنلندا.",
-      "year": 2010,
-      "yearEvidenceRef": "https://www.valkaama.com/index.php?id=31&l=en&page=about",
-      "durationMinutes": 93,
-      "durationStatus": "reported-by-Creative-Commons-case-study; not yet verified from a local full file",
-      "durationEvidenceRef": "https://wiki.creativecommons.org/Case_Studies/Valkaama",
-      "language": null,
-      "subtitleLanguages": [
-        "English",
-        "German",
-        "French",
-        "Italian",
-        "Korean",
-        "Polish",
-        "Spanish"
-      ],
-      "arabicSubtitles": "not listed on the official movie page",
-      "sourceRef": "https://www.valkaama.com/index.php?l=en&page=valkaama",
-      "mediaSource": "The official page lists 1080p and 720p server downloads; no file has been downloaded or locally verified.",
-      "mediaPath": null,
-      "posterSourceRef": "https://www.valkaama.com/index.php?l=en&page=valkaama",
-      "posterPath": null,
-      "rights": {
-        "status": "pending-verification",
-        "license": "Creative Commons Attribution-ShareAlike 3.0",
-        "filmEvidenceRef": "https://www.valkaama.com/index.php?page=movie",
-        "commercialUseEvidenceRef": "https://wiki.creativecommons.org/Case_Studies/Valkaama",
-        "audioEvidenceRef": "https://www.valkaama.com/index.php?page=music",
-        "musicEvidenceRef": "https://www.valkaama.com/index.php?page=music",
-        "posterEvidenceRef": null,
-        "territory": "Egypt",
-        "reviewedAt": "2026-12-30",
-        "pendingReasons": [
-          "لم يتم تنزيل ملف الفيلم الكامل من خادم صاحب الحقوق أو التحقق محلياً من سلامته ومدته.",
-          "الموقع الرسمي يذكر ترخيص الفيلم CC BY-SA 3.0 ويذكر تراخيص الموسيقى الثلاثة، لكن ترخيص ملف الملصق نفسه غير مثبت بصورة مستقلة.",
-          "لم يُثبت وجود ترجمة عربية؛ اللغات المدرجة رسمياً لا تشمل العربية.",
-          "يجب مطابقة نسخة الفيديو والصوت المحددة التي ستُستضاف مع أدلة الترخيص قبل اعتمادها."
-        ]
-      },
-      "publicationStatus": "not-published"
-    }
-  ]
+  "items": []
 }
