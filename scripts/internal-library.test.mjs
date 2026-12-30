@@ -241,7 +241,11 @@ test("comedy library never embeds or links to external viewing providers", async
 
 
 test("pending film candidates remain private and never enter the public catalogue", async () => {
-  const pending = JSON.parse(await readFile(new URL("../library/pending-review.json", import.meta.url), "utf8"));
+  const pending = JSON.parse(await readFile(new URL("../.github/rights-review/pending-review.json", import.meta.url), "utf8"));
+  const publicPending = JSON.parse(await readFile(new URL("../library/pending-review.json", import.meta.url), "utf8"));
+  const redirects = await readFile(new URL("../_redirects", import.meta.url), "utf8");
+  assert.match(redirects, /^\/.github\/\*\s+\/404\.html\s+302$/m);
+  assert.deepEqual(publicPending.items, [], "public pending-review feed must remain empty");
   assert.equal(pending.schemaVersion, 1);
   assert.ok(Array.isArray(pending.items));
   assert.ok(pending.items.length > 0);
