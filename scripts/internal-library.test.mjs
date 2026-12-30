@@ -238,3 +238,24 @@ test("comedy library never embeds or links to external viewing providers", async
   assert.match(comedyPage, /لا توجد عروض معتمدة للمشاهدة الداخلية حالياً/);
   assert.match(comedyPage, /licensed-library\.html/);
 });
+
+
+test("pending film candidates remain private and never enter the public catalogue", async () => {
+  const pending = JSON.parse(await readFile(new URL("../library/pending-review.json", import.meta.url), "utf8"));
+  assert.equal(pending.schemaVersion, 1);
+  assert.ok(Array.isArray(pending.items));
+  assert.ok(pending.items.length > 0);
+  for (const item of pending.items) {
+    assert.equal(item.publicationStatus, "not-published");
+    assert.equal(item.rights.status, "pending-verification");
+    assert.ok(item.rights.reviewedAt);
+    assert.ok(item.rights.filmEvidenceRef);
+    assert.ok(item.rights.audioEvidenceRef);
+    assert.ok(item.rights.musicEvidenceRef);
+    assert.ok(Array.isArray(item.rights.pendingReasons) && item.rights.pendingReasons.length > 0);
+    assert.equal(item.mediaPath, null, "unverified media must not have a public local path");
+    assert.equal(item.posterPath, null, "unverified poster must not have a public local path");
+    assert.ok(!catalog.items.some((published) => published.id === item.id), "pending item must stay out of the public catalogue");
+  }
+  assert.deepEqual(catalog.items, []);
+});
