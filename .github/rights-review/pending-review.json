@@ -47,6 +47,44 @@
         ]
       },
       "publicationStatus": "not-published"
+    },
+    {
+      "id": "sita-sings-the-blues",
+      "title": "Sita Sings the Blues",
+      "type": "feature-film",
+      "category": "animation",
+      "description": "فيلم رسوم متحركة موسيقي يعيد تقديم حكاية سيتا وراما إلى جانب سرد شخصي للمخرجة.",
+      "year": null,
+      "durationMinutes": 82,
+      "durationStatus": "reported by Open Knowledge Foundation; not verified from a local full file",
+      "durationEvidenceRef": "https://blog.okfn.org/2013/01/19/sitas-free-landmark-copyleft-animated-film-is-now-licensed-cc0/",
+      "language": null,
+      "subtitleLanguages": [],
+      "arabicSubtitles": "not verified",
+      "sourceRef": "https://www.sitasingstheblues.com/",
+      "mediaSource": "The rights holder's official site provides viewing information; no local master has been downloaded or verified.",
+      "mediaPath": null,
+      "posterSourceRef": null,
+      "posterPath": null,
+      "rights": {
+        "status": "pending-verification",
+        "license": "CC0 for the film as stated by Nina Paley on 2013-01-18; embedded songs are subject to separate restrictive licenses",
+        "filmEvidenceRef": "https://www.sitasingstheblues.com/license.html",
+        "commercialUseEvidenceRef": "https://www.sitasingstheblues.com/",
+        "audioEvidenceRef": "https://www.sitasingstheblues.com/license.html",
+        "musicEvidenceRef": "https://www.sitasingstheblues.com/license.html",
+        "subtitleEvidenceRef": null,
+        "posterEvidenceRef": null,
+        "territory": "Egypt",
+        "reviewedAt": "2026-12-31",
+        "pendingReasons": [
+          "الترخيص الرسمي يعلن CC0 للفيلم، لكنه يستثني أعمالاً موسيقية مضمّنة تخضع لتراخيص أكثر تقييداً؛ لا يوجد إثبات كافٍ لحق إعادة استضافة النسخة ذات الصوت الكامل رقمياً في مصر.",
+          "لم يُنزّل ملف فيديو كامل محلياً ولم تُتحقق سلامته أو مدته من الملف نفسه.",
+          "لم تُثبت حقوق صورة الملصق بصورة مستقلة.",
+          "لم تُثبت لغة النسخة أو وجود ترجمة عربية معتمدة."
+        ]
+      },
+      "publicationStatus": "not-published"
     }
   ]
 }
