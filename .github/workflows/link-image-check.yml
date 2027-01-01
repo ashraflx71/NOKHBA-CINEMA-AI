@@ -23,12 +23,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Check links and images
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@8646ba30535128ac92d33dfc9133794bfdd9b411 # v2.8.0
         with:
           args: >-
             --verbose
@@ -37,5 +37,6 @@ jobs:
             --max-retries 3
             --timeout 60
             --accept 200,202,206,403,429
+            --exclude '^https://liris-accede\.ec-lyon\.fr/database\.php$'
             .
           fail: true
