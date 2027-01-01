@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "items": [
     {
       "id": "valkaama",
@@ -82,6 +82,49 @@
           "لم يُنزّل ملف فيديو كامل محلياً ولم تُتحقق سلامته أو مدته من الملف نفسه.",
           "لم تُثبت حقوق صورة الملصق بصورة مستقلة.",
           "لم تُثبت لغة النسخة أو وجود ترجمة عربية معتمدة."
+        ]
+      },
+      "publicationStatus": "not-published"
+    },
+    {
+      "id": "the-cosmonaut",
+      "title": "The Cosmonaut",
+      "type": "feature-film",
+      "category": "science-fiction",
+      "description": "فيلم خيال علمي إسباني عن رائدي فضاء وصراع سباق الوصول إلى القمر، ثم عودة أحدهما إلى أرض تبدو خالية من البشر.",
+      "year": 2013,
+      "yearEvidenceRef": "https://sede.mcu.gob.es/CatalogoICAA/en-us/Peliculas/Detalle?Pelicula=83909",
+      "durationMinutes": null,
+      "durationStatus": "conflicting published runtimes; not verified from a local full file",
+      "durationEvidenceRefs": [
+        "https://sede.mcu.gob.es/CatalogoICAA/en-us/Peliculas/Detalle?Pelicula=39513",
+        "https://sede.mcu.gob.es/CatalogoICAA/en-us/Peliculas/Detalle?Pelicula=83909",
+        "https://www.filmlinc.org/films/the-cosmonaut/"
+      ],
+      "language": null,
+      "subtitleLanguages": [],
+      "arabicSubtitles": "not verified",
+      "sourceRef": "https://www.thecosmonaut.org/",
+      "mediaSource": "The official rights page states that the film and original audiovisual materials are CC BY-SA and commercially reusable; the current official downloads page does not expose a verified complete local master in this review.",
+      "mediaPath": null,
+      "posterSourceRef": "https://www.thecosmonaut.org/descargas/",
+      "posterPath": null,
+      "rights": {
+        "status": "pending-verification",
+        "license": "Creative Commons Attribution-ShareAlike (CC BY-SA), as stated by the official project rights page",
+        "filmEvidenceRef": "https://thecosmonaut.org/creative-commons/",
+        "commercialUseEvidenceRef": "https://thecosmonaut.org/creative-commons/",
+        "audioEvidenceRef": "https://thecosmonaut.org/creative-commons/",
+        "musicEvidenceRef": "https://thecosmonaut.org/creative-commons/",
+        "subtitleEvidenceRef": null,
+        "posterEvidenceRef": "https://thecosmonaut.org/creative-commons/",
+        "territory": "Egypt",
+        "reviewedAt": "2027-01-01",
+        "pendingReasons": [
+          "لم يُتحقق من ملف فيديو كامل متاح للتنزيل محلياً من مصدر صاحب الحقوق؛ صفحة التنزيلات الحالية تعرض مواداً مجانية محددة ولا تعرض ملف الفيلم الكامل بوضوح.",
+          "توجد مدد منشورة متعارضة (79 و93 و99 دقيقة)؛ لا تُعتمد مدة قبل فحص ملف النسخة الكاملة.",
+          "لم تُثبت لغة النسخة المختارة أو وجود ترجمة عربية من ملف محلي.",
+          "رغم تصريح صاحب المشروع بأن الفيلم والصوت الأصلي والملصقات ضمن CC BY-SA، لم تُطابق بعد ملفات النسخة المحددة وبيانات الإسناد المطلوبة قبل الاستضافة."
         ]
       },
       "publicationStatus": "not-published"
