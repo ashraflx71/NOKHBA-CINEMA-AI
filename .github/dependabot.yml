@@ -11,6 +11,3 @@ updates:
         patterns:
           - "github/codeql-action/*"
     open-pull-requests-limit: 5
-    labels:
-      - "security"
-      - "dependencies"
